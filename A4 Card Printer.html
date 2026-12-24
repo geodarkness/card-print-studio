@@ -65,6 +65,7 @@
     .next-step::before { content: ''; position: absolute; left: 7px; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: #ff5162; box-shadow: 0 0 0 2px #ffb1a8; transform: translateY(-50%); }
     #front-view[aria-pressed="true"], #back-view[aria-pressed="true"] { background: #285fab; border-color: #285fab; color: white; }
     .help, #status { color: #bdd0e2; font-size: 13px; }
+    .print-settings { color: #ff8e8d; }
     .help-dialog { width: min(720px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: 85vh; padding: 0; border: 1px solid #4b6884; border-radius: 10px; color: #edf5ff; background: #1d3046; box-shadow: 0 12px 40px #0008; }
     .help-dialog::backdrop { background: #000a; }
     .help-dialog-header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #4b6884; background: #1d3046; }
@@ -261,7 +262,7 @@
           </div>
         </div>
       </div>
-      <p class="help">Add front images and name their group. In Back view, choose the group and upload its back. Print: A4, 100% scale, no margins.</p>
+      <p class="help">Add front images and name their group. In Back view, choose the group and upload its back. <span class="print-settings">Print settings: A4, 100% scale, no margins.</span></p>
       <p id="status" role="status" aria-live="polite">No images selected.</p>
       <div class="project-controls" role="group" aria-label="Project files">
         <button id="save-project" type="button">Save project</button>
@@ -512,7 +513,8 @@
         'Both sides': 'Και οι δύο όψεις',
         'Download JPG': 'Λήψη JPG',
         'Open a page to download it individually. JPGs are 300 DPI; multiple images download as a ZIP file.': 'Ανοίξτε μια σελίδα για μεμονωμένη λήψη. Τα JPG είναι 300 DPI· πολλές εικόνες λαμβάνονται ως αρχείο ZIP.',
-        'Add front images and name their group. In Back view, choose the group and upload its back. Print: A4, 100% scale, no margins.': 'Προσθέστε μπροστινές εικόνες και ονομάστε την ομάδα τους. Στην πίσω όψη, επιλέξτε την ομάδα και ανεβάστε την πίσω εικόνα της. Εκτύπωση: Α4, κλίμακα 100%, χωρίς περιθώρια.',
+        'Add front images and name their group. In Back view, choose the group and upload its back.': 'Προσθέστε μπροστινές εικόνες και ονομάστε την ομάδα τους. Στην πίσω όψη, επιλέξτε την ομάδα και ανεβάστε την πίσω εικόνα της.',
+        'Print settings: A4, 100% scale, no margins.': 'Ρυθμίσεις εκτύπωσης: Α4, κλίμακα 100%, χωρίς περιθώρια.',
         'Step-by-step guide': 'Οδηγός βήμα προς βήμα',
         'Close': 'Κλείσιμο',
         'Create and print cards, tokens, boards or custom shapes on A4 sheets.': 'Δημιουργήστε και εκτυπώστε κάρτες, μάρκες, ταμπλό ή προσαρμοσμένα σχήματα σε φύλλα Α4.',
