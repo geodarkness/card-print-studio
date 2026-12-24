@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>A4 Card Printer</title>
+  <title>Card Print Studio</title>
   <style>
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -92,7 +92,7 @@
     .crop-controls button { padding: 5px 12px; }
     .template-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; width: 100%; }
     .template-controls label { display: flex; flex-direction: column; gap: 2px; color: #bdd0e2; font-size: 12px; }
-    .template-controls input, .template-controls select, #flip-edge, #group-select, .download-controls select, .group-dialog input {
+    .template-controls input, .template-controls select, #flip-edge, #group-select, .download-controls select, .group-dialog input, .group-dialog select {
       width: 90px;
       border: 1px solid #4b6884;
       border-radius: 6px;
@@ -103,7 +103,7 @@
       color-scheme: dark;
     }
     .template-controls select { width: 150px; }
-    #flip-edge, #group-select, .download-controls select, .group-dialog input { width: auto; }
+    #flip-edge, #group-select, .download-controls select, .group-dialog input, .group-dialog select { width: auto; }
     #flip-control, #group-select-control { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
     #flip-edge { min-width: 0; max-width: 100%; }
     #group-select { min-width: 0; max-width: 220px; }
@@ -128,7 +128,7 @@
     .preview-shell { display: flex; align-items: center; gap: 8px; }
     .page-arrow { flex: 0 0 42px; width: 42px; height: 42px; padding: 0; font-size: 28px; line-height: 1; }
     .preview { display: grid; flex: 1; min-width: 0; justify-content: center; gap: 8px; }
-    .preview.overview { grid-template-columns: repeat(var(--columns, 1), max-content); }
+    .preview.overview { grid-template-columns: repeat(var(--columns, 1), var(--tile-width, 190px)); }
     .preview.editor { grid-template-columns: max-content; }
     .sheet-tile { position: relative; text-align: center; }
     .sheet-tile .open-page {
@@ -140,11 +140,11 @@
       border-radius: 0;
     }
     .sheet-tile .open-page:hover, .sheet-tile .open-page:focus-visible { background: transparent; border-color: #56c5f6; }
-    .sheet-caption { height: 20px; color: #bdd0e2; font-size: 12px; font-weight: 600; }
+    .sheet-caption { height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #bdd0e2; font-size: 12px; font-weight: 600; }
     .page {
       position: relative;
-      width: 210mm;
-      height: 297mm;
+      width: var(--paper-width, 210mm);
+      height: var(--paper-height, 297mm);
       margin: 0 auto;
       overflow: hidden;
       background: white;
@@ -205,7 +205,6 @@
     .guides { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .guides line { stroke: #777; stroke-width: .12; }
     .print-pages { display: none; }
-    @page { size: A4 portrait; margin: 0; }
     @media print {
       html, body { margin: 0; padding: 0; background: white; }
       .controls, .workspace, .group-dialog, .help-dialog { display: none; }
@@ -220,6 +219,7 @@
       .print-pages[data-single-page="true"] .page { break-after: auto; page-break-after: auto; }
     }
   </style>
+  <style id="print-paper-style">@page { size: A4 portrait; margin: 0; }</style>
 </head>
 <body>
   <main>
@@ -228,7 +228,7 @@
       <div class="topbar">
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">CP</div>
-          <div><h1>Card Print Studio</h1><small>A4 cards, tokens and boards</small></div>
+          <div><h1>Card Print Studio</h1><small>Cards, tokens and boards</small></div>
         </div>
         <div class="buttons">
           <label class="upload"><span id="import-label">Add front images</span>
@@ -264,7 +264,7 @@
           </div>
         </div>
       </div>
-      <p class="help">Add front images and name their group. In Back view, choose the group and upload its back. <span class="print-settings">Print settings: A4, 100% scale, no margins.</span></p>
+      <p class="help">Add front images and name their group. In Back view, choose the group and upload its back. <span class="print-settings">Print settings: match the paper size, use 100% scale and no margins.</span></p>
       <p id="status" role="status" aria-live="polite">No images selected.</p>
       <div class="project-controls" role="group" aria-label="Project files">
         <button id="save-project" type="button">Save project</button>
@@ -347,12 +347,29 @@
         <button id="use-shared" type="button" hidden>Use group or default back for selected slot</button>
         <span id="selection">Select an image or empty slot.</span>
         <div class="template-controls">
+          <label>Paper size
+            <select id="paper-size">
+              <option value="A5">A5 (148 × 210 mm)</option>
+              <option value="A4">A4 (210 × 297 mm)</option>
+              <option value="A3">A3 (297 × 420 mm)</option>
+              <option value="A2">A2 (420 × 594 mm)</option>
+            </select>
+          </label>
           <label>Template
             <select id="template-kind">
               <option value="cards">Cards</option>
               <option value="tokens">Circular tokens</option>
               <option value="boards">Player boards</option>
               <option value="shapes">Custom shape</option>
+            </select>
+          </label>
+          <label id="card-size-field">Card size
+            <select id="card-size-preset">
+              <option value="poker">Poker (63.5 × 88.9 mm)</option>
+              <option value="bridge">Bridge (57.15 × 88.9 mm)</option>
+              <option value="mini">Mini (44 × 63 mm)</option>
+              <option value="tarot">Tarot (70 × 120 mm)</option>
+              <option value="custom">Custom</option>
             </select>
           </label>
           <label id="shape-field" class="upload" hidden>Choose shape PNG
@@ -396,7 +413,7 @@
         <form method="dialog"><button type="submit">Close</button></form>
       </div>
       <div class="help-dialog-body">
-        <p id="help-intro">Create and print cards, tokens, boards or custom shapes on A4 sheets.</p>
+        <p id="help-intro">Create and print cards, tokens, boards or custom shapes on paper sheets.</p>
         <ul><li>Coral dots mark suggested next steps. You can still use the other controls at any time.</li></ul>
         <h3>Add front images</h3>
         <ul>
@@ -412,7 +429,9 @@
         </ul>
         <h3>Choose a template</h3>
         <ul>
+          <li>Choose A5, A4, A3 or A2 paper for the open page. Mixed paper sizes print in separate jobs.</li>
           <li>Open a page and choose Cards, Circular tokens, Player boards or Custom shape under Template.</li>
+          <li>For cards, choose a standard size or enter custom dimensions for the open page.</li>
           <li>For tokens and boards, enter the dimensions and number per page, then select Apply template.</li>
         </ul>
         <h3>Adjust size and fit</h3>
@@ -452,7 +471,7 @@
         <ul>
           <li>Use the top print buttons for all pages, or open a page to print it individually. Fronts and backs print separately.</li>
           <li>When printing or downloading multiple back pages, the app shows one of each different page for confirmation.</li>
-          <li>In the print dialog, select A4, 100% scale and no margins. Choose Save as PDF if preferred.</li>
+          <li>In the print dialog, select the matching paper size, 100% scale and no margins. Choose Save as PDF if preferred.</li>
           <li>Items stay at least 7 mm from the paper edge; cutting guides extend to the edge.</li>
         </ul>
         <h3>Download JPGs or PNGs</h3>
@@ -472,6 +491,19 @@
           <li>Clear project removes the pages and images from this project, not the original files on your computer.</li>
         </ul>
       </div>
+    </dialog>
+    <dialog id="print-paper-dialog" class="group-dialog" aria-labelledby="print-paper-title" aria-describedby="print-paper-description">
+      <form method="dialog">
+        <strong id="print-paper-title">Choose paper size to print</strong>
+        <p id="print-paper-description">Only pages with this paper size will print. Print the other sizes separately.</p>
+        <label>Paper size
+          <select id="print-paper-choice"></select>
+        </label>
+        <div class="dialog-buttons">
+          <button type="submit" value="cancel">Cancel</button>
+          <button type="submit" value="confirm">Continue</button>
+        </div>
+      </form>
     </dialog>
     <dialog id="back-pages-dialog" class="group-dialog" aria-labelledby="back-pages-title" aria-describedby="back-pages-description">
       <form method="dialog">
@@ -523,8 +555,12 @@
   <script>
     (() => {
       const greek = {
-        'A4 Card Printer': 'Εκτύπωση καρτών Α4',
-        'A4 cards, tokens and boards': 'Κάρτες, μάρκες και ταμπλό σε Α4',
+        'Cards, tokens and boards': 'Κάρτες, μάρκες και ταμπλό',
+        'Paper size': 'Μέγεθος χαρτιού',
+        'Choose paper size to print': 'Επιλογή μεγέθους χαρτιού για εκτύπωση',
+        'Only pages with this paper size will print. Print the other sizes separately.': 'Θα εκτυπωθούν μόνο οι σελίδες αυτού του μεγέθους. Εκτύπωσε τα υπόλοιπα μεγέθη χωριστά.',
+        '{size} — pages {pages}': '{size} — σελίδες {pages}',
+        'Unable to open the paper size dialog: {error}': 'Δεν ήταν δυνατό το άνοιγμα της επιλογής μεγέθους χαρτιού: {error}',
         'Add front images': 'Προσθήκη εικόνων μπροστινής όψης',
         'Add new page': 'Νέα σελίδα',
         'Print front pages': 'Εκτύπωση μπροστινών σελίδων',
@@ -563,10 +599,10 @@
         'Download PNG': 'Λήψη PNG',
         'Open a page to download it individually. Images are 300 DPI; multiple images download as a ZIP file.': 'Άνοιξε μια σελίδα για μεμονωμένη λήψη. Οι εικόνες είναι 300 DPI· πολλές εικόνες λαμβάνονται ως αρχείο ZIP.',
         'Add front images and name their group. In Back view, choose the group and upload its back.': 'Πρόσθεσε μπροστινές εικόνες και ονόμασε την ομάδα τους. Στην πίσω όψη, επίλεξε την ομάδα και ανέβασε την πίσω εικόνα της.',
-        'Print settings: A4, 100% scale, no margins.': 'Ρυθμίσεις εκτύπωσης: Α4, κλίμακα 100%, χωρίς περιθώρια.',
+        'Print settings: match the paper size, use 100% scale and no margins.': 'Ρυθμίσεις εκτύπωσης: επίλεξε το αντίστοιχο μέγεθος χαρτιού, κλίμακα 100% και χωρίς περιθώρια.',
         'Step-by-step guide': 'Οδηγός βήμα προς βήμα',
         'Close': 'Κλείσιμο',
-        'Create and print cards, tokens, boards or custom shapes on A4 sheets.': 'Δημιούργησε και εκτύπωσε κάρτες, μάρκες, ταμπλό ή προσαρμοσμένα σχήματα σε φύλλα Α4.',
+        'Create and print cards, tokens, boards or custom shapes on paper sheets.': 'Δημιούργησε και εκτύπωσε κάρτες, μάρκες, ταμπλό ή προσαρμοσμένα σχήματα σε φύλλα χαρτιού.',
         'Coral dots mark suggested next steps. You can still use the other controls at any time.': 'Οι κοραλλί κουκκίδες δείχνουν τα προτεινόμενα επόμενα βήματα. Μπορείς να χρησιμοποιήσεις και τα υπόλοιπα χειριστήρια οποιαδήποτε στιγμή.',
         'Select Add front images, choose front images and enter a group name.': 'Επίλεξε «Προσθήκη εικόνων μπροστινής όψης», διάλεξε εικόνες και δώσε ένα όνομα στην ομάδα.',
         'Use the same group name to add more images to that group.': 'Χρησιμοποίησε το ίδιο όνομα για να προσθέσεις περισσότερες εικόνες στην ομάδα.',
@@ -576,7 +612,9 @@
         'Select Add new page to create another page.': 'Επίλεξε «Νέα σελίδα» για να δημιουργήσεις άλλη σελίδα.',
         'Select a slot to choose or remove an image. In Back view, you can also restore its group or page back.': 'Επίλεξε μια θέση για να ορίσεις ή να αφαιρέσεις μια εικόνα. Στην πίσω όψη μπορείς επίσης να επαναφέρεις την πίσω εικόνα ομάδας ή σελίδας.',
         'Choose a template': 'Επιλογή προτύπου',
+        'Choose A5, A4, A3 or A2 paper for the open page. Mixed paper sizes print in separate jobs.': 'Επίλεξε χαρτί Α5, Α4, Α3 ή Α2 για την ανοιχτή σελίδα. Τα διαφορετικά μεγέθη εκτυπώνονται χωριστά.',
         'Open a page and choose Cards, Circular tokens, Player boards or Custom shape under Template.': 'Άνοιξε μια σελίδα και επίλεξε Κάρτες, Στρογγυλές μάρκες, Ταμπλό παικτών ή Προσαρμοσμένο σχήμα στο πεδίο «Πρότυπο».',
+        'For cards, choose a standard size or enter custom dimensions for the open page.': 'Για κάρτες, επίλεξε ένα τυπικό μέγεθος ή εισήγαγε διαστάσεις για την ανοιχτή σελίδα.',
         'For tokens and boards, enter the dimensions and number per page, then select Apply template.': 'Για μάρκες και ταμπλό, όρισε τις διαστάσεις και τον αριθμό ανά σελίδα και επίλεξε «Εφαρμογή προτύπου».',
         'Adjust size and fit': 'Προσαρμογή μεγέθους και διάταξης',
         'Enter dimensions in millimetres. For tokens, boards and custom shapes, choose the number per page.': 'Εισήγαγε τις διαστάσεις σε χιλιοστά. Για μάρκες, ταμπλό και προσαρμοσμένα σχήματα, επίλεξε τον αριθμό ανά σελίδα.',
@@ -602,7 +640,7 @@
         'Print or save a PDF': 'Εκτύπωση ή αποθήκευση PDF',
         'Use the top print buttons for all pages, or open a page to print it individually. Fronts and backs print separately.': 'Χρησιμοποίησε τα επάνω κουμπιά εκτύπωσης για όλες τις σελίδες ή άνοιξε μια σελίδα για μεμονωμένη εκτύπωση. Οι μπροστινές και οι πίσω όψεις εκτυπώνονται χωριστά.',
         'When printing or downloading multiple back pages, the app shows one of each different page for confirmation.': 'Όταν εκτυπώνεις ή κατεβάζεις πολλές πίσω σελίδες, η εφαρμογή εμφανίζει μία από κάθε διαφορετική σελίδα για επιβεβαίωση.',
-        'In the print dialog, select A4, 100% scale and no margins. Choose Save as PDF if preferred.': 'Στο παράθυρο εκτύπωσης, επίλεξε Α4, κλίμακα 100% και χωρίς περιθώρια. Επίλεξε «Αποθήκευση ως PDF» αν προτιμάς.',
+        'In the print dialog, select the matching paper size, 100% scale and no margins. Choose Save as PDF if preferred.': 'Στο παράθυρο εκτύπωσης, επίλεξε το αντίστοιχο μέγεθος χαρτιού, κλίμακα 100% και χωρίς περιθώρια. Επίλεξε «Αποθήκευση ως PDF» αν προτιμάς.',
         'Items stay at least 7 mm from the paper edge; cutting guides extend to the edge.': 'Τα στοιχεία απέχουν τουλάχιστον 7 mm από την άκρη του χαρτιού· οι οδηγοί κοπής φτάνουν μέχρι την άκρη.',
         'Download JPGs or PNGs': 'Λήψη JPG ή PNG',
         'Select JPG / PNG Download at the top and choose a format.': 'Επίλεξε «Λήψη JPG / PNG» στο επάνω μέρος και διάλεξε μορφή.',
@@ -635,6 +673,12 @@
         "Remove this page's default back": 'Αφαίρεση προεπιλογής σελίδας',
         'Use group or default back for selected slot': 'Χρήση πίσω εικόνας ομάδας ή προεπιλογής για την επιλεγμένη θέση',
         'Template': 'Πρότυπο',
+        'Card size': 'Μέγεθος κάρτας',
+        'Poker (63.5 × 88.9 mm)': 'Πόκερ (63.5 × 88.9 mm)',
+        'Bridge (57.15 × 88.9 mm)': 'Μπριτζ (57.15 × 88.9 mm)',
+        'Mini (44 × 63 mm)': 'Μίνι (44 × 63 mm)',
+        'Tarot (70 × 120 mm)': 'Ταρώ (70 × 120 mm)',
+        'Custom': 'Προσαρμοσμένο',
         'Cards': 'Κάρτες',
         'Tokens': 'Μάρκες',
         'Boards': 'Ταμπλό',
@@ -819,6 +863,9 @@
       const saveProjectButton = document.getElementById('save-project');
       const openProjectInput = document.getElementById('open-project');
       const openProjectDialog = document.getElementById('open-project-dialog');
+      const printPaperDialog = document.getElementById('print-paper-dialog');
+      const printPaperChoice = document.getElementById('print-paper-choice');
+      const printPaperStyle = document.getElementById('print-paper-style');
       const backPagesDialog = document.getElementById('back-pages-dialog');
       const backPagesDescription = document.getElementById('back-pages-description');
       const backPagesCount = document.getElementById('back-pages-count');
@@ -849,6 +896,7 @@
       const pageTitle = document.getElementById('page-title');
       const selection = document.getElementById('selection');
       const templateKind = document.getElementById('template-kind');
+      const paperSizeInput = document.getElementById('paper-size');
       const diameter = document.getElementById('diameter');
       const boardWidth = document.getElementById('board-width');
       const boardHeight = document.getElementById('board-height');
@@ -861,6 +909,8 @@
       const heightField = document.getElementById('height-field');
       const sizeLockField = document.getElementById('size-lock-field');
       const lockCardSize = document.getElementById('lock-card-size');
+      const cardSizeField = document.getElementById('card-size-field');
+      const cardSizePreset = document.getElementById('card-size-preset');
       const countField = document.getElementById('count-field');
       const applyTemplateButton = document.getElementById('apply-template');
       const cancelTemplateButton = document.getElementById('cancel-template');
@@ -874,13 +924,25 @@
         boards: { kind: 'boards', width: 100, height: 150, count: 1 },
         shapes: { kind: 'shapes', width: 50, height: 50, count: 6, mask: null }
       };
+      const paperSizes = {
+        A5: { width: 148, height: 210 },
+        A4: { width: 210, height: 297 },
+        A3: { width: 297, height: 420 },
+        A2: { width: 420, height: 594 }
+      };
+      const cardSizes = {
+        poker: { width: 63.5, height: 88.9 },
+        bridge: { width: 57.15, height: 88.9 },
+        mini: { width: 44, height: 63 },
+        tarot: { width: 70, height: 120 }
+      };
       const names = { cards: 'Cards', tokens: 'Tokens', boards: 'Boards', shapes: 'Custom shape' };
       const gapMm = 25.4 / 96;
       const marginMm = 7;
-      const makeSheet = (template, pageBack = null) => {
-        const count = template.kind === 'cards' ? getLayout(template).count : template.count;
+      const makeSheet = (template, pageBack = null, paperSize = 'A4') => {
+        const count = template.kind === 'cards' ? getLayout(template, paperSize).count : template.count;
         const copiedBack = pageBack ? { ...pageBack, url: URL.createObjectURL(pageBack.file) } : null;
-        return { template: { ...template, count }, slots: Array(count).fill(null), pageBack: copiedBack };
+        return { template: { ...template, count }, slots: Array(count).fill(null), pageBack: copiedBack, paperSize };
       };
       const sheets = [makeSheet(defaults.cards)];
       const groups = [];
@@ -969,10 +1031,11 @@
         if (!groupName.value.trim()) groupName.setCustomValidity(t('Enter a group name.'));
       });
 
-      function getLayout(template) {
+      function getLayout(template, paperSize = 'A4') {
         const { width, height, count } = template;
-        const usableWidth = 210 - 2 * marginMm;
-        const usableHeight = 297 - 2 * marginMm;
+        const { width: paperWidth, height: paperHeight } = paperSizes[paperSize];
+        const usableWidth = paperWidth - 2 * marginMm;
+        const usableHeight = paperHeight - 2 * marginMm;
         if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
           throw localizedError('Enter positive dimensions in millimetres.');
         }
@@ -989,8 +1052,9 @@
           if (best.count > 1000) throw localizedError('This size would create more than 1000 cards per page. Increase the card dimensions.');
           return {
             ...best,
-            left: (210 - best.columns * best.width - (best.columns - 1) * gapMm) / 2,
-            top: (297 - best.rows * best.height - (best.rows - 1) * gapMm) / 2
+            left: (paperWidth - best.columns * best.width - (best.columns - 1) * gapMm) / 2,
+            top: (paperHeight - best.rows * best.height - (best.rows - 1) * gapMm) / 2,
+            paperWidth, paperHeight
           };
         }
         if (!Number.isSafeInteger(count) || count < 1) {
@@ -1005,9 +1069,9 @@
             if (rows > maxRows) continue;
             const gridWidth = columns * slotWidth + (columns - 1) * gapMm;
             const gridHeight = rows * slotHeight + (rows - 1) * gapMm;
-            const score = (columns * rows - count) * .25 + Math.abs(Math.log((gridWidth / gridHeight) / (210 / 297)));
+            const score = (columns * rows - count) * .25 + Math.abs(Math.log((gridWidth / gridHeight) / (paperWidth / paperHeight)));
             if (!best || score < best.score) {
-              best = { columns, rows, width: slotWidth, height: slotHeight, rotated, left: (210 - gridWidth) / 2, top: (297 - gridHeight) / 2, score };
+              best = { columns, rows, width: slotWidth, height: slotHeight, rotated, left: (paperWidth - gridWidth) / 2, top: (paperHeight - gridHeight) / 2, score, paperWidth, paperHeight };
             }
           }
           return { best, capacity: maxColumns * maxRows };
@@ -1025,6 +1089,7 @@
 
       function showTemplateFields() {
         const kind = templateKind.value;
+        cardSizeField.hidden = kind !== 'cards';
         diameterField.hidden = kind !== 'tokens';
         widthField.hidden = heightField.hidden = kind === 'tokens';
         sizeLockField.hidden = kind !== 'cards' && kind !== 'shapes';
@@ -1033,12 +1098,21 @@
         shapeName.textContent = shapeMask ? t('Shape: {name} · transparent areas are hidden', { name: shapeMask.name }) : t('Use a PNG with a transparent background; opaque areas reveal the images.');
       }
 
+      function updateCardSizePreset() {
+        const width = boardWidth.valueAsNumber;
+        const height = boardHeight.valueAsNumber;
+        const match = Object.entries(cardSizes).find(([, size]) => size.width === width && size.height === height);
+        cardSizePreset.value = match ? match[0] : 'custom';
+      }
+
       function loadTemplateEditor() {
         const template = sheets[activePage].template;
+        paperSizeInput.value = sheets[activePage].paperSize;
         templateKind.value = template.kind;
         diameter.value = template.kind === 'tokens' ? template.width : defaults.tokens.width;
         boardWidth.value = template.kind === 'tokens' ? defaults.boards.width : template.width;
         boardHeight.value = template.kind === 'tokens' ? defaults.boards.height : template.height;
+        updateCardSizePreset();
         if (template.kind === 'cards' || template.kind === 'shapes') sizeAspectRatio = template.width / template.height;
         shapeMask = template.kind === 'shapes' ? template.mask : null;
         templateCount.value = template.kind === 'cards' ? defaults.tokens.count : template.count;
@@ -1060,24 +1134,22 @@
         const width = preview.clientWidth;
         if (width <= 0) return;
         const height = Math.max(100, window.innerHeight - Math.max(0, preview.getBoundingClientRect().top) - 12);
-        const a4Width = 210 * 96 / 25.4;
-        const a4Height = 297 * 96 / 25.4;
         let columns = 1;
         let scale;
         if (activePage === null) {
-          scale = 0;
-          for (let count = 1; count <= sheets.length; count++) {
-            const rows = Math.ceil(sheets.length / count);
-            const byWidth = (width - (count - 1) * 8) / (count * a4Width);
-            const byHeight = (height - rows * 20 - (rows - 1) * 8) / (rows * a4Height);
-            const candidate = Math.min(190 / a4Width, byWidth, byHeight);
-            if (candidate > scale) {
-              scale = candidate;
-              columns = count;
-            }
+          const fittingColumns = Math.floor((width + 8) / 198);
+          const minimumColumns = width >= 208 ? 2 : 1;
+          columns = Math.min(sheets.length, Math.max(minimumColumns, fittingColumns));
+          const tileWidth = Math.min(190, (width - (columns - 1) * 8) / columns);
+          preview.style.setProperty('--tile-width', `${tileWidth}px`);
+          for (const tile of preview.querySelectorAll('.sheet-tile')) {
+            const paperWidth = paperSizes[tile.dataset.paperSize].width * 96 / 25.4;
+            tile.style.setProperty('--preview-zoom', tileWidth / paperWidth);
           }
+          scale = 1;
         } else {
-          scale = Math.min(1, width / a4Width, height / a4Height);
+          const paper = paperSizes[sheets[activePage].paperSize];
+          scale = Math.min(1, width / (paper.width * 96 / 25.4), height / (paper.height * 96 / 25.4));
         }
         preview.style.setProperty('--columns', columns);
         preview.style.setProperty('--preview-zoom', Math.max(.001, scale));
@@ -1094,7 +1166,7 @@
         if (language === nextLanguage) return;
         language = nextLanguage;
         document.documentElement.lang = language;
-        document.title = t('A4 Card Printer');
+        document.title = 'Card Print Studio';
         for (const { node, original, text } of textNodes) {
           if (node.isConnected) node.nodeValue = text.replace(original, t(original));
         }
@@ -1143,20 +1215,20 @@
       }
 
       function addGuides(svg, layout) {
-        line(svg, layout.left, 0, layout.left, 297);
+        line(svg, layout.left, 0, layout.left, layout.paperHeight);
         for (let column = 1; column < layout.columns; column++) {
           const x = layout.left + column * layout.width + (column - .5) * gapMm;
-          line(svg, x, 0, x, 297);
+          line(svg, x, 0, x, layout.paperHeight);
         }
         const right = layout.left + layout.columns * layout.width + (layout.columns - 1) * gapMm;
-        line(svg, right, 0, right, 297);
-        line(svg, 0, layout.top, 210, layout.top);
+        line(svg, right, 0, right, layout.paperHeight);
+        line(svg, 0, layout.top, layout.paperWidth, layout.top);
         for (let row = 1; row < layout.rows; row++) {
           const y = layout.top + row * layout.height + (row - .5) * gapMm;
-          line(svg, 0, y, 210, y);
+          line(svg, 0, y, layout.paperWidth, y);
         }
         const bottom = layout.top + layout.rows * layout.height + (layout.rows - 1) * gapMm;
-        line(svg, 0, bottom, 210, bottom);
+        line(svg, 0, bottom, layout.paperWidth, bottom);
       }
 
       function createShapeMask(layout, pageSide) {
@@ -1171,11 +1243,13 @@
       function createPage(pageIndex, editable, pageSide = 'front') {
         const sheet = sheets[pageIndex];
         const template = sheet.template;
-        const layout = getLayout(template);
+        const layout = getLayout(template, sheet.paperSize);
         const page = document.createElement('div');
         const grid = document.createElement('div');
         const svg = document.createElementNS(svgNamespace, 'svg');
         page.className = 'page';
+        page.style.setProperty('--paper-width', `${layout.paperWidth}mm`);
+        page.style.setProperty('--paper-height', `${layout.paperHeight}mm`);
         grid.className = 'card-grid';
         grid.dataset.kind = template.kind;
         grid.dataset.rotated = String(layout.rotated);
@@ -1189,7 +1263,7 @@
         grid.style.setProperty('--slot-radius', template.kind === 'tokens' ? '50%' : template.kind === 'cards' ? '1mm' : '0');
         if (template.kind === 'shapes') grid.style.setProperty('--shape-mask', `url("${template.mask.url}")`);
         svg.classList.add('guides');
-        svg.setAttribute('viewBox', '0 0 210 297');
+        svg.setAttribute('viewBox', `0 0 ${layout.paperWidth} ${layout.paperHeight}`);
         svg.setAttribute('aria-hidden', 'true');
         sheet.slots.forEach((card, position) => {
           const imageData = pageSide === 'back' ? backImage(card, sheet) : card;
@@ -1379,6 +1453,7 @@
           const open = document.createElement('button');
           const caption = document.createElement('div');
           tile.className = 'sheet-tile';
+          tile.dataset.paperSize = sheet.paperSize;
           open.className = 'open-page';
           open.type = 'button';
           open.disabled = loading;
@@ -1401,7 +1476,7 @@
           : t('No images selected.');
         if (activePage !== null) {
           pageTitle.textContent = t('Page {page} of {total}', { page: activePage + 1, total: sheets.length });
-          const layout = getLayout(sheets[activePage].template);
+          const layout = getLayout(sheets[activePage].template, sheets[activePage].paperSize);
           templateNotice.hidden = layout.left >= 5 && layout.top >= 5;
           cardLayoutSummary.textContent = !templateDirty && sheets[activePage].template.kind === 'cards'
             ? t('{count} {cards} per page · {rotation}', { count: layout.count, cards: t(layout.count === 1 ? 'card' : 'cards'), rotation: t(layout.rotated ? 'rotated 90°' : 'not rotated') })
@@ -1456,7 +1531,7 @@
         replaceInput.disabled = loading || templateDirty || selectedSlot === null || (side === 'back' && !selectedCard);
         removeButton.disabled = loading || templateDirty || selectedSlot === null || !(side === 'back' && activePage !== null ? backImage(selectedCard, sheets[activePage]) : selectedCard);
         useSharedButton.disabled = loading || templateDirty || !selectedCard || selectedCard.back === undefined;
-        for (const field of [templateKind, diameter, boardWidth, boardHeight, templateCount, lockCardSize, shapeInput]) field.disabled = loading;
+        for (const field of [paperSizeInput, templateKind, cardSizePreset, diameter, boardWidth, boardHeight, templateCount, lockCardSize, shapeInput]) field.disabled = loading;
         applyTemplateButton.hidden = activePage !== null
           && (templateKind.value === 'cards' || templateKind.value === 'shapes')
           && sheets[activePage].template.kind === templateKind.value;
@@ -1506,10 +1581,9 @@
         return { name: file.name, url, width: image.naturalWidth, height: image.naturalHeight };
       }
 
-      function validateBacks(selectedPage) {
+      function validateBacks(indices) {
         if (!allowBlankBacks.checked) {
-          for (let pageIndex = 0; pageIndex < sheets.length; pageIndex++) {
-            if (selectedPage !== null && pageIndex !== selectedPage) continue;
+          for (const pageIndex of indices) {
             const sheet = sheets[pageIndex];
             const position = sheet.slots.findIndex(card => card && card.back !== null && !backImage(card, sheet));
             if (position !== -1) {
@@ -1554,7 +1628,7 @@
           const backs = [];
           for (const card of sheet.slots) backs.push(await assetId(backImage(card, sheet)));
           const signature = JSON.stringify([
-            template.kind, template.width, template.height, template.count,
+            sheet.paperSize, template.kind, template.width, template.height, template.count,
             template.kind === 'shapes' ? await assetId(template.mask) : null, backs
           ]);
           if (!matching.has(signature)) matching.set(signature, []);
@@ -1572,6 +1646,31 @@
           ranges.push(first === last ? String(first) : `${first}–${last}`);
         }
         return ranges.join(', ');
+      }
+
+      function choosePrintPaperSize(indices) {
+        const sizes = [...new Set(indices.map(index => sheets[index].paperSize))];
+        if (sizes.length === 1) return Promise.resolve(indices);
+        printPaperChoice.replaceChildren(...sizes.map(size => new Option(
+          t('{size} — pages {pages}', { size, pages: pageRanges(indices.filter(index => sheets[index].paperSize === size)) }),
+          size
+        )));
+        if (activePage !== null && sizes.includes(sheets[activePage].paperSize)) {
+          printPaperChoice.value = sheets[activePage].paperSize;
+        }
+        printPaperDialog.returnValue = '';
+        return new Promise(resolve => {
+          const onClose = () => resolve(printPaperDialog.returnValue === 'confirm'
+            ? indices.filter(index => sheets[index].paperSize === printPaperChoice.value) : null);
+          printPaperDialog.addEventListener('close', onClose, { once: true });
+          try {
+            printPaperDialog.showModal();
+          } catch (reason) {
+            printPaperDialog.removeEventListener('close', onClose);
+            showError(error, () => t('Unable to open the paper size dialog: {error}', { error: errorMessage(reason) }));
+            resolve(null);
+          }
+        });
       }
 
       let backPagesChoiceRevision = 0;
@@ -1653,15 +1752,15 @@
         const dpi = 300;
         const sheet = sheets[pageIndex];
         const template = sheet.template;
-        const layout = getLayout(template);
+        const layout = getLayout(template, sheet.paperSize);
         const canvas = document.createElement('canvas');
-        canvas.width = Math.round(210 * dpi / 25.4);
-        canvas.height = Math.round(297 * dpi / 25.4);
+        canvas.width = Math.round(layout.paperWidth * dpi / 25.4);
+        canvas.height = Math.round(layout.paperHeight * dpi / 25.4);
         const context = canvas.getContext('2d');
         if (!context) throw localizedError('Your browser could not create the image canvas.');
         context.fillStyle = 'white';
         context.fillRect(0, 0, canvas.width, canvas.height);
-        context.scale(canvas.width / 210, canvas.height / 297);
+        context.scale(canvas.width / layout.paperWidth, canvas.height / layout.paperHeight);
         const getImage = url => {
           if (!images.has(url)) {
             const image = new Image();
@@ -1856,6 +1955,7 @@
         }
         const savedGroups = groups.map(group => ({ id: group.id, name: group.name, back: assetId(group.back) }));
         const savedSheets = sheets.map(sheet => ({
+          paperSize: sheet.paperSize,
           template: {
             kind: sheet.template.kind, width: sheet.template.width, height: sheet.template.height,
             count: sheet.template.count, mask: assetId(sheet.template.mask)
@@ -1944,6 +2044,8 @@
           if (!object(savedSheet) || !object(savedSheet.template) || !Array.isArray(savedSheet.slots)
             || typeof savedSheet.resizeOverflow !== 'boolean') invalid();
           const savedTemplate = savedSheet.template;
+          const paperSize = savedSheet.paperSize === undefined ? 'A4' : savedSheet.paperSize;
+          if (!Object.prototype.hasOwnProperty.call(paperSizes, paperSize)) invalid();
           if (!Object.prototype.hasOwnProperty.call(defaults, savedTemplate.kind)
             || !Number.isSafeInteger(savedTemplate.count) || savedTemplate.count < 1
             || savedTemplate.count !== savedSheet.slots.length) invalid();
@@ -1956,10 +2058,10 @@
             if (!shapes.has(savedTemplate.mask)) shapes.set(savedTemplate.mask, await loadShape(fileAt(savedTemplate.mask)));
             template.mask = shapes.get(savedTemplate.mask);
           } else if (savedTemplate.mask !== null) invalid();
-          const layout = getLayout(template);
+          const layout = getLayout(template, paperSize);
           if (template.kind === 'cards' && layout.count !== template.count) invalid();
           restoredSheets.push({
-            template, slots: Array(template.count).fill(null),
+            template, paperSize, slots: Array(template.count).fill(null),
             pageBack: await imageAt(savedSheet.pageBack),
             resizeOverflow: savedSheet.resizeOverflow
           });
@@ -2102,14 +2204,14 @@
         const format = imageFormat.value;
         const selectedPage = jpgPages.value === 'current' ? activePage : null;
         const selectedSides = jpgSides.value === 'all' ? ['front', 'back'] : [side];
+        const indices = selectedPage === null ? sheets.map((_, index) => index) : [selectedPage];
         clearError(error);
         try {
-          if (selectedSides.includes('back')) validateBacks(selectedPage);
+          if (selectedSides.includes('back')) validateBacks(indices);
         } catch (reason) {
           showError(error, reason);
           return;
         }
-        const indices = selectedPage === null ? sheets.map((_, index) => index) : [selectedPage];
         const backIndices = selectedSides.includes('back') && indices.length > 1
           ? await chooseBackPages(indices, 'download') : indices;
         if (!backIndices) return;
@@ -2140,17 +2242,33 @@
       });
       imageFormat.addEventListener('change', render);
 
+      paperSizeInput.addEventListener('change', () => {
+        templateDirty = true;
+        moveOverflowButton.hidden = true;
+        applyTemplate(false, true);
+      });
       templateKind.addEventListener('change', () => {
         const current = sheets[activePage].template;
         const template = current.kind === templateKind.value ? current : defaults[templateKind.value];
         diameter.value = template.kind === 'tokens' ? template.width : defaults.tokens.width;
         boardWidth.value = template.kind === 'tokens' ? defaults.boards.width : template.width;
         boardHeight.value = template.kind === 'tokens' ? defaults.boards.height : template.height;
+        updateCardSizePreset();
         if (template.kind === 'cards' || template.kind === 'shapes') sizeAspectRatio = template.width / template.height;
         shapeMask = template.kind === 'shapes' ? template.mask : null;
         templateCount.value = template.kind === 'cards' ? defaults.tokens.count : template.count;
         showTemplateFields();
         setTemplateDirty();
+      });
+      cardSizePreset.addEventListener('change', () => {
+        const size = cardSizes[cardSizePreset.value];
+        if (!size) return;
+        boardWidth.value = size.width;
+        boardHeight.value = size.height;
+        sizeAspectRatio = size.width / size.height;
+        templateDirty = true;
+        moveOverflowButton.hidden = true;
+        applyTemplate(false, true);
       });
       diameter.addEventListener('input', setTemplateDirty);
       templateCount.addEventListener('input', () => {
@@ -2173,6 +2291,7 @@
             const adjusted = field === boardWidth ? value / sizeAspectRatio : value * sizeAspectRatio;
             other.value = String(Math.round(adjusted * 1000) / 1000);
           }
+          if (templateKind.value === 'cards') updateCardSizePreset();
           templateDirty = true;
           moveOverflowButton.hidden = true;
           applyTemplate(false, true);
@@ -2225,7 +2344,7 @@
             if (!shapeMask) throw localizedError('Choose a PNG shape with a transparent background.');
             template.mask = shapeMask;
           }
-          const layout = getLayout(template);
+          const layout = getLayout(template, paperSizeInput.value);
           if (kind === 'cards') template.count = layout.count;
           const sheet = sheets[activePage];
           const previousCount = sheet.slots.length;
@@ -2242,7 +2361,7 @@
             for (let start = 0; start < overflow.length; start += template.count) {
               const chunk = overflow.slice(start, start + template.count);
               if (!chunk.some(Boolean)) continue;
-              const newSheet = makeSheet(template, sheet.pageBack);
+              const newSheet = makeSheet(template, sheet.pageBack, paperSizeInput.value);
               newSheet.resizeOverflow = true;
               chunk.forEach((card, index) => {
                 if (card) {
@@ -2257,6 +2376,7 @@
           }
           sheet.slots = Array.from({ length: template.count }, (_, index) => sheet.slots[index] || null);
           sheet.template = template;
+          sheet.paperSize = paperSizeInput.value;
           if (kind === 'cards' && template.count > previousCount) returnOverflow(sheet);
           if (selectedSlot !== null && selectedSlot >= template.count) selectedSlot = null;
           clearError(error);
@@ -2338,7 +2458,7 @@
           }
           let sheet = sheets[targetPage];
           if (!sheet.slots.includes(null)) {
-            sheet = makeSheet(sheet.template, sheet.pageBack);
+            sheet = makeSheet(sheet.template, sheet.pageBack, sheet.paperSize);
             sheets.push(sheet);
             targetPage = sheets.length - 1;
           }
@@ -2544,21 +2664,22 @@
         render();
       });
       function printSide(pageSide, selectedPage = null, chosenIndices = null) {
+        const included = chosenIndices || (selectedPage === null ? sheets.map((_, index) => index) : [selectedPage]);
         clearError(error);
         try {
-          if (pageSide === 'back') validateBacks(selectedPage);
+          if (pageSide === 'back') validateBacks(included);
         } catch (reason) {
           showError(error, reason);
           return;
         }
         printInProgress = true;
         refreshPrintButtons();
+        printPaperStyle.textContent = `@page { size: ${sheets[included[0]].paperSize} portrait; margin: 0; }`;
         printPages.dataset.side = pageSide;
-        printPages.dataset.singlePage = String(selectedPage !== null);
+        printPages.dataset.singlePage = String(included.length === 1);
+        const last = included[included.length - 1];
+        const includedSet = new Set(included);
         for (const container of [printFrontPages, printBackPages]) {
-          const included = chosenIndices || (selectedPage === null ? sheets.map((_, index) => index) : [selectedPage]);
-          const last = included[included.length - 1];
-          const includedSet = new Set(included);
           Array.from(container.children).forEach((page, index) => {
             page.classList.toggle('print-excluded', !includedSet.has(index));
             page.classList.toggle('print-last', index === last);
@@ -2570,6 +2691,7 @@
           printInProgress = false;
           printPages.dataset.side = 'front';
           printPages.dataset.singlePage = 'false';
+          printPaperStyle.textContent = '@page { size: A4 portrait; margin: 0; }';
           render();
         };
         window.addEventListener('beforeprint', onBeforePrint, { once: true });
@@ -2594,23 +2716,27 @@
           }
         }, 1000);
       }
-      printButton.addEventListener('click', () => printSide('front'));
-      printBackButton.addEventListener('click', async () => {
+      async function printAllPages(pageSide) {
         clearError(error);
+        let indices = sheets.map((_, index) => index);
+        if (new Set(indices.map(index => sheets[index].paperSize)).size > 1) {
+          indices = await choosePrintPaperSize(indices);
+          if (!indices) return;
+        }
         try {
-          validateBacks(null);
+          if (pageSide === 'back') validateBacks(indices);
         } catch (reason) {
           showError(error, reason);
           return;
         }
-        const indices = sheets.map((_, index) => index);
-        if (indices.length === 1) {
-          printSide('back');
-          return;
+        if (pageSide === 'back' && indices.length > 1) {
+          indices = await chooseBackPages(indices, 'print');
+          if (!indices) return;
         }
-        const chosen = await chooseBackPages(indices, 'print');
-        if (chosen) printSide('back', null, chosen);
-      });
+        printSide(pageSide, null, indices);
+      }
+      printButton.addEventListener('click', () => printAllPages('front'));
+      printBackButton.addEventListener('click', () => printAllPages('back'));
       printPageFrontButton.addEventListener('click', () => printSide('front', activePage));
       printPageBackButton.addEventListener('click', () => printSide('back', activePage));
       render();
