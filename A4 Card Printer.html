@@ -111,7 +111,6 @@
     .group-dialog { max-width: min(420px, 90vw); border: 1px solid #4b6884; border-radius: 9px; color: #edf5ff; background: #1d3046; }
     .group-dialog::backdrop { background: #000a; }
     .group-dialog label { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
-    .group-dialog .back-choice { flex-direction: row; align-items: center; }
     #back-pages-summary { max-height: 30vh; overflow-y: auto; overflow-wrap: anywhere; padding-left: 22px; }
     #back-pages-summary li { margin-bottom: 8px; }
     .group-dialog .dialog-buttons { display: flex; justify-content: flex-end; gap: 6px; }
@@ -452,7 +451,7 @@
         <h3>Print or save a PDF</h3>
         <ul>
           <li>Use the top print buttons for all pages, or open a page to print it individually. Fronts and backs print separately.</li>
-          <li>When printing or downloading multiple back pages, choose one of each different page or all back pages.</li>
+          <li>When printing or downloading multiple back pages, the app shows one of each different page for confirmation.</li>
           <li>In the print dialog, select A4, 100% scale and no margins. Choose Save as PDF if preferred.</li>
           <li>Items stay at least 7 mm from the paper edge; cutting guides extend to the edge.</li>
         </ul>
@@ -476,12 +475,9 @@
     </dialog>
     <dialog id="back-pages-dialog" class="group-dialog" aria-labelledby="back-pages-title" aria-describedby="back-pages-description">
       <form method="dialog">
-        <strong id="back-pages-title">Choose back pages</strong>
-        <p id="back-pages-description">Choose which back pages to print or download.</p>
-        <label class="back-choice"><input id="unique-backs" type="radio" name="back-pages-choice" value="unique" checked> One of each different back page (recommended)</label>
-        <label class="back-choice"><input type="radio" name="back-pages-choice" value="all"> All back pages, including duplicates</label>
+        <strong id="back-pages-title">Back pages</strong>
+        <p id="back-pages-description">The following back pages will be printed:</p>
         <p id="back-pages-count" role="status"></p>
-        <strong>Recommended output:</strong>
         <ul id="back-pages-summary"></ul>
         <div class="dialog-buttons">
           <button type="submit" value="cancel">Cancel</button>
@@ -533,20 +529,15 @@
         'Add new page': 'Νέα σελίδα',
         'Print front pages': 'Εκτύπωση μπροστινών σελίδων',
         'Print back pages': 'Εκτύπωση πίσω σελίδων',
-        'Choose back pages': 'Επιλογή πίσω σελίδων',
-        'Choose which back pages to print or download.': 'Επιλέξτε ποιες πίσω σελίδες θα εκτυπώσετε ή θα κατεβάσετε.',
-        'One of each different back page (recommended)': 'Μία από κάθε διαφορετική πίσω σελίδα (προτείνεται)',
-        'All back pages, including duplicates': 'Όλες οι πίσω σελίδες, μαζί με τα αντίγραφα',
+        'Back pages': 'Πίσω σελίδες',
+        'The following back pages will be printed:': 'Θα εκτυπωθούν οι παρακάτω πίσω σελίδες:',
+        'The following back pages will be downloaded:': 'Θα κατέβουν οι παρακάτω πίσω σελίδες:',
         'Confirm': 'Επιβεβαίωση',
-        'Recommended output:': 'Προτεινόμενο αποτέλεσμα:',
-        'Back {number} (from page {page}) — {groups}; front pages: {pages}.': 'Πίσω σελίδα {number} (από τη σελίδα {page}) — {groups}· μπροστινές σελίδες: {pages}.',
-        'Group: {names}': 'Ομάδα: {names}',
-        'Groups: {names}': 'Ομάδες: {names}',
-        'Combined groups: {names}': 'Συνδυασμός ομάδων: {names}',
-        'No group': 'Χωρίς ομάδα',
+        '1 back page for group {names} — front pages: {pages}.': '1 πίσω σελίδα για την ομάδα {names} — μπροστινές σελίδες: {pages}.',
+        '1 back page for groups {names} — front pages: {pages}.': '1 πίσω σελίδα για τις ομάδες {names} — μπροστινές σελίδες: {pages}.',
+        '1 combined back page for groups {names} — front pages: {pages}.': '1 συνδυασμένη πίσω σελίδα για τις ομάδες {names} — μπροστινές σελίδες: {pages}.',
+        '1 back page without a group — front pages: {pages}.': '1 πίσω σελίδα χωρίς ομάδα — μπροστινές σελίδες: {pages}.',
         'Checking back pages…': 'Έλεγχος πίσω σελίδων…',
-        '1 different back page out of {total} pages.': '1 διαφορετική πίσω σελίδα από {total} σελίδες.',
-        '{unique} different back pages out of {total} pages.': '{unique} διαφορετικές πίσω σελίδες από {total} σελίδες.',
         'Unable to compare back pages: {error}': 'Δεν ήταν δυνατή η σύγκριση των πίσω σελίδων: {error}',
         'Unable to open the back pages dialog: {error}': 'Δεν ήταν δυνατό το άνοιγμα της επιλογής πίσω σελίδων: {error}',
         'Clear project': 'Εκκαθάριση έργου',
@@ -554,7 +545,7 @@
         'Save project': 'Αποθήκευση έργου',
         'Open project': 'Άνοιγμα έργου',
         'Open project?': 'Άνοιγμα έργου;',
-        'Opening a project replaces your current work. Save it first if you want to keep it.': 'Το άνοιγμα έργου αντικαθιστά την τρέχουσα εργασία σας. Αποθηκεύστε την πρώτα αν θέλετε να τη διατηρήσετε.',
+        'Opening a project replaces your current work. Save it first if you want to keep it.': 'Το άνοιγμα έργου αντικαθιστά την τρέχουσα εργασία σου. Αποθήκευσέ την πρώτα αν θέλεις να τη διατηρήσεις.',
         'Object options': 'Επιλογές αντικειμένου',
         'Unable to open object options: {error}': 'Δεν ήταν δυνατό το άνοιγμα των επιλογών αντικειμένου: {error}',
         'JPG / PNG Download': 'Λήψη JPG / PNG',
@@ -570,59 +561,59 @@
         'Both sides': 'Και οι δύο όψεις',
         'Download JPG': 'Λήψη JPG',
         'Download PNG': 'Λήψη PNG',
-        'Open a page to download it individually. Images are 300 DPI; multiple images download as a ZIP file.': 'Ανοίξτε μια σελίδα για μεμονωμένη λήψη. Οι εικόνες είναι 300 DPI· πολλές εικόνες λαμβάνονται ως αρχείο ZIP.',
-        'Add front images and name their group. In Back view, choose the group and upload its back.': 'Προσθέστε μπροστινές εικόνες και ονομάστε την ομάδα τους. Στην πίσω όψη, επιλέξτε την ομάδα και ανεβάστε την πίσω εικόνα της.',
+        'Open a page to download it individually. Images are 300 DPI; multiple images download as a ZIP file.': 'Άνοιξε μια σελίδα για μεμονωμένη λήψη. Οι εικόνες είναι 300 DPI· πολλές εικόνες λαμβάνονται ως αρχείο ZIP.',
+        'Add front images and name their group. In Back view, choose the group and upload its back.': 'Πρόσθεσε μπροστινές εικόνες και ονόμασε την ομάδα τους. Στην πίσω όψη, επίλεξε την ομάδα και ανέβασε την πίσω εικόνα της.',
         'Print settings: A4, 100% scale, no margins.': 'Ρυθμίσεις εκτύπωσης: Α4, κλίμακα 100%, χωρίς περιθώρια.',
         'Step-by-step guide': 'Οδηγός βήμα προς βήμα',
         'Close': 'Κλείσιμο',
-        'Create and print cards, tokens, boards or custom shapes on A4 sheets.': 'Δημιουργήστε και εκτυπώστε κάρτες, μάρκες, ταμπλό ή προσαρμοσμένα σχήματα σε φύλλα Α4.',
-        'Coral dots mark suggested next steps. You can still use the other controls at any time.': 'Οι κοραλλί κουκκίδες δείχνουν τα προτεινόμενα επόμενα βήματα. Μπορείτε να χρησιμοποιήσετε και τα υπόλοιπα χειριστήρια οποιαδήποτε στιγμή.',
-        'Select Add front images, choose front images and enter a group name.': 'Επιλέξτε «Προσθήκη εικόνων μπροστινής όψης», διαλέξτε εικόνες και δώστε ένα όνομα στην ομάδα.',
-        'Use the same group name to add more images to that group.': 'Χρησιμοποιήστε το ίδιο όνομα για να προσθέσετε περισσότερες εικόνες στην ομάδα.',
+        'Create and print cards, tokens, boards or custom shapes on A4 sheets.': 'Δημιούργησε και εκτύπωσε κάρτες, μάρκες, ταμπλό ή προσαρμοσμένα σχήματα σε φύλλα Α4.',
+        'Coral dots mark suggested next steps. You can still use the other controls at any time.': 'Οι κοραλλί κουκκίδες δείχνουν τα προτεινόμενα επόμενα βήματα. Μπορείς να χρησιμοποιήσεις και τα υπόλοιπα χειριστήρια οποιαδήποτε στιγμή.',
+        'Select Add front images, choose front images and enter a group name.': 'Επίλεξε «Προσθήκη εικόνων μπροστινής όψης», διάλεξε εικόνες και δώσε ένα όνομα στην ομάδα.',
+        'Use the same group name to add more images to that group.': 'Χρησιμοποίησε το ίδιο όνομα για να προσθέσεις περισσότερες εικόνες στην ομάδα.',
         'Arrange and open pages': 'Διάταξη και άνοιγμα σελίδων',
         'Images fill empty slots on the open page, or on the last page in the overview. Extra pages are created when needed.': 'Οι εικόνες γεμίζουν τις κενές θέσεις της ανοιχτής ή της τελευταίας σελίδας στην προβολή όλων των σελίδων. Όταν χρειάζεται, δημιουργούνται επιπλέον σελίδες.',
-        'Select a page to edit it. Use the arrows to navigate or Back to all pages to return.': 'Επιλέξτε μια σελίδα για επεξεργασία. Χρησιμοποιήστε τα βέλη για πλοήγηση ή την «Επιστροφή σε όλες τις σελίδες» για να επιστρέψετε.',
-        'Select Add new page to create another page.': 'Επιλέξτε «Νέα σελίδα» για να δημιουργήσετε άλλη σελίδα.',
-        'Select a slot to choose or remove an image. In Back view, you can also restore its group or page back.': 'Επιλέξτε μια θέση για να ορίσετε ή να αφαιρέσετε μια εικόνα. Στην πίσω όψη μπορείτε επίσης να επαναφέρετε την πίσω εικόνα ομάδας ή σελίδας.',
+        'Select a page to edit it. Use the arrows to navigate or Back to all pages to return.': 'Επίλεξε μια σελίδα για επεξεργασία. Χρησιμοποίησε τα βέλη για πλοήγηση ή την «Επιστροφή σε όλες τις σελίδες» για να επιστρέψεις.',
+        'Select Add new page to create another page.': 'Επίλεξε «Νέα σελίδα» για να δημιουργήσεις άλλη σελίδα.',
+        'Select a slot to choose or remove an image. In Back view, you can also restore its group or page back.': 'Επίλεξε μια θέση για να ορίσεις ή να αφαιρέσεις μια εικόνα. Στην πίσω όψη μπορείς επίσης να επαναφέρεις την πίσω εικόνα ομάδας ή σελίδας.',
         'Choose a template': 'Επιλογή προτύπου',
-        'Open a page and choose Cards, Circular tokens, Player boards or Custom shape under Template.': 'Ανοίξτε μια σελίδα και επιλέξτε Κάρτες, Στρογγυλές μάρκες, Ταμπλό παικτών ή Προσαρμοσμένο σχήμα στο πεδίο «Πρότυπο».',
-        'For tokens and boards, enter the dimensions and number per page, then select Apply template.': 'Για μάρκες και ταμπλό, ορίστε τις διαστάσεις και τον αριθμό ανά σελίδα και επιλέξτε «Εφαρμογή προτύπου».',
+        'Open a page and choose Cards, Circular tokens, Player boards or Custom shape under Template.': 'Άνοιξε μια σελίδα και επίλεξε Κάρτες, Στρογγυλές μάρκες, Ταμπλό παικτών ή Προσαρμοσμένο σχήμα στο πεδίο «Πρότυπο».',
+        'For tokens and boards, enter the dimensions and number per page, then select Apply template.': 'Για μάρκες και ταμπλό, όρισε τις διαστάσεις και τον αριθμό ανά σελίδα και επίλεξε «Εφαρμογή προτύπου».',
         'Adjust size and fit': 'Προσαρμογή μεγέθους και διάταξης',
-        'Enter dimensions in millimetres. For tokens, boards and custom shapes, choose the number per page.': 'Εισαγάγετε τις διαστάσεις σε χιλιοστά. Για μάρκες, ταμπλό και προσαρμοσμένα σχήματα, επιλέξτε τον αριθμό ανά σελίδα.',
-        'For cards and custom shapes, Keep proportions links width and height. Uncheck it to change them independently.': 'Για κάρτες και προσαρμοσμένα σχήματα, η «Διατήρηση αναλογιών» συνδέει το πλάτος με το ύψος. Καταργήστε την επιλογή για ανεξάρτητη αλλαγή.',
+        'Enter dimensions in millimetres. For tokens, boards and custom shapes, choose the number per page.': 'Εισήγαγε τις διαστάσεις σε χιλιοστά. Για μάρκες, ταμπλό και προσαρμοσμένα σχήματα, επίλεξε τον αριθμό ανά σελίδα.',
+        'For cards and custom shapes, Keep proportions links width and height. Uncheck it to change them independently.': 'Για κάρτες και προσαρμοσμένα σχήματα, η «Διατήρηση αναλογιών» συνδέει το πλάτος με το ύψος. Κατάργησε την επιλογή για ανεξάρτητη αλλαγή.',
         'Cards automatically use the orientation that fits the most cards. Custom shapes may also rotate to fit.': 'Οι κάρτες τοποθετούνται αυτόματα στον προσανατολισμό που χωρά τις περισσότερες. Τα προσαρμοσμένα σχήματα μπορεί επίσης να περιστραφούν για να χωρέσουν.',
         'Handle images that no longer fit': 'Εικόνες που δεν χωρούν πλέον',
-        'If larger cards leave images without space, choose Move images to new pages or cancel the change.': 'Αν η αύξηση μεγέθους αφήσει εικόνες χωρίς θέση, επιλέξτε «Μεταφορά εικόνων σε νέες σελίδες» ή ακυρώστε την αλλαγή.',
+        'If larger cards leave images without space, choose Move images to new pages or cancel the change.': 'Αν η αύξηση μεγέθους αφήσει εικόνες χωρίς θέση, επίλεξε «Μεταφορά εικόνων σε νέες σελίδες» ή ακύρωσε την αλλαγή.',
         'When cards become smaller, moved images return if there is room.': 'Όταν οι κάρτες μικρύνουν, οι εικόνες που μεταφέρθηκαν επιστρέφουν αν υπάρχει χώρος.',
-        'For other templates, remove images from excess slots before reducing the number per page.': 'Στα άλλα πρότυπα, αφαιρέστε τις εικόνες από τις επιπλέον θέσεις πριν μειώσετε τον αριθμό ανά σελίδα.',
+        'For other templates, remove images from excess slots before reducing the number per page.': 'Στα άλλα πρότυπα, αφαίρεσε τις εικόνες από τις επιπλέον θέσεις πριν μειώσεις τον αριθμό ανά σελίδα.',
         'Use a custom shape': 'Χρήση προσαρμοσμένου σχήματος',
-        'Choose Custom shape and upload a PNG with a transparent background. Opaque areas reveal each front and back image.': 'Επιλέξτε «Προσαρμοσμένο σχήμα» και ανεβάστε ένα PNG με διαφανές φόντο. Οι αδιαφανείς περιοχές εμφανίζουν την μπροστινή και την πίσω εικόνα.',
-        'Set the shape size and number per page.': 'Ορίστε το μέγεθος και τον αριθμό σχημάτων ανά σελίδα.',
+        'Choose Custom shape and upload a PNG with a transparent background. Opaque areas reveal each front and back image.': 'Επίλεξε «Προσαρμοσμένο σχήμα» και ανέβασε ένα PNG με διαφανές φόντο. Οι αδιαφανείς περιοχές εμφανίζουν την μπροστινή και την πίσω εικόνα.',
+        'Set the shape size and number per page.': 'Όρισε το μέγεθος και τον αριθμό σχημάτων ανά σελίδα.',
         'Add back images': 'Προσθήκη πίσω εικόνων',
-        'In Back view, select a group and choose its back image. It applies to that group across pages.': 'Στην πίσω όψη, επιλέξτε μια ομάδα και ορίστε την πίσω εικόνα της. Εφαρμόζεται στην ομάδα ακόμη και σε διαφορετικές σελίδες.',
-        'To change one card, open its page, select its slot and choose a different back.': 'Για να αλλάξετε μία κάρτα, ανοίξτε τη σελίδα της, επιλέξτε τη θέση της και ορίστε διαφορετική πίσω εικόνα.',
+        'In Back view, select a group and choose its back image. It applies to that group across pages.': 'Στην πίσω όψη, επίλεξε μια ομάδα και όρισε την πίσω εικόνα της. Εφαρμόζεται στην ομάδα ακόμη και σε διαφορετικές σελίδες.',
+        'To change one card, open its page, select its slot and choose a different back.': 'Για να αλλάξεις μία κάρτα, άνοιξε τη σελίδα της, επίλεξε τη θέση της και όρισε διαφορετική πίσω εικόνα.',
         'A page default is used only when there is no individual or group back.': 'Η προεπιλογή σελίδας χρησιμοποιείται μόνο όταν δεν υπάρχει μεμονωμένη πίσω εικόνα ή εικόνα ομάδας.',
         'Align the backs': 'Στοίχιση πίσω όψεων',
-        'In Back view, choose the flip edge to match how the paper is turned. Rotate back images 180° if needed.': 'Στην πίσω όψη, επιλέξτε την πλευρά αναστροφής ανάλογα με το πώς γυρίζετε το χαρτί. Περιστρέψτε τις πίσω εικόνες κατά 180° αν χρειάζεται.',
-        'Enable Allow blank backs if some cards have no back.': 'Ενεργοποιήστε την επιλογή «Να επιτρέπονται κενές πίσω όψεις» αν κάποιες κάρτες δεν έχουν πίσω εικόνα.',
-        "Print a test sheet to check your printer's alignment and paper feed.": 'Εκτυπώστε ένα δοκιμαστικό φύλλο για να ελέγξετε τη στοίχιση και την τροφοδοσία του εκτυπωτή.',
+        'In Back view, choose the flip edge to match how the paper is turned. Rotate back images 180° if needed.': 'Στην πίσω όψη, επίλεξε την πλευρά αναστροφής ανάλογα με το πώς γυρίζεις το χαρτί. Περίστρεψε τις πίσω εικόνες κατά 180° αν χρειάζεται.',
+        'Enable Allow blank backs if some cards have no back.': 'Ενεργοποίησε την επιλογή «Να επιτρέπονται κενές πίσω όψεις» αν κάποιες κάρτες δεν έχουν πίσω εικόνα.',
+        "Print a test sheet to check your printer's alignment and paper feed.": 'Εκτύπωσε ένα δοκιμαστικό φύλλο για να ελέγξεις τη στοίχιση και την τροφοδοσία του εκτυπωτή.',
         'Adjust image zoom': 'Προσαρμογή ζουμ εικόνας',
-        'Use Card zoom minus and plus to change the crop on all cards. This does not affect tokens, boards or custom shapes.': 'Χρησιμοποιήστε το μείον και το συν στο «Ζουμ καρτών» για να αλλάξετε την περικοπή όλων των καρτών. Η ρύθμιση δεν αφορά μάρκες, ταμπλό ή προσαρμοσμένα σχήματα.',
+        'Use Card zoom minus and plus to change the crop on all cards. This does not affect tokens, boards or custom shapes.': 'Χρησιμοποίησε το μείον και το συν στο «Ζουμ καρτών» για να αλλάξεις την περικοπή όλων των καρτών. Η ρύθμιση δεν αφορά μάρκες, ταμπλό ή προσαρμοσμένα σχήματα.',
         'Print or save a PDF': 'Εκτύπωση ή αποθήκευση PDF',
-        'Use the top print buttons for all pages, or open a page to print it individually. Fronts and backs print separately.': 'Χρησιμοποιήστε τα επάνω κουμπιά εκτύπωσης για όλες τις σελίδες ή ανοίξτε μια σελίδα για μεμονωμένη εκτύπωση. Οι μπροστινές και οι πίσω όψεις εκτυπώνονται χωριστά.',
-        'When printing or downloading multiple back pages, choose one of each different page or all back pages.': 'Όταν εκτυπώνετε ή κατεβάζετε πολλές πίσω σελίδες, επιλέξτε μία από κάθε διαφορετική σελίδα ή όλες τις πίσω σελίδες.',
-        'In the print dialog, select A4, 100% scale and no margins. Choose Save as PDF if preferred.': 'Στο παράθυρο εκτύπωσης, επιλέξτε Α4, κλίμακα 100% και χωρίς περιθώρια. Επιλέξτε «Αποθήκευση ως PDF» αν προτιμάτε.',
+        'Use the top print buttons for all pages, or open a page to print it individually. Fronts and backs print separately.': 'Χρησιμοποίησε τα επάνω κουμπιά εκτύπωσης για όλες τις σελίδες ή άνοιξε μια σελίδα για μεμονωμένη εκτύπωση. Οι μπροστινές και οι πίσω όψεις εκτυπώνονται χωριστά.',
+        'When printing or downloading multiple back pages, the app shows one of each different page for confirmation.': 'Όταν εκτυπώνεις ή κατεβάζεις πολλές πίσω σελίδες, η εφαρμογή εμφανίζει μία από κάθε διαφορετική σελίδα για επιβεβαίωση.',
+        'In the print dialog, select A4, 100% scale and no margins. Choose Save as PDF if preferred.': 'Στο παράθυρο εκτύπωσης, επίλεξε Α4, κλίμακα 100% και χωρίς περιθώρια. Επίλεξε «Αποθήκευση ως PDF» αν προτιμάς.',
         'Items stay at least 7 mm from the paper edge; cutting guides extend to the edge.': 'Τα στοιχεία απέχουν τουλάχιστον 7 mm από την άκρη του χαρτιού· οι οδηγοί κοπής φτάνουν μέχρι την άκρη.',
         'Download JPGs or PNGs': 'Λήψη JPG ή PNG',
-        'Select JPG / PNG Download at the top and choose a format.': 'Επιλέξτε «Λήψη JPG / PNG» στο επάνω μέρος και διαλέξτε μορφή.',
-        'Choose all pages or the current page, and the current side or both sides. Then select Download.': 'Επιλέξτε όλες τις σελίδες ή την τρέχουσα σελίδα, και την τρέχουσα όψη ή και τις δύο. Έπειτα πατήστε Λήψη.',
+        'Select JPG / PNG Download at the top and choose a format.': 'Επίλεξε «Λήψη JPG / PNG» στο επάνω μέρος και διάλεξε μορφή.',
+        'Choose all pages or the current page, and the current side or both sides. Then select Download.': 'Επίλεξε όλες τις σελίδες ή την τρέχουσα σελίδα, και την τρέχουσα όψη ή και τις δύο. Έπειτα πάτησε Λήψη.',
         'Images are 300 DPI. Multiple images download as one ZIP file.': 'Οι εικόνες είναι 300 DPI. Πολλές εικόνες λαμβάνονται μαζί σε ένα αρχείο ZIP.',
         'Save and open a project': 'Αποθήκευση και άνοιγμα έργου',
-        'Save project downloads a file containing your images, pages, backs and settings.': 'Η «Αποθήκευση έργου» κατεβάζει ένα αρχείο με τις εικόνες, τις σελίδες, τις πίσω όψεις και τις ρυθμίσεις σας.',
-        'Use Open project to restore it later or on another computer. Opening a project replaces the current one.': 'Χρησιμοποιήστε το «Άνοιγμα έργου» για να το επαναφέρετε αργότερα ή σε άλλον υπολογιστή. Το άνοιγμα αντικαθιστά το τρέχον έργο.',
+        'Save project downloads a file containing your images, pages, backs and settings.': 'Η «Αποθήκευση έργου» κατεβάζει ένα αρχείο με τις εικόνες, τις σελίδες, τις πίσω όψεις και τις ρυθμίσεις σου.',
+        'Use Open project to restore it later or on another computer. Opening a project replaces the current one.': 'Χρησιμοποίησε το «Άνοιγμα έργου» για να το επαναφέρεις αργότερα ή σε άλλον υπολογιστή. Το άνοιγμα αντικαθιστά το τρέχον έργο.',
         'Projects are not saved automatically.': 'Τα έργα δεν αποθηκεύονται αυτόματα.',
         'Start over': 'Νέα αρχή',
-        'Clear project removes the pages and images from this project, not the original files on your computer.': 'Η «Εκκαθάριση έργου» αφαιρεί τις σελίδες και τις εικόνες από το έργο, όχι τα πρωτότυπα αρχεία από τον υπολογιστή σας.',
+        'Clear project removes the pages and images from this project, not the original files on your computer.': 'Η «Εκκαθάριση έργου» αφαιρεί τις σελίδες και τις εικόνες από το έργο, όχι τα πρωτότυπα αρχεία από τον υπολογιστή σου.',
         'Front view': 'Μπροστινή όψη',
         'Back view': 'Πίσω όψη',
         'Card zoom': 'Ζουμ καρτών',
@@ -632,7 +623,7 @@
         'Rotate back images 180°': 'Περιστροφή πίσω εικόνων κατά 180°',
         'Allow blank backs': 'Να επιτρέπονται κενές πίσω όψεις',
         'Group': 'Ομάδα',
-        'Choose a group': 'Επιλέξτε ομάδα',
+        'Choose a group': 'Επίλεξε ομάδα',
         'Choose back for group': 'Επιλογή πίσω εικόνας ομάδας',
         'Remove group back': 'Αφαίρεση πίσω εικόνας ομάδας',
         'Back to all pages': 'Επιστροφή σε όλες τις σελίδες',
@@ -660,8 +651,8 @@
         'Cancel template changes': 'Ακύρωση αλλαγών προτύπου',
         'Move images to new pages': 'Μεταφορά εικόνων σε νέες σελίδες',
         'This layout is near the paper edge; your printer may clip it.': 'Η διάταξη είναι κοντά στην άκρη του χαρτιού· ο εκτυπωτής μπορεί να την κόψει.',
-        'Name this group of cards': 'Ονομάστε αυτή την ομάδα καρτών',
-        'Use an existing group name to add more cards to it.': 'Χρησιμοποιήστε το όνομα μιας υπάρχουσας ομάδας για να προσθέσετε κάρτες σε αυτή.',
+        'Name this group of cards': 'Ονόμασε αυτή την ομάδα καρτών',
+        'Use an existing group name to add more cards to it.': 'Χρησιμοποίησε το όνομα μιας υπάρχουσας ομάδας για να προσθέσεις κάρτες σε αυτή.',
         'Group name': 'Όνομα ομάδας',
         'Cancel': 'Ακύρωση',
         'Continue': 'Συνέχεια',
@@ -683,14 +674,14 @@
         'Invalid or unsupported project file.': 'Μη έγκυρο ή μη υποστηριζόμενο αρχείο έργου.',
         'Unable to save project: {error}': 'Δεν ήταν δυνατή η αποθήκευση του έργου: {error}',
         'Unable to open project: {error}': 'Δεν ήταν δυνατό το άνοιγμα του έργου: {error}',
-        'Enter a group name.': 'Εισαγάγετε όνομα ομάδας.',
-        'Enter positive dimensions in millimetres.': 'Εισαγάγετε θετικές διαστάσεις σε χιλιοστά.',
+        'Enter a group name.': 'Εισήγαγε όνομα ομάδας.',
+        'Enter positive dimensions in millimetres.': 'Εισήγαγε θετικές διαστάσεις σε χιλιοστά.',
         'These card dimensions do not fit within the {margin} mm margins in either orientation.': 'Οι διαστάσεις της κάρτας δεν χωρούν μέσα στα περιθώρια των {margin} mm σε κανέναν προσανατολισμό.',
-        'This size would create more than 1000 cards per page. Increase the card dimensions.': 'Αυτό το μέγεθος θα δημιουργούσε περισσότερες από 1000 κάρτες ανά σελίδα. Αυξήστε τις διαστάσεις.',
-        'Enter a whole number of items greater than zero.': 'Εισαγάγετε ακέραιο αριθμό στοιχείων μεγαλύτερο από το μηδέν.',
+        'This size would create more than 1000 cards per page. Increase the card dimensions.': 'Αυτό το μέγεθος θα δημιουργούσε περισσότερες από 1000 κάρτες ανά σελίδα. Αύξησε τις διαστάσεις.',
+        'Enter a whole number of items greater than zero.': 'Εισήγαγε ακέραιο αριθμό στοιχείων μεγαλύτερο από το μηδέν.',
         'Those dimensions and quantity do not fit within the {margin} mm margins with 1 px gaps. Maximum: {maximum}.': 'Οι διαστάσεις και η ποσότητα δεν χωρούν στα περιθώρια των {margin} mm με κενά 1 px. Μέγιστο: {maximum}.',
         'Shape: {name} · transparent areas are hidden': 'Σχήμα: {name} · οι διαφανείς περιοχές αποκρύπτονται',
-        'Use a PNG with a transparent background; opaque areas reveal the images.': 'Χρησιμοποιήστε PNG με διαφανές φόντο· οι αδιαφανείς περιοχές εμφανίζουν τις εικόνες.',
+        'Use a PNG with a transparent background; opaque areas reveal the images.': 'Χρησιμοποίησε PNG με διαφανές φόντο· οι αδιαφανείς περιοχές εμφανίζουν τις εικόνες.',
         'no back image': 'χωρίς πίσω εικόνα',
         'empty': 'κενή',
         'Slot {position}: {description}': 'Θέση {position}: {description}',
@@ -707,9 +698,9 @@
         'cards': 'κάρτες',
         'rotated 90°': 'περιστροφή 90°',
         'not rotated': 'χωρίς περιστροφή',
-        'Select an image or empty slot.': 'Επιλέξτε μια εικόνα ή κενή θέση.',
+        'Select an image or empty slot.': 'Επίλεξε μια εικόνα ή κενή θέση.',
         ' · Group: {name}': ' · Ομάδα: {name}',
-        'Choose a group to set its back.': 'Επιλέξτε ομάδα για να ορίσετε την πίσω εικόνα της.',
+        'Choose a group to set its back.': 'Επίλεξε ομάδα για να ορίσεις την πίσω εικόνα της.',
         '{group} back: {name}.': 'Πίσω εικόνα ομάδας {group}: {name}.',
         'No back selected for {group}.': 'Δεν έχει επιλεγεί πίσω εικόνα για την ομάδα {group}.',
         'Page default: {name} (used for cards without a group or individual back).': 'Προεπιλογή σελίδας: {name} (για κάρτες χωρίς πίσω εικόνα ομάδας ή μεμονωμένη εικόνα).',
@@ -722,22 +713,22 @@
         'Add front images to the last page': 'Προσθήκη εικόνων μπροστινής όψης στην τελευταία σελίδα',
         'Add front images to this page': 'Προσθήκη εικόνων μπροστινής όψης σε αυτή τη σελίδα',
         'Could not load "{name}" as an image.': 'Δεν ήταν δυνατή η φόρτωση του «{name}» ως εικόνας.',
-        'Choose a valid PNG file.': 'Επιλέξτε έγκυρο αρχείο PNG.',
+        'Choose a valid PNG file.': 'Επίλεξε έγκυρο αρχείο PNG.',
         'Could not read "{name}".': 'Δεν ήταν δυνατή η ανάγνωση του «{name}».',
         'Reading "{name}" was cancelled.': 'Η ανάγνωση του «{name}» ακυρώθηκε.',
-        'Page {page}, slot {slot} has no back. Choose a group, page or project back, an image for that slot, or allow blank backs.': 'Η σελίδα {page}, θέση {slot}, δεν έχει πίσω εικόνα. Επιλέξτε πίσω εικόνα ομάδας, σελίδας ή έργου, εικόνα για τη θέση ή επιτρέψτε κενές πίσω όψεις.',
+        'Page {page}, slot {slot} has no back. Choose a group, page or project back, an image for that slot, or allow blank backs.': 'Η σελίδα {page}, θέση {slot}, δεν έχει πίσω εικόνα. Επίλεξε πίσω εικόνα ομάδας, σελίδας ή έργου, εικόνα για τη θέση ή επίτρεψε κενές πίσω όψεις.',
         'Your browser could not create the image canvas.': 'Το πρόγραμμα περιήγησης δεν μπόρεσε να δημιουργήσει τον καμβά εικόνας.',
         'Your browser could not create the shape canvas.': 'Το πρόγραμμα περιήγησης δεν μπόρεσε να δημιουργήσει τον καμβά σχήματος.',
         'JPG encoding failed.': 'Η κωδικοποίηση JPG απέτυχε.',
         'PNG encoding failed.': 'Η κωδικοποίηση PNG απέτυχε.',
         'Your browser did not produce a JPEG image.': 'Το πρόγραμμα περιήγησης δεν παρήγαγε εικόνα JPEG.',
         'Your browser did not produce a valid PNG image.': 'Το πρόγραμμα περιήγησης δεν παρήγαγε έγκυρη εικόνα PNG.',
-        'The image archive is too large. Download fewer pages at a time.': 'Το αρχείο εικόνων είναι πολύ μεγάλο. Κατεβάστε λιγότερες σελίδες κάθε φορά.',
-        'Choose a PNG shape with a transparent background.': 'Επιλέξτε σχήμα PNG με διαφανές φόντο.',
-        'Remove images from slots after {count} before reducing the number per page.': 'Αφαιρέστε τις εικόνες από τις θέσεις μετά τη θέση {count} πριν μειώσετε τον αριθμό ανά σελίδα.',
-        'Images after slot {count} no longer fit. Move them to new pages, or cancel the template changes and remove them yourself.': 'Οι εικόνες μετά τη θέση {count} δεν χωρούν πλέον. Μεταφέρετέ τες σε νέες σελίδες ή ακυρώστε τις αλλαγές προτύπου και αφαιρέστε τες.',
-        'Choose a group before uploading its back image.': 'Επιλέξτε ομάδα πριν ανεβάσετε την πίσω εικόνα της.',
-        'Choose a group with a back image first.': 'Επιλέξτε πρώτα μια ομάδα με πίσω εικόνα.',
+        'The image archive is too large. Download fewer pages at a time.': 'Το αρχείο εικόνων είναι πολύ μεγάλο. Κατέβασε λιγότερες σελίδες κάθε φορά.',
+        'Choose a PNG shape with a transparent background.': 'Επίλεξε σχήμα PNG με διαφανές φόντο.',
+        'Remove images from slots after {count} before reducing the number per page.': 'Αφαίρεσε τις εικόνες από τις θέσεις μετά τη θέση {count} πριν μειώσεις τον αριθμό ανά σελίδα.',
+        'Images after slot {count} no longer fit. Move them to new pages, or cancel the template changes and remove them yourself.': 'Οι εικόνες μετά τη θέση {count} δεν χωρούν πλέον. Μετάφερέ τες σε νέες σελίδες ή ακύρωσε τις αλλαγές προτύπου και αφαίρεσέ τες.',
+        'Choose a group before uploading its back image.': 'Επίλεξε ομάδα πριν ανεβάσεις την πίσω εικόνα της.',
+        'Choose a group with a back image first.': 'Επίλεξε πρώτα μια ομάδα με πίσω εικόνα.',
         'Unable to open the group name dialog: {error}': 'Δεν ήταν δυνατό το άνοιγμα του παραθύρου ονόματος ομάδας: {error}',
         'Unable to open the help dialog: {error}': 'Δεν ήταν δυνατό το άνοιγμα του παραθύρου βοήθειας: {error}',
         'Unable to prepare {side} images for printing: {error}': 'Δεν ήταν δυνατή η προετοιμασία των {side} εικόνων για εκτύπωση: {error}',
@@ -747,7 +738,7 @@
         'Unable to download PNG: {error}': 'Δεν ήταν δυνατή η λήψη PNG: {error}',
         'Unable to load shape: {error}': 'Δεν ήταν δυνατή η φόρτωση του σχήματος: {error}',
         'Unable to open the print dialog: {error}': 'Δεν ήταν δυνατό το άνοιγμα του παραθύρου εκτύπωσης: {error}',
-        'If the print dialog did not open, your browser or Wix may have blocked it. Open this tool as a standalone page to print.': 'Αν το παράθυρο εκτύπωσης δεν άνοιξε, ίσως το απέκλεισε το πρόγραμμα περιήγησης ή το Wix. Ανοίξτε το εργαλείο ως αυτόνομη σελίδα για εκτύπωση.'
+        'If the print dialog did not open, your browser or Wix may have blocked it. Open this tool as a standalone page to print.': 'Αν το παράθυρο εκτύπωσης δεν άνοιξε, ίσως το απέκλεισε το πρόγραμμα περιήγησης ή το Wix. Άνοιξε το εργαλείο ως αυτόνομη σελίδα για εκτύπωση.'
       };
       let language = 'en';
       function t(message, values = {}) {
@@ -829,7 +820,7 @@
       const openProjectInput = document.getElementById('open-project');
       const openProjectDialog = document.getElementById('open-project-dialog');
       const backPagesDialog = document.getElementById('back-pages-dialog');
-      const uniqueBacks = document.getElementById('unique-backs');
+      const backPagesDescription = document.getElementById('back-pages-description');
       const backPagesCount = document.getElementById('back-pages-count');
       const backPagesSummary = document.getElementById('back-pages-summary');
       const backPagesConfirm = document.getElementById('back-pages-confirm');
@@ -1584,17 +1575,17 @@
       }
 
       let backPagesChoiceRevision = 0;
-      function chooseBackPages(indices) {
+      function chooseBackPages(indices, action) {
         const revision = ++backPagesChoiceRevision;
-        uniqueBacks.checked = true;
         backPagesConfirm.disabled = true;
+        backPagesDescription.textContent = t(action === 'print'
+          ? 'The following back pages will be printed:' : 'The following back pages will be downloaded:');
         backPagesCount.textContent = t('Checking back pages…');
         backPagesSummary.replaceChildren();
         backPagesDialog.returnValue = '';
         return new Promise(resolve => {
           let unique = null;
-          const onClose = () => resolve(backPagesDialog.returnValue === 'confirm' && unique
-            ? (uniqueBacks.checked ? unique : indices) : null);
+          const onClose = () => resolve(backPagesDialog.returnValue === 'confirm' ? unique : null);
           backPagesDialog.addEventListener('close', onClose, { once: true });
           try {
             backPagesDialog.showModal();
@@ -1607,22 +1598,17 @@
           groupMatchingBackPages(indices).then(result => {
             if (!backPagesDialog.open || revision !== backPagesChoiceRevision) return;
             unique = result.map(pages => pages[0]);
-            backPagesCount.textContent = t(unique.length === 1
-              ? '1 different back page out of {total} pages.' : '{unique} different back pages out of {total} pages.',
-            { unique: unique.length, total: indices.length });
-            result.forEach((pages, index) => {
+            backPagesCount.textContent = '';
+            result.forEach(pages => {
               const sheetGroups = pages.map(page => new Set(sheets[page].slots
                 .filter(card => card?.group).map(card => card.group.name)));
               const names = [...new Set(sheetGroups.flatMap(group => [...group]))];
-              const groups = names.length === 0 ? t('No group') : t(
-                sheetGroups.every(group => group.size > 1) ? 'Combined groups: {names}'
-                  : names.length === 1 ? 'Group: {names}' : 'Groups: {names}',
-                { names: names.join(', ') }
-              );
+              const message = names.length === 0 ? '1 back page without a group — front pages: {pages}.'
+                : sheetGroups.every(group => group.size > 1) ? '1 combined back page for groups {names} — front pages: {pages}.'
+                : names.length === 1 ? '1 back page for group {names} — front pages: {pages}.'
+                : '1 back page for groups {names} — front pages: {pages}.';
               const item = document.createElement('li');
-              item.textContent = t('Back {number} (from page {page}) — {groups}; front pages: {pages}.', {
-                number: index + 1, page: pages[0] + 1, groups, pages: pageRanges(pages)
-              });
+              item.textContent = t(message, { names: names.join(', '), pages: pageRanges(pages) });
               backPagesSummary.appendChild(item);
             });
             backPagesConfirm.disabled = false;
@@ -2125,7 +2111,7 @@
         }
         const indices = selectedPage === null ? sheets.map((_, index) => index) : [selectedPage];
         const backIndices = selectedSides.includes('back') && indices.length > 1
-          ? await chooseBackPages(indices) : indices;
+          ? await chooseBackPages(indices, 'download') : indices;
         if (!backIndices) return;
         loadingMessage = format === 'png' ? 'Preparing PNG download…' : 'Preparing JPG download…';
         loading = true;
@@ -2622,7 +2608,7 @@
           printSide('back');
           return;
         }
-        const chosen = await chooseBackPages(indices);
+        const chosen = await chooseBackPages(indices, 'print');
         if (chosen) printSide('back', null, chosen);
       });
       printPageFrontButton.addEventListener('click', () => printSide('front', activePage));
