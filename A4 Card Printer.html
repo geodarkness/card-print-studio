@@ -634,7 +634,8 @@
         'Page default: {name} (used for cards without a group or individual back).': 'Προεπιλογή σελίδας: {name} (για κάρτες χωρίς πίσω εικόνα ομάδας ή μεμονωμένη εικόνα).',
         'No page default back selected.': 'Δεν έχει επιλεγεί προεπιλεγμένη πίσω εικόνα σελίδας.',
         'Choose back image for selected slot': 'Επιλογή πίσω εικόνας για την επιλεγμένη θέση',
-        'Choose front image for selected slot': 'Επιλογή μπροστινής εικόνας για την επιλεγμένη θέση',
+        'Replace image': 'Αντικατάσταση εικόνας',
+        'Add image': 'Προσθήκη εικόνας',
         'Remove selected back image': 'Αφαίρεση επιλεγμένης πίσω εικόνας',
         'Remove selected front image': 'Αφαίρεση επιλεγμένης μπροστινής εικόνας',
         'Add images to the last page': 'Προσθήκη εικόνων στην τελευταία σελίδα',
@@ -1351,7 +1352,9 @@
           ? t('Page default: {name} (used for cards without a group or individual back).', { name: pageBack.name })
           : t('No page default back selected.');
         useSharedButton.hidden = side !== 'back';
-        replaceLabel.textContent = t(side === 'back' ? 'Choose back image for selected slot' : 'Choose front image for selected slot');
+        const selectedCard = activePage === null || selectedSlot === null ? null : sheets[activePage].slots[selectedSlot];
+        replaceLabel.textContent = t(side === 'back' ? 'Choose back image for selected slot'
+          : selectedSlot !== null && !selectedCard ? 'Add image' : 'Replace image');
         removeButton.textContent = t(side === 'back' ? 'Remove selected back image' : 'Remove selected front image');
         importLabel.textContent = t('Add images');
         input.setAttribute('aria-label', t(activePage === null ? 'Add images to the last page' : 'Add images to this page'));
@@ -1368,7 +1371,6 @@
         backButton.disabled = loading || templateDirty;
         previousButton.disabled = previousArrow.disabled = loading || templateDirty || activePage === null || activePage === 0;
         nextButton.disabled = nextArrow.disabled = loading || templateDirty || activePage === null || activePage === sheets.length - 1;
-        const selectedCard = activePage === null || selectedSlot === null ? null : sheets[activePage].slots[selectedSlot];
         replaceInput.disabled = loading || templateDirty || selectedSlot === null || (side === 'back' && !selectedCard);
         removeButton.disabled = loading || templateDirty || selectedSlot === null || !(side === 'back' && activePage !== null ? backImage(selectedCard, sheets[activePage]) : selectedCard);
         useSharedButton.disabled = loading || templateDirty || !selectedCard || selectedCard.back === undefined;
