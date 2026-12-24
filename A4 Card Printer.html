@@ -232,7 +232,7 @@
           <div><h1>Card Print Studio</h1><small>A4 cards, tokens and boards</small></div>
         </div>
         <div class="buttons">
-          <label class="upload"><span id="import-label">Add images</span>
+          <label class="upload"><span id="import-label">Add front images</span>
             <input id="images" type="file" accept="image/*" multiple>
           </label>
           <button id="add-page" type="button" aria-label="Add new page" title="Add new page">Add new page</button>
@@ -399,9 +399,9 @@
       <div class="help-dialog-body">
         <p id="help-intro">Create and print cards, tokens, boards or custom shapes on A4 sheets.</p>
         <ul><li>Coral dots mark suggested next steps. You can still use the other controls at any time.</li></ul>
-        <h3>Add images</h3>
+        <h3>Add front images</h3>
         <ul>
-          <li>Select Add images, choose front images and enter a group name.</li>
+          <li>Select Add front images, choose front images and enter a group name.</li>
           <li>Use the same group name to add more images to that group.</li>
         </ul>
         <h3>Arrange and open pages</h3>
@@ -529,7 +529,7 @@
       const greek = {
         'A4 Card Printer': 'Εκτύπωση καρτών Α4',
         'A4 cards, tokens and boards': 'Κάρτες, μάρκες και ταμπλό σε Α4',
-        'Add images': 'Προσθήκη εικόνων',
+        'Add front images': 'Προσθήκη εικόνων μπροστινής όψης',
         'Add new page': 'Νέα σελίδα',
         'Print front pages': 'Εκτύπωση μπροστινών σελίδων',
         'Print back pages': 'Εκτύπωση πίσω σελίδων',
@@ -577,7 +577,7 @@
         'Close': 'Κλείσιμο',
         'Create and print cards, tokens, boards or custom shapes on A4 sheets.': 'Δημιουργήστε και εκτυπώστε κάρτες, μάρκες, ταμπλό ή προσαρμοσμένα σχήματα σε φύλλα Α4.',
         'Coral dots mark suggested next steps. You can still use the other controls at any time.': 'Οι κοραλλί κουκκίδες δείχνουν τα προτεινόμενα επόμενα βήματα. Μπορείτε να χρησιμοποιήσετε και τα υπόλοιπα χειριστήρια οποιαδήποτε στιγμή.',
-        'Select Add images, choose front images and enter a group name.': 'Επιλέξτε «Προσθήκη εικόνων», διαλέξτε μπροστινές εικόνες και δώστε ένα όνομα στην ομάδα.',
+        'Select Add front images, choose front images and enter a group name.': 'Επιλέξτε «Προσθήκη εικόνων μπροστινής όψης», διαλέξτε εικόνες και δώστε ένα όνομα στην ομάδα.',
         'Use the same group name to add more images to that group.': 'Χρησιμοποιήστε το ίδιο όνομα για να προσθέσετε περισσότερες εικόνες στην ομάδα.',
         'Arrange and open pages': 'Διάταξη και άνοιγμα σελίδων',
         'Images fill empty slots on the open page, or on the last page in the overview. Extra pages are created when needed.': 'Οι εικόνες γεμίζουν τις κενές θέσεις της ανοιχτής ή της τελευταίας σελίδας στην προβολή όλων των σελίδων. Όταν χρειάζεται, δημιουργούνται επιπλέον σελίδες.',
@@ -719,8 +719,8 @@
         'Add image': 'Προσθήκη εικόνας',
         'Remove selected back image': 'Αφαίρεση επιλεγμένης πίσω εικόνας',
         'Remove selected front image': 'Αφαίρεση επιλεγμένης μπροστινής εικόνας',
-        'Add images to the last page': 'Προσθήκη εικόνων στην τελευταία σελίδα',
-        'Add images to this page': 'Προσθήκη εικόνων σε αυτή τη σελίδα',
+        'Add front images to the last page': 'Προσθήκη εικόνων μπροστινής όψης στην τελευταία σελίδα',
+        'Add front images to this page': 'Προσθήκη εικόνων μπροστινής όψης σε αυτή τη σελίδα',
         'Could not load "{name}" as an image.': 'Δεν ήταν δυνατή η φόρτωση του «{name}» ως εικόνας.',
         'Choose a valid PNG file.': 'Επιλέξτε έγκυρο αρχείο PNG.',
         'Could not read "{name}".': 'Δεν ήταν δυνατή η ανάγνωση του «{name}».',
@@ -1447,8 +1447,8 @@
         replaceLabel.textContent = t(side === 'back' ? 'Choose back image for selected slot'
           : selectedSlot !== null && !selectedCard ? 'Add image' : 'Replace image');
         removeButton.textContent = t(side === 'back' ? 'Remove selected back image' : 'Remove selected front image');
-        importLabel.textContent = t('Add images');
-        input.setAttribute('aria-label', t(activePage === null ? 'Add images to the last page' : 'Add images to this page'));
+        importLabel.textContent = t('Add front images');
+        input.setAttribute('aria-label', t(activePage === null ? 'Add front images to the last page' : 'Add front images to this page'));
         input.disabled = loading || templateDirty || side === 'back';
         addPageButton.disabled = loading || templateDirty;
         refreshPrintButtons();
