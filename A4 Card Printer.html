@@ -72,11 +72,10 @@
     .help-dialog h2 { margin: 0; font-size: 17px; }
     .help-dialog-body { padding: 12px 22px 18px; line-height: 1.5; }
     .help-dialog-body > p { color: #bdd0e2; }
-    .help-dialog ol { margin: 12px 0 0; padding-left: 25px; }
-    .help-dialog li { padding-left: 4px; margin-bottom: 14px; }
+    .help-dialog ul { margin: 4px 0 14px; padding-left: 22px; color: #bdd0e2; }
+    .help-dialog li { padding-left: 4px; margin-bottom: 4px; }
     .help-dialog li::marker { color: #56c5f6; font-weight: 700; }
-    .help-dialog h3 { margin: 0 0 3px; font-size: 14px; }
-    .help-dialog li p { margin: 0; color: #bdd0e2; }
+    .help-dialog h3 { margin: 14px 0 3px; font-size: 14px; }
     #help-toggle[aria-expanded="true"], #jpg-options-toggle[aria-expanded="true"] { border-color: #56c5f6; }
     .language-controls { display: flex; gap: 4px; }
     .language-controls button { display: grid; place-items: center; min-height: 32px; padding: 5px 7px; }
@@ -112,6 +111,9 @@
     .group-dialog { max-width: min(420px, 90vw); border: 1px solid #4b6884; border-radius: 9px; color: #edf5ff; background: #1d3046; }
     .group-dialog::backdrop { background: #000a; }
     .group-dialog label { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
+    .group-dialog .back-choice { flex-direction: row; align-items: center; }
+    #back-pages-summary { max-height: 30vh; overflow-y: auto; overflow-wrap: anywhere; padding-left: 22px; }
+    #back-pages-summary li { margin-bottom: 8px; }
     .group-dialog .dialog-buttons { display: flex; justify-content: flex-end; gap: 6px; }
     .object-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
     .project-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
@@ -215,6 +217,7 @@
       .shape-placeholder { display: none; }
       .page { margin: 0; box-shadow: none; }
       .print-side .page:last-child,
+      .print-side .page.print-last,
       .print-pages[data-single-page="true"] .page { break-after: auto; page-break-after: auto; }
     }
   </style>
@@ -233,10 +236,10 @@
             <input id="images" type="file" accept="image/*" multiple>
           </label>
           <button id="add-page" type="button" aria-label="Add new page" title="Add new page">Add new page</button>
-          <button id="print" type="button" aria-label="Print every front page" title="Print every front page" disabled>Print all fronts</button>
-          <button id="print-back" type="button" aria-label="Print every back page" title="Print every back page" disabled>Print all backs</button>
+          <button id="print" type="button" aria-label="Print front pages" title="Print front pages" disabled>Print front pages</button>
+          <button id="print-back" type="button" aria-label="Print back pages" title="Print back pages" disabled>Print back pages</button>
           <button id="clear" type="button" title="Remove all pages and images" disabled>Clear project</button>
-          <button id="jpg-options-toggle" type="button" aria-expanded="false" aria-controls="jpg-options">JPG options</button>
+          <button id="jpg-options-toggle" type="button" aria-expanded="false" aria-controls="jpg-options">JPG / PNG Download</button>
           <button id="help-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="help-panel">Help</button>
           <div class="language-controls" role="group" aria-label="Language">
             <button id="language-en" type="button" aria-label="English" title="English" aria-pressed="true">
@@ -271,7 +274,13 @@
         </label>
       </div>
       <div id="jpg-options" class="download-controls" role="group" aria-labelledby="jpg-options-title" hidden>
-        <h2 id="jpg-options-title">JPG download options</h2>
+        <h2 id="jpg-options-title">JPG / PNG download options</h2>
+        <label>Format
+          <select id="image-format">
+            <option value="jpg">JPG</option>
+            <option value="png">PNG</option>
+          </select>
+        </label>
         <label>Pages
           <select id="jpg-pages">
             <option value="all">All pages</option>
@@ -285,7 +294,7 @@
           </select>
         </label>
         <button id="download-jpg" type="button" disabled>Download JPG</button>
-        <span>Open a page to download it individually. JPGs are 300 DPI; multiple images download as a ZIP file.</span>
+        <span>Open a page to download it individually. Images are 300 DPI; multiple images download as a ZIP file.</span>
       </div>
       <p id="error" class="error" role="alert"></p>
     </section>
@@ -389,63 +398,96 @@
       </div>
       <div class="help-dialog-body">
         <p id="help-intro">Create and print cards, tokens, boards or custom shapes on A4 sheets.</p>
-        <p>Coral dots mark suggested next steps. You can still use the other controls at any time.</p>
-        <ol>
-          <li>
-            <h3>Add images</h3>
-            <p>Select Add images, choose one or more front images, and enter a group name, such as Action. Use the same name when adding more images to that group.</p>
-          </li>
-          <li>
-            <h3>Arrange and open pages</h3>
-            <p>Images fill empty slots on the open page, or on the last page when viewing all pages. Extra pages are created when needed. Select a page to edit it; use the arrows to navigate or Back to all pages to return. Add new page creates another page.</p>
-            <p>Select a slot on an open page to see options to choose or remove its image. In Back view, you can also restore its group or default back.</p>
-          </li>
-          <li>
-            <h3>Choose a template</h3>
-            <p>Open a page and choose Cards, Circular tokens, Player boards or Custom shape under Template. For tokens and boards, enter the dimensions and number per page, then select Apply template.</p>
-          </li>
-          <li>
-            <h3>Adjust size and fit</h3>
-            <p>Enter the dimensions in millimetres. For cards and custom shapes, Keep proportions links width and height; uncheck it to change them independently. Cards automatically use the orientation that fits the most cards. For tokens, boards and custom shapes, choose the number per page. Custom shapes may also rotate to fit.</p>
-          </li>
-          <li>
-            <h3>Handle images that no longer fit</h3>
-            <p>If larger cards leave images without space, choose Move images to new pages or cancel the change. When cards become smaller, moved images return if there is room. For other templates, remove images from excess slots before reducing the number per page.</p>
-          </li>
-          <li>
-            <h3>Use a custom shape</h3>
-            <p>Choose Custom shape and upload a PNG with a transparent background. Opaque areas define the shape that reveals each front and back image. Set the shape size and number per page.</p>
-          </li>
-          <li>
-            <h3>Add back images</h3>
-            <p>Choose Back view, select a group and choose its back image. It applies to that group's cards, even across pages. To change one card, open its page, select its slot and choose a different back. A page default is used only when there is no individual or group back.</p>
-          </li>
-          <li>
-            <h3>Align the backs</h3>
-            <p>In Back view, choose the flip edge to match how the paper is turned, and rotate back images 180° if needed. Enable Allow blank backs if some cards have no back. Print a test sheet to check your printer's alignment and paper feed.</p>
-          </li>
-          <li>
-            <h3>Adjust image zoom</h3>
-            <p>Use the Card zoom minus and plus buttons to change the crop on all card images. This affects cards, not tokens, boards or custom shapes.</p>
-          </li>
-          <li>
-            <h3>Print or save a PDF</h3>
-            <p>Use the top print buttons for all pages, or open a page and print it individually. Fronts and backs are printed separately. In the print dialog, select A4, 100% scale and no margins; choose Save as PDF if you prefer a PDF. Items stay at least 7 mm from the paper edge; cutting guides extend to the edge.</p>
-          </li>
-          <li>
-            <h3>Download JPGs</h3>
-            <p>Select JPG options at the top. Choose all pages or open a page and choose Current page. Choose the current side or both sides, then select Download JPG. Images are 300 DPI; multiple images are downloaded in one ZIP file.</p>
-          </li>
-          <li>
-            <h3>Save and open a project</h3>
-            <p>Save project downloads a file containing your images, pages, backs and settings. Use Open project to restore it later or on another computer. Opening a project replaces the current one. Projects are not saved automatically.</p>
-          </li>
-          <li>
-            <h3>Start over</h3>
-            <p>Clear project removes the pages and images from this project. It does not delete the original files from your computer.</p>
-          </li>
-        </ol>
+        <ul><li>Coral dots mark suggested next steps. You can still use the other controls at any time.</li></ul>
+        <h3>Add images</h3>
+        <ul>
+          <li>Select Add images, choose front images and enter a group name.</li>
+          <li>Use the same group name to add more images to that group.</li>
+        </ul>
+        <h3>Arrange and open pages</h3>
+        <ul>
+          <li>Images fill empty slots on the open page, or on the last page in the overview. Extra pages are created when needed.</li>
+          <li>Select a page to edit it. Use the arrows to navigate or Back to all pages to return.</li>
+          <li>Select Add new page to create another page.</li>
+          <li>Select a slot to choose or remove an image. In Back view, you can also restore its group or page back.</li>
+        </ul>
+        <h3>Choose a template</h3>
+        <ul>
+          <li>Open a page and choose Cards, Circular tokens, Player boards or Custom shape under Template.</li>
+          <li>For tokens and boards, enter the dimensions and number per page, then select Apply template.</li>
+        </ul>
+        <h3>Adjust size and fit</h3>
+        <ul>
+          <li>Enter dimensions in millimetres. For tokens, boards and custom shapes, choose the number per page.</li>
+          <li>For cards and custom shapes, Keep proportions links width and height. Uncheck it to change them independently.</li>
+          <li>Cards automatically use the orientation that fits the most cards. Custom shapes may also rotate to fit.</li>
+        </ul>
+        <h3>Handle images that no longer fit</h3>
+        <ul>
+          <li>If larger cards leave images without space, choose Move images to new pages or cancel the change.</li>
+          <li>When cards become smaller, moved images return if there is room.</li>
+          <li>For other templates, remove images from excess slots before reducing the number per page.</li>
+        </ul>
+        <h3>Use a custom shape</h3>
+        <ul>
+          <li>Choose Custom shape and upload a PNG with a transparent background. Opaque areas reveal each front and back image.</li>
+          <li>Set the shape size and number per page.</li>
+        </ul>
+        <h3>Add back images</h3>
+        <ul>
+          <li>In Back view, select a group and choose its back image. It applies to that group across pages.</li>
+          <li>To change one card, open its page, select its slot and choose a different back.</li>
+          <li>A page default is used only when there is no individual or group back.</li>
+        </ul>
+        <h3>Align the backs</h3>
+        <ul>
+          <li>In Back view, choose the flip edge to match how the paper is turned. Rotate back images 180° if needed.</li>
+          <li>Enable Allow blank backs if some cards have no back.</li>
+          <li>Print a test sheet to check your printer's alignment and paper feed.</li>
+        </ul>
+        <h3>Adjust image zoom</h3>
+        <ul>
+          <li>Use Card zoom minus and plus to change the crop on all cards. This does not affect tokens, boards or custom shapes.</li>
+        </ul>
+        <h3>Print or save a PDF</h3>
+        <ul>
+          <li>Use the top print buttons for all pages, or open a page to print it individually. Fronts and backs print separately.</li>
+          <li>When printing or downloading multiple back pages, choose one of each different page or all back pages.</li>
+          <li>In the print dialog, select A4, 100% scale and no margins. Choose Save as PDF if preferred.</li>
+          <li>Items stay at least 7 mm from the paper edge; cutting guides extend to the edge.</li>
+        </ul>
+        <h3>Download JPGs or PNGs</h3>
+        <ul>
+          <li>Select JPG / PNG Download at the top and choose a format.</li>
+          <li>Choose all pages or the current page, and the current side or both sides. Then select Download.</li>
+          <li>Images are 300 DPI. Multiple images download as one ZIP file.</li>
+        </ul>
+        <h3>Save and open a project</h3>
+        <ul>
+          <li>Save project downloads a file containing your images, pages, backs and settings.</li>
+          <li>Use Open project to restore it later or on another computer. Opening a project replaces the current one.</li>
+          <li>Projects are not saved automatically.</li>
+        </ul>
+        <h3>Start over</h3>
+        <ul>
+          <li>Clear project removes the pages and images from this project, not the original files on your computer.</li>
+        </ul>
       </div>
+    </dialog>
+    <dialog id="back-pages-dialog" class="group-dialog" aria-labelledby="back-pages-title" aria-describedby="back-pages-description">
+      <form method="dialog">
+        <strong id="back-pages-title">Choose back pages</strong>
+        <p id="back-pages-description">Choose which back pages to print or download.</p>
+        <label class="back-choice"><input id="unique-backs" type="radio" name="back-pages-choice" value="unique" checked> One of each different back page (recommended)</label>
+        <label class="back-choice"><input type="radio" name="back-pages-choice" value="all"> All back pages, including duplicates</label>
+        <p id="back-pages-count" role="status"></p>
+        <strong>Recommended output:</strong>
+        <ul id="back-pages-summary"></ul>
+        <div class="dialog-buttons">
+          <button type="submit" value="cancel">Cancel</button>
+          <button id="back-pages-confirm" type="submit" value="confirm" disabled>Confirm</button>
+        </div>
+      </form>
     </dialog>
     <dialog id="group-dialog" class="group-dialog" aria-labelledby="group-dialog-title">
       <form method="dialog" id="group-form">
@@ -489,10 +531,24 @@
         'A4 cards, tokens and boards': 'Κάρτες, μάρκες και ταμπλό σε Α4',
         'Add images': 'Προσθήκη εικόνων',
         'Add new page': 'Νέα σελίδα',
-        'Print all fronts': 'Εκτύπωση όλων εμπρός',
-        'Print all backs': 'Εκτύπωση όλων πίσω',
-        'Print every front page': 'Εκτύπωση όλων των μπροστινών όψεων',
-        'Print every back page': 'Εκτύπωση όλων των πίσω όψεων',
+        'Print front pages': 'Εκτύπωση μπροστινών σελίδων',
+        'Print back pages': 'Εκτύπωση πίσω σελίδων',
+        'Choose back pages': 'Επιλογή πίσω σελίδων',
+        'Choose which back pages to print or download.': 'Επιλέξτε ποιες πίσω σελίδες θα εκτυπώσετε ή θα κατεβάσετε.',
+        'One of each different back page (recommended)': 'Μία από κάθε διαφορετική πίσω σελίδα (προτείνεται)',
+        'All back pages, including duplicates': 'Όλες οι πίσω σελίδες, μαζί με τα αντίγραφα',
+        'Confirm': 'Επιβεβαίωση',
+        'Recommended output:': 'Προτεινόμενο αποτέλεσμα:',
+        'Back {number} (from page {page}) — {groups}; front pages: {pages}.': 'Πίσω σελίδα {number} (από τη σελίδα {page}) — {groups}· μπροστινές σελίδες: {pages}.',
+        'Group: {names}': 'Ομάδα: {names}',
+        'Groups: {names}': 'Ομάδες: {names}',
+        'Combined groups: {names}': 'Συνδυασμός ομάδων: {names}',
+        'No group': 'Χωρίς ομάδα',
+        'Checking back pages…': 'Έλεγχος πίσω σελίδων…',
+        '1 different back page out of {total} pages.': '1 διαφορετική πίσω σελίδα από {total} σελίδες.',
+        '{unique} different back pages out of {total} pages.': '{unique} διαφορετικές πίσω σελίδες από {total} σελίδες.',
+        'Unable to compare back pages: {error}': 'Δεν ήταν δυνατή η σύγκριση των πίσω σελίδων: {error}',
+        'Unable to open the back pages dialog: {error}': 'Δεν ήταν δυνατό το άνοιγμα της επιλογής πίσω σελίδων: {error}',
         'Clear project': 'Εκκαθάριση έργου',
         'Project files': 'Αρχεία έργου',
         'Save project': 'Αποθήκευση έργου',
@@ -501,10 +557,11 @@
         'Opening a project replaces your current work. Save it first if you want to keep it.': 'Το άνοιγμα έργου αντικαθιστά την τρέχουσα εργασία σας. Αποθηκεύστε την πρώτα αν θέλετε να τη διατηρήσετε.',
         'Object options': 'Επιλογές αντικειμένου',
         'Unable to open object options: {error}': 'Δεν ήταν δυνατό το άνοιγμα των επιλογών αντικειμένου: {error}',
-        'JPG options': 'Επιλογές JPG',
+        'JPG / PNG Download': 'Λήψη JPG / PNG',
         'Help': 'Βοήθεια',
         'Suggested next step': 'Προτεινόμενο επόμενο βήμα',
         'Language': 'Γλώσσα',
+        'Format': 'Μορφή',
         'Pages': 'Σελίδες',
         'All pages': 'Όλες οι σελίδες',
         'Current page': 'Τρέχουσα σελίδα',
@@ -512,39 +569,60 @@
         'Current side': 'Τρέχουσα όψη',
         'Both sides': 'Και οι δύο όψεις',
         'Download JPG': 'Λήψη JPG',
-        'Open a page to download it individually. JPGs are 300 DPI; multiple images download as a ZIP file.': 'Ανοίξτε μια σελίδα για μεμονωμένη λήψη. Τα JPG είναι 300 DPI· πολλές εικόνες λαμβάνονται ως αρχείο ZIP.',
+        'Download PNG': 'Λήψη PNG',
+        'Open a page to download it individually. Images are 300 DPI; multiple images download as a ZIP file.': 'Ανοίξτε μια σελίδα για μεμονωμένη λήψη. Οι εικόνες είναι 300 DPI· πολλές εικόνες λαμβάνονται ως αρχείο ZIP.',
         'Add front images and name their group. In Back view, choose the group and upload its back.': 'Προσθέστε μπροστινές εικόνες και ονομάστε την ομάδα τους. Στην πίσω όψη, επιλέξτε την ομάδα και ανεβάστε την πίσω εικόνα της.',
         'Print settings: A4, 100% scale, no margins.': 'Ρυθμίσεις εκτύπωσης: Α4, κλίμακα 100%, χωρίς περιθώρια.',
         'Step-by-step guide': 'Οδηγός βήμα προς βήμα',
         'Close': 'Κλείσιμο',
         'Create and print cards, tokens, boards or custom shapes on A4 sheets.': 'Δημιουργήστε και εκτυπώστε κάρτες, μάρκες, ταμπλό ή προσαρμοσμένα σχήματα σε φύλλα Α4.',
         'Coral dots mark suggested next steps. You can still use the other controls at any time.': 'Οι κοραλλί κουκκίδες δείχνουν τα προτεινόμενα επόμενα βήματα. Μπορείτε να χρησιμοποιήσετε και τα υπόλοιπα χειριστήρια οποιαδήποτε στιγμή.',
-        'Select Add images, choose one or more front images, and enter a group name, such as Action. Use the same name when adding more images to that group.': 'Επιλέξτε «Προσθήκη εικόνων», διαλέξτε μία ή περισσότερες εικόνες για την μπροστινή όψη και δώστε ένα όνομα στην ομάδα, π.χ. Action. Χρησιμοποιήστε το ίδιο όνομα για να προσθέσετε περισσότερες εικόνες στην ομάδα.',
+        'Select Add images, choose front images and enter a group name.': 'Επιλέξτε «Προσθήκη εικόνων», διαλέξτε μπροστινές εικόνες και δώστε ένα όνομα στην ομάδα.',
+        'Use the same group name to add more images to that group.': 'Χρησιμοποιήστε το ίδιο όνομα για να προσθέσετε περισσότερες εικόνες στην ομάδα.',
         'Arrange and open pages': 'Διάταξη και άνοιγμα σελίδων',
-        'Images fill empty slots on the open page, or on the last page when viewing all pages. Extra pages are created when needed. Select a page to edit it; use the arrows to navigate or Back to all pages to return. Add new page creates another page.': 'Οι εικόνες γεμίζουν τις κενές θέσεις της ανοιχτής σελίδας ή της τελευταίας σελίδας όταν βλέπετε όλες τις σελίδες. Όταν χρειάζεται, δημιουργούνται επιπλέον σελίδες. Επιλέξτε μια σελίδα για επεξεργασία· χρησιμοποιήστε τα βέλη για πλοήγηση ή την «Επιστροφή σε όλες τις σελίδες» για να επιστρέψετε. Η «Νέα σελίδα» δημιουργεί μια κενή σελίδα.',
-        'Select a slot on an open page to see options to choose or remove its image. In Back view, you can also restore its group or default back.': 'Επιλέξτε μια θέση σε ανοιχτή σελίδα για να δείτε επιλογές εικόνας ή αφαίρεσης. Στην πίσω όψη μπορείτε επίσης να επαναφέρετε την πίσω εικόνα ομάδας ή την προεπιλογή.',
+        'Images fill empty slots on the open page, or on the last page in the overview. Extra pages are created when needed.': 'Οι εικόνες γεμίζουν τις κενές θέσεις της ανοιχτής ή της τελευταίας σελίδας στην προβολή όλων των σελίδων. Όταν χρειάζεται, δημιουργούνται επιπλέον σελίδες.',
+        'Select a page to edit it. Use the arrows to navigate or Back to all pages to return.': 'Επιλέξτε μια σελίδα για επεξεργασία. Χρησιμοποιήστε τα βέλη για πλοήγηση ή την «Επιστροφή σε όλες τις σελίδες» για να επιστρέψετε.',
+        'Select Add new page to create another page.': 'Επιλέξτε «Νέα σελίδα» για να δημιουργήσετε άλλη σελίδα.',
+        'Select a slot to choose or remove an image. In Back view, you can also restore its group or page back.': 'Επιλέξτε μια θέση για να ορίσετε ή να αφαιρέσετε μια εικόνα. Στην πίσω όψη μπορείτε επίσης να επαναφέρετε την πίσω εικόνα ομάδας ή σελίδας.',
         'Choose a template': 'Επιλογή προτύπου',
-        'Open a page and choose Cards, Circular tokens, Player boards or Custom shape under Template. For tokens and boards, enter the dimensions and number per page, then select Apply template.': 'Ανοίξτε μια σελίδα και επιλέξτε Κάρτες, Στρογγυλές μάρκες, Ταμπλό παικτών ή Προσαρμοσμένο σχήμα στο πεδίο «Πρότυπο». Για μάρκες και ταμπλό, ορίστε τις διαστάσεις και τον αριθμό ανά σελίδα και επιλέξτε «Εφαρμογή προτύπου».',
+        'Open a page and choose Cards, Circular tokens, Player boards or Custom shape under Template.': 'Ανοίξτε μια σελίδα και επιλέξτε Κάρτες, Στρογγυλές μάρκες, Ταμπλό παικτών ή Προσαρμοσμένο σχήμα στο πεδίο «Πρότυπο».',
+        'For tokens and boards, enter the dimensions and number per page, then select Apply template.': 'Για μάρκες και ταμπλό, ορίστε τις διαστάσεις και τον αριθμό ανά σελίδα και επιλέξτε «Εφαρμογή προτύπου».',
         'Adjust size and fit': 'Προσαρμογή μεγέθους και διάταξης',
-        'Enter the dimensions in millimetres. For cards and custom shapes, Keep proportions links width and height; uncheck it to change them independently. Cards automatically use the orientation that fits the most cards. For tokens, boards and custom shapes, choose the number per page. Custom shapes may also rotate to fit.': 'Εισαγάγετε τις διαστάσεις σε χιλιοστά. Για κάρτες και προσαρμοσμένα σχήματα, η «Διατήρηση αναλογιών» συνδέει το πλάτος με το ύψος· καταργήστε την επιλογή για ανεξάρτητη αλλαγή. Οι κάρτες τοποθετούνται αυτόματα στον προσανατολισμό που χωρά τις περισσότερες. Για μάρκες, ταμπλό και προσαρμοσμένα σχήματα, επιλέξτε τον αριθμό ανά σελίδα. Τα προσαρμοσμένα σχήματα μπορεί επίσης να περιστραφούν για να χωρέσουν.',
+        'Enter dimensions in millimetres. For tokens, boards and custom shapes, choose the number per page.': 'Εισαγάγετε τις διαστάσεις σε χιλιοστά. Για μάρκες, ταμπλό και προσαρμοσμένα σχήματα, επιλέξτε τον αριθμό ανά σελίδα.',
+        'For cards and custom shapes, Keep proportions links width and height. Uncheck it to change them independently.': 'Για κάρτες και προσαρμοσμένα σχήματα, η «Διατήρηση αναλογιών» συνδέει το πλάτος με το ύψος. Καταργήστε την επιλογή για ανεξάρτητη αλλαγή.',
+        'Cards automatically use the orientation that fits the most cards. Custom shapes may also rotate to fit.': 'Οι κάρτες τοποθετούνται αυτόματα στον προσανατολισμό που χωρά τις περισσότερες. Τα προσαρμοσμένα σχήματα μπορεί επίσης να περιστραφούν για να χωρέσουν.',
         'Handle images that no longer fit': 'Εικόνες που δεν χωρούν πλέον',
-        'If larger cards leave images without space, choose Move images to new pages or cancel the change. When cards become smaller, moved images return if there is room. For other templates, remove images from excess slots before reducing the number per page.': 'Αν η αύξηση μεγέθους αφήσει εικόνες χωρίς θέση, επιλέξτε «Μεταφορά εικόνων σε νέες σελίδες» ή ακυρώστε την αλλαγή. Όταν οι κάρτες μικρύνουν, οι εικόνες που μεταφέρθηκαν επιστρέφουν αν υπάρχει χώρος. Στα άλλα πρότυπα, αφαιρέστε τις εικόνες από τις επιπλέον θέσεις πριν μειώσετε τον αριθμό ανά σελίδα.',
+        'If larger cards leave images without space, choose Move images to new pages or cancel the change.': 'Αν η αύξηση μεγέθους αφήσει εικόνες χωρίς θέση, επιλέξτε «Μεταφορά εικόνων σε νέες σελίδες» ή ακυρώστε την αλλαγή.',
+        'When cards become smaller, moved images return if there is room.': 'Όταν οι κάρτες μικρύνουν, οι εικόνες που μεταφέρθηκαν επιστρέφουν αν υπάρχει χώρος.',
+        'For other templates, remove images from excess slots before reducing the number per page.': 'Στα άλλα πρότυπα, αφαιρέστε τις εικόνες από τις επιπλέον θέσεις πριν μειώσετε τον αριθμό ανά σελίδα.',
         'Use a custom shape': 'Χρήση προσαρμοσμένου σχήματος',
-        'Choose Custom shape and upload a PNG with a transparent background. Opaque areas define the shape that reveals each front and back image. Set the shape size and number per page.': 'Επιλέξτε «Προσαρμοσμένο σχήμα» και ανεβάστε ένα PNG με διαφανές φόντο. Οι αδιαφανείς περιοχές ορίζουν το σχήμα μέσα στο οποίο εμφανίζεται η μπροστινή και η πίσω εικόνα. Ορίστε το μέγεθος και τον αριθμό σχημάτων ανά σελίδα.',
+        'Choose Custom shape and upload a PNG with a transparent background. Opaque areas reveal each front and back image.': 'Επιλέξτε «Προσαρμοσμένο σχήμα» και ανεβάστε ένα PNG με διαφανές φόντο. Οι αδιαφανείς περιοχές εμφανίζουν την μπροστινή και την πίσω εικόνα.',
+        'Set the shape size and number per page.': 'Ορίστε το μέγεθος και τον αριθμό σχημάτων ανά σελίδα.',
         'Add back images': 'Προσθήκη πίσω εικόνων',
-        "Choose Back view, select a group and choose its back image. It applies to that group's cards, even across pages. To change one card, open its page, select its slot and choose a different back. A page default is used only when there is no individual or group back.": 'Επιλέξτε «Πίσω όψη», διαλέξτε μια ομάδα και ορίστε την πίσω εικόνα της. Εφαρμόζεται στις κάρτες της ομάδας, ακόμη και σε διαφορετικές σελίδες. Για να αλλάξετε μία κάρτα, ανοίξτε τη σελίδα της, επιλέξτε τη θέση της και ορίστε διαφορετική πίσω εικόνα. Η προεπιλογή σελίδας χρησιμοποιείται μόνο όταν δεν υπάρχει μεμονωμένη πίσω εικόνα ή εικόνα ομάδας.',
+        'In Back view, select a group and choose its back image. It applies to that group across pages.': 'Στην πίσω όψη, επιλέξτε μια ομάδα και ορίστε την πίσω εικόνα της. Εφαρμόζεται στην ομάδα ακόμη και σε διαφορετικές σελίδες.',
+        'To change one card, open its page, select its slot and choose a different back.': 'Για να αλλάξετε μία κάρτα, ανοίξτε τη σελίδα της, επιλέξτε τη θέση της και ορίστε διαφορετική πίσω εικόνα.',
+        'A page default is used only when there is no individual or group back.': 'Η προεπιλογή σελίδας χρησιμοποιείται μόνο όταν δεν υπάρχει μεμονωμένη πίσω εικόνα ή εικόνα ομάδας.',
         'Align the backs': 'Στοίχιση πίσω όψεων',
-        "In Back view, choose the flip edge to match how the paper is turned, and rotate back images 180° if needed. Enable Allow blank backs if some cards have no back. Print a test sheet to check your printer's alignment and paper feed.": 'Στην «Πίσω όψη», επιλέξτε την πλευρά αναστροφής ανάλογα με το πώς γυρίζετε το χαρτί και, αν χρειάζεται, περιστρέψτε τις πίσω εικόνες κατά 180°. Ενεργοποιήστε την επιλογή «Να επιτρέπονται κενές πίσω όψεις» αν κάποιες κάρτες δεν έχουν πίσω εικόνα. Εκτυπώστε ένα δοκιμαστικό φύλλο για να ελέγξετε τη στοίχιση και την τροφοδοσία του εκτυπωτή.',
+        'In Back view, choose the flip edge to match how the paper is turned. Rotate back images 180° if needed.': 'Στην πίσω όψη, επιλέξτε την πλευρά αναστροφής ανάλογα με το πώς γυρίζετε το χαρτί. Περιστρέψτε τις πίσω εικόνες κατά 180° αν χρειάζεται.',
+        'Enable Allow blank backs if some cards have no back.': 'Ενεργοποιήστε την επιλογή «Να επιτρέπονται κενές πίσω όψεις» αν κάποιες κάρτες δεν έχουν πίσω εικόνα.',
+        "Print a test sheet to check your printer's alignment and paper feed.": 'Εκτυπώστε ένα δοκιμαστικό φύλλο για να ελέγξετε τη στοίχιση και την τροφοδοσία του εκτυπωτή.',
         'Adjust image zoom': 'Προσαρμογή ζουμ εικόνας',
-        'Use the Card zoom minus and plus buttons to change the crop on all card images. This affects cards, not tokens, boards or custom shapes.': 'Χρησιμοποιήστε τα κουμπιά μείον και συν στο «Ζουμ καρτών» για να αλλάξετε την περικοπή όλων των εικόνων καρτών. Η ρύθμιση αφορά τις κάρτες, όχι τις μάρκες, τα ταμπλό ή τα προσαρμοσμένα σχήματα.',
+        'Use Card zoom minus and plus to change the crop on all cards. This does not affect tokens, boards or custom shapes.': 'Χρησιμοποιήστε το μείον και το συν στο «Ζουμ καρτών» για να αλλάξετε την περικοπή όλων των καρτών. Η ρύθμιση δεν αφορά μάρκες, ταμπλό ή προσαρμοσμένα σχήματα.',
         'Print or save a PDF': 'Εκτύπωση ή αποθήκευση PDF',
-        'Use the top print buttons for all pages, or open a page and print it individually. Fronts and backs are printed separately. In the print dialog, select A4, 100% scale and no margins; choose Save as PDF if you prefer a PDF. Items stay at least 7 mm from the paper edge; cutting guides extend to the edge.': 'Χρησιμοποιήστε τα επάνω κουμπιά εκτύπωσης για όλες τις σελίδες ή ανοίξτε μια σελίδα για να την εκτυπώσετε ξεχωριστά. Οι μπροστινές και οι πίσω όψεις εκτυπώνονται χωριστά. Στο παράθυρο εκτύπωσης, επιλέξτε Α4, κλίμακα 100% και χωρίς περιθώρια· για PDF, επιλέξτε «Αποθήκευση ως PDF». Τα στοιχεία απέχουν τουλάχιστον 7 mm από την άκρη του χαρτιού· οι οδηγοί κοπής φτάνουν μέχρι την άκρη.',
-        'Download JPGs': 'Λήψη JPG',
-        'Select JPG options at the top. Choose all pages or open a page and choose Current page. Choose the current side or both sides, then select Download JPG. Images are 300 DPI; multiple images are downloaded in one ZIP file.': 'Επιλέξτε «Επιλογές JPG» στο επάνω μέρος. Επιλέξτε όλες τις σελίδες ή ανοίξτε μια σελίδα και επιλέξτε «Τρέχουσα σελίδα». Επιλέξτε την τρέχουσα όψη ή και τις δύο και πατήστε «Λήψη JPG». Οι εικόνες είναι 300 DPI· πολλές εικόνες λαμβάνονται μαζί σε ένα αρχείο ZIP.',
+        'Use the top print buttons for all pages, or open a page to print it individually. Fronts and backs print separately.': 'Χρησιμοποιήστε τα επάνω κουμπιά εκτύπωσης για όλες τις σελίδες ή ανοίξτε μια σελίδα για μεμονωμένη εκτύπωση. Οι μπροστινές και οι πίσω όψεις εκτυπώνονται χωριστά.',
+        'When printing or downloading multiple back pages, choose one of each different page or all back pages.': 'Όταν εκτυπώνετε ή κατεβάζετε πολλές πίσω σελίδες, επιλέξτε μία από κάθε διαφορετική σελίδα ή όλες τις πίσω σελίδες.',
+        'In the print dialog, select A4, 100% scale and no margins. Choose Save as PDF if preferred.': 'Στο παράθυρο εκτύπωσης, επιλέξτε Α4, κλίμακα 100% και χωρίς περιθώρια. Επιλέξτε «Αποθήκευση ως PDF» αν προτιμάτε.',
+        'Items stay at least 7 mm from the paper edge; cutting guides extend to the edge.': 'Τα στοιχεία απέχουν τουλάχιστον 7 mm από την άκρη του χαρτιού· οι οδηγοί κοπής φτάνουν μέχρι την άκρη.',
+        'Download JPGs or PNGs': 'Λήψη JPG ή PNG',
+        'Select JPG / PNG Download at the top and choose a format.': 'Επιλέξτε «Λήψη JPG / PNG» στο επάνω μέρος και διαλέξτε μορφή.',
+        'Choose all pages or the current page, and the current side or both sides. Then select Download.': 'Επιλέξτε όλες τις σελίδες ή την τρέχουσα σελίδα, και την τρέχουσα όψη ή και τις δύο. Έπειτα πατήστε Λήψη.',
+        'Images are 300 DPI. Multiple images download as one ZIP file.': 'Οι εικόνες είναι 300 DPI. Πολλές εικόνες λαμβάνονται μαζί σε ένα αρχείο ZIP.',
         'Save and open a project': 'Αποθήκευση και άνοιγμα έργου',
-        'Save project downloads a file containing your images, pages, backs and settings. Use Open project to restore it later or on another computer. Opening a project replaces the current one. Projects are not saved automatically.': 'Η «Αποθήκευση έργου» κατεβάζει ένα αρχείο με τις εικόνες, τις σελίδες, τις πίσω όψεις και τις ρυθμίσεις σας. Χρησιμοποιήστε το «Άνοιγμα έργου» για να το επαναφέρετε αργότερα ή σε άλλον υπολογιστή. Το άνοιγμα αντικαθιστά το τρέχον έργο. Τα έργα δεν αποθηκεύονται αυτόματα.',
+        'Save project downloads a file containing your images, pages, backs and settings.': 'Η «Αποθήκευση έργου» κατεβάζει ένα αρχείο με τις εικόνες, τις σελίδες, τις πίσω όψεις και τις ρυθμίσεις σας.',
+        'Use Open project to restore it later or on another computer. Opening a project replaces the current one.': 'Χρησιμοποιήστε το «Άνοιγμα έργου» για να το επαναφέρετε αργότερα ή σε άλλον υπολογιστή. Το άνοιγμα αντικαθιστά το τρέχον έργο.',
+        'Projects are not saved automatically.': 'Τα έργα δεν αποθηκεύονται αυτόματα.',
         'Start over': 'Νέα αρχή',
-        'Clear project removes the pages and images from this project. It does not delete the original files from your computer.': 'Η «Εκκαθάριση έργου» αφαιρεί τις σελίδες και τις εικόνες από το έργο. Δεν διαγράφει τα πρωτότυπα αρχεία από τον υπολογιστή σας.',
+        'Clear project removes the pages and images from this project, not the original files on your computer.': 'Η «Εκκαθάριση έργου» αφαιρεί τις σελίδες και τις εικόνες από το έργο, όχι τα πρωτότυπα αρχεία από τον υπολογιστή σας.',
         'Front view': 'Μπροστινή όψη',
         'Back view': 'Πίσω όψη',
         'Card zoom': 'Ζουμ καρτών',
@@ -588,7 +666,7 @@
         'Cancel': 'Ακύρωση',
         'Continue': 'Συνέχεια',
         'Remove all pages and images': 'Αφαίρεση όλων των σελίδων και εικόνων',
-        'JPG download options': 'Επιλογές λήψης JPG',
+        'JPG / PNG download options': 'Επιλογές λήψης JPG / PNG',
         'Page side': 'Όψη σελίδας',
         'Card image zoom': 'Ζουμ εικόνων καρτών',
         'Zoom out all card images': 'Σμίκρυνση όλων των εικόνων καρτών',
@@ -599,6 +677,7 @@
         'Loading images…': 'Φόρτωση εικόνων…',
         'Loading shape…': 'Φόρτωση σχήματος…',
         'Preparing JPG download…': 'Προετοιμασία λήψης JPG…',
+        'Preparing PNG download…': 'Προετοιμασία λήψης PNG…',
         'Saving project…': 'Αποθήκευση έργου…',
         'Opening project…': 'Άνοιγμα έργου…',
         'Invalid or unsupported project file.': 'Μη έγκυρο ή μη υποστηριζόμενο αρχείο έργου.',
@@ -647,11 +726,13 @@
         'Could not read "{name}".': 'Δεν ήταν δυνατή η ανάγνωση του «{name}».',
         'Reading "{name}" was cancelled.': 'Η ανάγνωση του «{name}» ακυρώθηκε.',
         'Page {page}, slot {slot} has no back. Choose a group, page or project back, an image for that slot, or allow blank backs.': 'Η σελίδα {page}, θέση {slot}, δεν έχει πίσω εικόνα. Επιλέξτε πίσω εικόνα ομάδας, σελίδας ή έργου, εικόνα για τη θέση ή επιτρέψτε κενές πίσω όψεις.',
-        'Your browser could not create the JPG canvas.': 'Το πρόγραμμα περιήγησης δεν μπόρεσε να δημιουργήσει τον καμβά JPG.',
+        'Your browser could not create the image canvas.': 'Το πρόγραμμα περιήγησης δεν μπόρεσε να δημιουργήσει τον καμβά εικόνας.',
         'Your browser could not create the shape canvas.': 'Το πρόγραμμα περιήγησης δεν μπόρεσε να δημιουργήσει τον καμβά σχήματος.',
         'JPG encoding failed.': 'Η κωδικοποίηση JPG απέτυχε.',
+        'PNG encoding failed.': 'Η κωδικοποίηση PNG απέτυχε.',
         'Your browser did not produce a JPEG image.': 'Το πρόγραμμα περιήγησης δεν παρήγαγε εικόνα JPEG.',
-        'The JPG archive is too large. Download fewer pages at a time.': 'Το αρχείο JPG είναι πολύ μεγάλο. Κατεβάστε λιγότερες σελίδες κάθε φορά.',
+        'Your browser did not produce a valid PNG image.': 'Το πρόγραμμα περιήγησης δεν παρήγαγε έγκυρη εικόνα PNG.',
+        'The image archive is too large. Download fewer pages at a time.': 'Το αρχείο εικόνων είναι πολύ μεγάλο. Κατεβάστε λιγότερες σελίδες κάθε φορά.',
         'Choose a PNG shape with a transparent background.': 'Επιλέξτε σχήμα PNG με διαφανές φόντο.',
         'Remove images from slots after {count} before reducing the number per page.': 'Αφαιρέστε τις εικόνες από τις θέσεις μετά τη θέση {count} πριν μειώσετε τον αριθμό ανά σελίδα.',
         'Images after slot {count} no longer fit. Move them to new pages, or cancel the template changes and remove them yourself.': 'Οι εικόνες μετά τη θέση {count} δεν χωρούν πλέον. Μεταφέρετέ τες σε νέες σελίδες ή ακυρώστε τις αλλαγές προτύπου και αφαιρέστε τες.',
@@ -663,6 +744,7 @@
         'front': 'μπροστινών',
         'back': 'πίσω',
         'Unable to download JPG: {error}': 'Δεν ήταν δυνατή η λήψη JPG: {error}',
+        'Unable to download PNG: {error}': 'Δεν ήταν δυνατή η λήψη PNG: {error}',
         'Unable to load shape: {error}': 'Δεν ήταν δυνατή η φόρτωση του σχήματος: {error}',
         'Unable to open the print dialog: {error}': 'Δεν ήταν δυνατό το άνοιγμα του παραθύρου εκτύπωσης: {error}',
         'If the print dialog did not open, your browser or Wix may have blocked it. Open this tool as a standalone page to print.': 'Αν το παράθυρο εκτύπωσης δεν άνοιξε, ίσως το απέκλεισε το πρόγραμμα περιήγησης ή το Wix. Ανοίξτε το εργαλείο ως αυτόνομη σελίδα για εκτύπωση.'
@@ -746,12 +828,18 @@
       const saveProjectButton = document.getElementById('save-project');
       const openProjectInput = document.getElementById('open-project');
       const openProjectDialog = document.getElementById('open-project-dialog');
+      const backPagesDialog = document.getElementById('back-pages-dialog');
+      const uniqueBacks = document.getElementById('unique-backs');
+      const backPagesCount = document.getElementById('back-pages-count');
+      const backPagesSummary = document.getElementById('back-pages-summary');
+      const backPagesConfirm = document.getElementById('back-pages-confirm');
       const printButton = document.getElementById('print');
       const printBackButton = document.getElementById('print-back');
       const printPageFrontButton = document.getElementById('print-page-front');
       const printPageBackButton = document.getElementById('print-page-back');
       const jpgPages = document.getElementById('jpg-pages');
       const jpgSides = document.getElementById('jpg-sides');
+      const imageFormat = document.getElementById('image-format');
       const downloadJpgButton = document.getElementById('download-jpg');
       const clearButton = document.getElementById('clear');
       const backButton = document.getElementById('back');
@@ -1193,7 +1281,8 @@
         printPageBackButton.disabled = blocked || activePage === null || !printReady.back;
         downloadJpgButton.disabled = blocked;
         saveProjectButton.disabled = openProjectInput.disabled = loading || templateDirty || printInProgress;
-        jpgPages.disabled = jpgSides.disabled = loading || templateDirty || printInProgress;
+        jpgPages.disabled = jpgSides.disabled = imageFormat.disabled = loading || templateDirty || printInProgress;
+        downloadJpgButton.textContent = t(imageFormat.value === 'png' ? 'Download PNG' : 'Download JPG');
         cropLessButton.disabled = loading || templateDirty || printInProgress || cropSteps === 0;
         cropMoreButton.disabled = loading || templateDirty || printInProgress || cropSteps === Number.MAX_SAFE_INTEGER;
         updateNextSteps();
@@ -1439,6 +1528,112 @@
         }
       }
 
+      async function groupMatchingBackPages(indices) {
+        const assetIds = new Map();
+        const filesBySize = new Map();
+        let nextId = 1;
+        async function assetId(asset) {
+          if (!asset) return null;
+          const key = asset.file || asset.url;
+          if (assetIds.has(key)) return assetIds.get(key);
+          let id;
+          if (asset.file) {
+            const file = asset.file;
+            const sizeKey = `${file.size}:${file.type}`;
+            const candidates = filesBySize.get(sizeKey) || [];
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            const match = candidates.find(candidate => bytes.every((byte, index) => byte === candidate.bytes[index]));
+            if (match) id = match.id;
+            else {
+              id = nextId++;
+              candidates.push({ id, bytes });
+              filesBySize.set(sizeKey, candidates);
+            }
+          } else {
+            id = nextId++;
+          }
+          assetIds.set(key, id);
+          return id;
+        }
+
+        const matching = new Map();
+        for (const index of indices) {
+          const sheet = sheets[index];
+          const template = sheet.template;
+          const backs = [];
+          for (const card of sheet.slots) backs.push(await assetId(backImage(card, sheet)));
+          const signature = JSON.stringify([
+            template.kind, template.width, template.height, template.count,
+            template.kind === 'shapes' ? await assetId(template.mask) : null, backs
+          ]);
+          if (!matching.has(signature)) matching.set(signature, []);
+          matching.get(signature).push(index);
+        }
+        return Array.from(matching.values());
+      }
+
+      function pageRanges(indices) {
+        const ranges = [];
+        for (let i = 0; i < indices.length; i++) {
+          const first = indices[i] + 1;
+          let last = first;
+          while (i + 1 < indices.length && indices[i + 1] + 1 === last + 1) last = indices[++i] + 1;
+          ranges.push(first === last ? String(first) : `${first}–${last}`);
+        }
+        return ranges.join(', ');
+      }
+
+      let backPagesChoiceRevision = 0;
+      function chooseBackPages(indices) {
+        const revision = ++backPagesChoiceRevision;
+        uniqueBacks.checked = true;
+        backPagesConfirm.disabled = true;
+        backPagesCount.textContent = t('Checking back pages…');
+        backPagesSummary.replaceChildren();
+        backPagesDialog.returnValue = '';
+        return new Promise(resolve => {
+          let unique = null;
+          const onClose = () => resolve(backPagesDialog.returnValue === 'confirm' && unique
+            ? (uniqueBacks.checked ? unique : indices) : null);
+          backPagesDialog.addEventListener('close', onClose, { once: true });
+          try {
+            backPagesDialog.showModal();
+          } catch (reason) {
+            backPagesDialog.removeEventListener('close', onClose);
+            showError(error, () => t('Unable to open the back pages dialog: {error}', { error: errorMessage(reason) }));
+            resolve(null);
+            return;
+          }
+          groupMatchingBackPages(indices).then(result => {
+            if (!backPagesDialog.open || revision !== backPagesChoiceRevision) return;
+            unique = result.map(pages => pages[0]);
+            backPagesCount.textContent = t(unique.length === 1
+              ? '1 different back page out of {total} pages.' : '{unique} different back pages out of {total} pages.',
+            { unique: unique.length, total: indices.length });
+            result.forEach((pages, index) => {
+              const sheetGroups = pages.map(page => new Set(sheets[page].slots
+                .filter(card => card?.group).map(card => card.group.name)));
+              const names = [...new Set(sheetGroups.flatMap(group => [...group]))];
+              const groups = names.length === 0 ? t('No group') : t(
+                sheetGroups.every(group => group.size > 1) ? 'Combined groups: {names}'
+                  : names.length === 1 ? 'Group: {names}' : 'Groups: {names}',
+                { names: names.join(', ') }
+              );
+              const item = document.createElement('li');
+              item.textContent = t('Back {number} (from page {page}) — {groups}; front pages: {pages}.', {
+                number: index + 1, page: pages[0] + 1, groups, pages: pageRanges(pages)
+              });
+              backPagesSummary.appendChild(item);
+            });
+            backPagesConfirm.disabled = false;
+          }).catch(reason => {
+            if (!backPagesDialog.open || revision !== backPagesChoiceRevision) return;
+            backPagesDialog.close();
+            showError(error, () => t('Unable to compare back pages: {error}', { error: errorMessage(reason) }));
+          });
+        });
+      }
+
       function drawCover(context, image, x, y, width, height) {
         const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
         const drawnWidth = image.naturalWidth * scale;
@@ -1468,7 +1663,7 @@
         context.clip();
       }
 
-      async function renderJpg(pageIndex, pageSide, images) {
+      async function renderImage(pageIndex, pageSide, images, format) {
         const dpi = 300;
         const sheet = sheets[pageIndex];
         const template = sheet.template;
@@ -1477,7 +1672,7 @@
         canvas.width = Math.round(210 * dpi / 25.4);
         canvas.height = Math.round(297 * dpi / 25.4);
         const context = canvas.getContext('2d');
-        if (!context) throw localizedError('Your browser could not create the JPG canvas.');
+        if (!context) throw localizedError('Your browser could not create the image canvas.');
         context.fillStyle = 'white';
         context.fillRect(0, 0, canvas.width, canvas.height);
         context.scale(canvas.width / 210, canvas.height / 297);
@@ -1556,9 +1751,11 @@
           context.stroke();
         }
         const blob = await new Promise((resolve, reject) => {
-          canvas.toBlob(result => result ? resolve(result) : reject(localizedError('JPG encoding failed.')), 'image/jpeg', .95);
+          canvas.toBlob(result => result ? resolve(result) : reject(localizedError(format === 'png' ? 'PNG encoding failed.' : 'JPG encoding failed.')),
+            format === 'png' ? 'image/png' : 'image/jpeg', .95);
         });
         const bytes = new Uint8Array(await blob.arrayBuffer());
+        if (format === 'png') return pngWithResolution(bytes);
         if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw localizedError('Your browser did not produce a JPEG image.');
         const jfif = new Uint8Array([0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 1, 1, 44, 1, 44, 0, 0]);
         if (bytes[2] === 0xff && bytes[3] === 0xe0 &&
@@ -1569,7 +1766,51 @@
         return new Blob([bytes.subarray(0, 2), jfif, bytes.subarray(2)], { type: 'image/jpeg' });
       }
 
-      function zipJpgs(files) {
+      function crc32(bytes) {
+        let crc = 0xffffffff;
+        for (const byte of bytes) {
+          crc ^= byte;
+          for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function pngWithResolution(bytes) {
+        const invalid = () => { throw localizedError('Your browser did not produce a valid PNG image.'); };
+        const signature = [137, 80, 78, 71, 13, 10, 26, 10];
+        if (bytes.length < 33 || !signature.every((byte, index) => bytes[index] === byte)) invalid();
+        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        const chunk = new Uint8Array(21);
+        const chunkView = new DataView(chunk.buffer);
+        chunkView.setUint32(0, 9);
+        chunk.set([112, 72, 89, 115], 4);
+        chunkView.setUint32(8, 11811);
+        chunkView.setUint32(12, 11811);
+        chunk[16] = 1;
+        chunkView.setUint32(17, crc32(chunk.subarray(4, 17)));
+        const parts = [bytes.subarray(0, 8)];
+        let offset = 8;
+        let ended = false;
+        while (offset < bytes.length) {
+          if (offset + 12 > bytes.length) invalid();
+          const length = view.getUint32(offset);
+          const end = offset + length + 12;
+          if (end > bytes.length) invalid();
+          const type = String.fromCharCode(...bytes.subarray(offset + 4, offset + 8));
+          if (offset === 8 && (type !== 'IHDR' || length !== 13)) invalid();
+          if (type !== 'pHYs') parts.push(bytes.subarray(offset, end));
+          if (type === 'IHDR') parts.push(chunk);
+          offset = end;
+          if (type === 'IEND') {
+            ended = true;
+            break;
+          }
+        }
+        if (!ended || offset !== bytes.length) invalid();
+        return new Blob(parts, { type: 'image/png' });
+      }
+
+      function zipImages(files) {
         const encoder = new TextEncoder();
         const parts = [];
         const directory = [];
@@ -1585,14 +1826,9 @@
         };
         for (const file of files) {
           const name = encoder.encode(file.name);
-          let crc = 0xffffffff;
-          for (const byte of file.bytes) {
-            crc ^= byte;
-            for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
-          }
-          crc = (crc ^ 0xffffffff) >>> 0;
+          const crc = crc32(file.bytes);
           const size = file.bytes.length;
-          if (offset + size + 30 + name.length > 0xffffffff) throw localizedError('The JPG archive is too large. Download fewer pages at a time.');
+          if (offset + size + 30 + name.length > 0xffffffff) throw localizedError('The image archive is too large. Download fewer pages at a time.');
           const local = header(30, [[0, 0x04034b50, 4], [4, 20, 2], [12, 33, 2], [14, crc, 4], [18, size, 4], [22, size, 4], [26, name.length, 2]]);
           const central = header(46, [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [14, 33, 2], [16, crc, 4], [20, size, 4], [24, size, 4], [28, name.length, 2], [42, offset, 4]]);
           parts.push(local, name, file.bytes);
@@ -1600,7 +1836,7 @@
           offset += local.length + name.length + size;
         }
         const directorySize = directory.reduce((sum, part) => sum + part.length, 0);
-        if (files.length > 65535 || offset + directorySize > 0xffffffff) throw localizedError('The JPG archive is too large. Download fewer pages at a time.');
+        if (files.length > 65535 || offset + directorySize > 0xffffffff) throw localizedError('The image archive is too large. Download fewer pages at a time.');
         const end = header(22, [[0, 0x06054b50, 4], [8, files.length, 2], [10, files.length, 2], [12, directorySize, 4], [16, offset, 4]]);
         return new Blob([...parts, ...directory, end], { type: 'application/zip' });
       }
@@ -1657,7 +1893,7 @@
           lockProportions: lockCardSize.checked, flip: flipEdge.value,
           rotateBacks: rotateBacks.checked, allowBlankBacks: allowBlankBacks.checked,
           selectedGroup: groupSelect.value ? Number(groupSelect.value) : null,
-          jpgPages: jpgPages.value, jpgSides: jpgSides.value
+          jpgPages: jpgPages.value, jpgSides: jpgSides.value, imageFormat: imageFormat.value
         };
         return {
           format: 'card-print-studio-project', version: 1,
@@ -1775,6 +2011,7 @@
           || !(settings.selectedGroup === null || groupById.has(settings.selectedGroup))
           || !['all', 'current'].includes(settings.jpgPages)
           || !['all', 'current'].includes(settings.jpgSides)
+          || !(settings.imageFormat === undefined || ['jpg', 'png'].includes(settings.imageFormat))
           || (settings.activePage === null && settings.jpgPages === 'current')) invalid();
         const legacyProjectBack = await imageAt(project.projectBack);
         if (legacyProjectBack) {
@@ -1849,6 +2086,7 @@
           groupSelect.value = settings.selectedGroup === null ? '' : String(settings.selectedGroup);
           jpgPages.value = settings.jpgPages;
           jpgSides.value = settings.jpgSides;
+          imageFormat.value = settings.imageFormat === undefined ? 'jpg' : settings.imageFormat;
           if (activePage !== null) loadTemplateEditor();
           else {
             templateDirty = false;
@@ -1875,6 +2113,7 @@
       });
 
       downloadJpgButton.addEventListener('click', async () => {
+        const format = imageFormat.value;
         const selectedPage = jpgPages.value === 'current' ? activePage : null;
         const selectedSides = jpgSides.value === 'all' ? ['front', 'back'] : [side];
         clearError(error);
@@ -1885,31 +2124,35 @@
           return;
         }
         const indices = selectedPage === null ? sheets.map((_, index) => index) : [selectedPage];
-        loadingMessage = 'Preparing JPG download…';
+        const backIndices = selectedSides.includes('back') && indices.length > 1
+          ? await chooseBackPages(indices) : indices;
+        if (!backIndices) return;
+        loadingMessage = format === 'png' ? 'Preparing PNG download…' : 'Preparing JPG download…';
         loading = true;
         render();
         try {
           const files = [];
           const images = new Map();
           for (const pageSide of selectedSides) {
-            for (const pageIndex of indices) {
-              const blob = await renderJpg(pageIndex, pageSide, images);
-              files.push({ name: `page-${pageIndex + 1}-${pageSide}.jpg`, blob });
+            for (const pageIndex of pageSide === 'back' ? backIndices : indices) {
+              const blob = await renderImage(pageIndex, pageSide, images, format);
+              files.push({ name: `page-${pageIndex + 1}-${pageSide}.${format}`, blob });
             }
           }
           const multiple = files.length > 1;
           if (multiple) {
             for (const file of files) file.bytes = new Uint8Array(await file.blob.arrayBuffer());
           }
-          const result = multiple ? zipJpgs(files) : files[0].blob;
+          const result = multiple ? zipImages(files) : files[0].blob;
           downloadBlob(result, multiple ? 'card-pages.zip' : files[0].name);
         } catch (reason) {
-          showError(error, () => t('Unable to download JPG: {error}', { error: errorMessage(reason) }));
+          showError(error, () => t(format === 'png' ? 'Unable to download PNG: {error}' : 'Unable to download JPG: {error}', { error: errorMessage(reason) }));
         } finally {
           loading = false;
           render();
         }
       });
+      imageFormat.addEventListener('change', render);
 
       templateKind.addEventListener('change', () => {
         const current = sheets[activePage].template;
@@ -2314,7 +2557,7 @@
         clearError(error);
         render();
       });
-      function printSide(pageSide, selectedPage = null) {
+      function printSide(pageSide, selectedPage = null, chosenIndices = null) {
         clearError(error);
         try {
           if (pageSide === 'back') validateBacks(selectedPage);
@@ -2327,8 +2570,12 @@
         printPages.dataset.side = pageSide;
         printPages.dataset.singlePage = String(selectedPage !== null);
         for (const container of [printFrontPages, printBackPages]) {
+          const included = chosenIndices || (selectedPage === null ? sheets.map((_, index) => index) : [selectedPage]);
+          const last = included[included.length - 1];
+          const includedSet = new Set(included);
           Array.from(container.children).forEach((page, index) => {
-            page.classList.toggle('print-excluded', selectedPage !== null && index !== selectedPage);
+            page.classList.toggle('print-excluded', !includedSet.has(index));
+            page.classList.toggle('print-last', index === last);
           });
         }
         let started = false;
@@ -2362,7 +2609,22 @@
         }, 1000);
       }
       printButton.addEventListener('click', () => printSide('front'));
-      printBackButton.addEventListener('click', () => printSide('back'));
+      printBackButton.addEventListener('click', async () => {
+        clearError(error);
+        try {
+          validateBacks(null);
+        } catch (reason) {
+          showError(error, reason);
+          return;
+        }
+        const indices = sheets.map((_, index) => index);
+        if (indices.length === 1) {
+          printSide('back');
+          return;
+        }
+        const chosen = await chooseBackPages(indices);
+        if (chosen) printSide('back', null, chosen);
+      });
       printPageFrontButton.addEventListener('click', () => printSide('front', activePage));
       printPageBackButton.addEventListener('click', () => printSide('back', activePage));
       render();
