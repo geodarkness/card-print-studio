@@ -315,7 +315,6 @@
             <option value="short">Flip short edge (top–bottom)</option>
           </select>
         </label>
-        <label id="rotate-control" hidden><input id="rotate-backs" type="checkbox"> Rotate back images 180°</label>
         <div id="back-group-controls" class="back-group-controls" hidden>
           <label id="group-back-control" class="upload" hidden>Choose back for group
             <input id="group-back" type="file" accept="image/*">
@@ -340,9 +339,7 @@
         </label>
         <button id="clear-page-back" type="button" hidden>Remove this page's default back</button>
         <span id="page-back-name" hidden></span>
-        <label class="upload"><span id="replace-label">Choose image for selected slot</span>
-          <input id="replace" type="file" accept="image/*">
-        </label>
+        <input id="replace" type="file" accept="image/*" hidden>
         <button id="remove" type="button">Remove selected front image</button>
         <button id="use-shared" type="button" hidden>Use group or default back for selected slot</button>
         <span id="selection">Select an image or empty slot.</span>
@@ -459,7 +456,7 @@
         </ul>
         <h3>Align the backs</h3>
         <ul>
-          <li>In Back view, choose the flip edge to match how the paper is turned. Rotate back images 180° if needed.</li>
+          <li>In Back view, choose the flip edge to match how the paper is turned. Back images rotate automatically to match the fronts.</li>
           <li>Enable Allow blank backs if some cards have no back.</li>
           <li>Print a test sheet to check your printer's alignment and paper feed.</li>
         </ul>
@@ -582,6 +579,7 @@
         'Open project': 'Άνοιγμα έργου',
         'Open project?': 'Άνοιγμα έργου;',
         'Opening a project replaces your current work. Save it first if you want to keep it.': 'Το άνοιγμα έργου αντικαθιστά την τρέχουσα εργασία σου. Αποθήκευσέ την πρώτα αν θέλεις να τη διατηρήσεις.',
+        'Project opened. Back image orientation is now automatic and may differ from the saved project. Check the backs before printing.': 'Το έργο άνοιξε. Ο προσανατολισμός των πίσω εικόνων είναι πλέον αυτόματος και μπορεί να διαφέρει από το αποθηκευμένο έργο. Έλεγξε τις πίσω όψεις πριν εκτυπώσεις.',
         'Object options': 'Επιλογές αντικειμένου',
         'Unable to open object options: {error}': 'Δεν ήταν δυνατό το άνοιγμα των επιλογών αντικειμένου: {error}',
         'JPG / PNG Download': 'Λήψη JPG / PNG',
@@ -603,7 +601,7 @@
         'Step-by-step guide': 'Οδηγός βήμα προς βήμα',
         'Close': 'Κλείσιμο',
         'Create and print cards, tokens, boards or custom shapes on paper sheets.': 'Δημιούργησε και εκτύπωσε κάρτες, μάρκες, ταμπλό ή προσαρμοσμένα σχήματα σε φύλλα χαρτιού.',
-        'Coral dots mark suggested next steps. You can still use the other controls at any time.': 'Οι κοραλλί κουκκίδες δείχνουν τα προτεινόμενα επόμενα βήματα. Μπορείς να χρησιμοποιήσεις και τα υπόλοιπα χειριστήρια οποιαδήποτε στιγμή.',
+        'Coral dots mark suggested next steps. You can still use the other controls at any time.': 'Οι κόκκινες κουκκίδες δείχνουν τα προτεινόμενα επόμενα βήματα. Μπορείς να χρησιμοποιήσεις και τα υπόλοιπα χειριστήρια οποιαδήποτε στιγμή.',
         'Select Add front images, choose front images and enter a group name.': 'Επίλεξε «Προσθήκη εικόνων μπροστινής όψης», διάλεξε εικόνες και δώσε ένα όνομα στην ομάδα.',
         'Use the same group name to add more images to that group.': 'Χρησιμοποίησε το ίδιο όνομα για να προσθέσεις περισσότερες εικόνες στην ομάδα.',
         'Arrange and open pages': 'Διάταξη και άνοιγμα σελίδων',
@@ -632,7 +630,7 @@
         'To change one card, open its page, select its slot and choose a different back.': 'Για να αλλάξεις μία κάρτα, άνοιξε τη σελίδα της, επίλεξε τη θέση της και όρισε διαφορετική πίσω εικόνα.',
         'A page default is used only when there is no individual or group back.': 'Η προεπιλογή σελίδας χρησιμοποιείται μόνο όταν δεν υπάρχει μεμονωμένη πίσω εικόνα ή εικόνα ομάδας.',
         'Align the backs': 'Στοίχιση πίσω όψεων',
-        'In Back view, choose the flip edge to match how the paper is turned. Rotate back images 180° if needed.': 'Στην πίσω όψη, επίλεξε την πλευρά αναστροφής ανάλογα με το πώς γυρίζεις το χαρτί. Περίστρεψε τις πίσω εικόνες κατά 180° αν χρειάζεται.',
+        'In Back view, choose the flip edge to match how the paper is turned. Back images rotate automatically to match the fronts.': 'Στην πίσω όψη, επίλεξε την πλευρά αναστροφής ανάλογα με το πώς γυρίζεις το χαρτί. Οι πίσω εικόνες περιστρέφονται αυτόματα ώστε να ταιριάζουν με τις μπροστινές.',
         'Enable Allow blank backs if some cards have no back.': 'Ενεργοποίησε την επιλογή «Να επιτρέπονται κενές πίσω όψεις» αν κάποιες κάρτες δεν έχουν πίσω εικόνα.',
         "Print a test sheet to check your printer's alignment and paper feed.": 'Εκτύπωσε ένα δοκιμαστικό φύλλο για να ελέγξεις τη στοίχιση και την τροφοδοσία του εκτυπωτή.',
         'Adjust image zoom': 'Προσαρμογή ζουμ εικόνας',
@@ -658,7 +656,6 @@
         'Back alignment': 'Στοίχιση πίσω όψης',
         'Flip long edge (left–right)': 'Αναστροφή στη μεγάλη πλευρά (αριστερά–δεξιά)',
         'Flip short edge (top–bottom)': 'Αναστροφή στη μικρή πλευρά (πάνω–κάτω)',
-        'Rotate back images 180°': 'Περιστροφή πίσω εικόνων κατά 180°',
         'Allow blank backs': 'Να επιτρέπονται κενές πίσω όψεις',
         'Group': 'Ομάδα',
         'Choose a group': 'Επίλεξε ομάδα',
@@ -825,7 +822,6 @@
       const importControl = input.closest('.upload');
       const importLabel = document.getElementById('import-label');
       const replaceInput = document.getElementById('replace');
-      const replaceLabel = document.getElementById('replace-label');
       const useSharedButton = document.getElementById('use-shared');
       const pageBackControl = document.getElementById('page-back-control');
       const pageBackInput = document.getElementById('page-back');
@@ -855,8 +851,6 @@
       const cropValue = document.getElementById('crop-value');
       const flipControl = document.getElementById('flip-control');
       const flipEdge = document.getElementById('flip-edge');
-      const rotateControl = document.getElementById('rotate-control');
-      const rotateBacks = document.getElementById('rotate-backs');
       const blankControl = document.getElementById('blank-control');
       const allowBlankBacks = document.getElementById('allow-blank-backs');
       const addPageButton = document.getElementById('add-page');
@@ -1231,11 +1225,23 @@
         line(svg, 0, bottom, layout.paperWidth, bottom);
       }
 
+      function imageRotation(layout, pageSide) {
+        if (pageSide !== 'back') return layout.rotated ? 90 : 0;
+        if (layout.rotated) return flipEdge.value === 'long' ? -90 : 90;
+        return flipEdge.value === 'short' ? 180 : 0;
+      }
+
+      function shapeFlip(layout, pageSide) {
+        if (pageSide !== 'back') return '';
+        const horizontal = layout.rotated || flipEdge.value === 'long';
+        return horizontal ? 'scaleX(-1)' : 'scaleY(-1)';
+      }
+
       function createShapeMask(layout, pageSide) {
         const mask = document.createElement('span');
         mask.className = 'shape-mask';
-        const flip = pageSide === 'back' ? (flipEdge.value === 'long' ? 'scaleX(-1)' : 'scaleY(-1)') : '';
-        const rotation = layout.rotated ? `translate(-50%, -50%) rotate(${pageSide === 'back' ? -90 : 90}deg)` : '';
+        const flip = shapeFlip(layout, pageSide);
+        const rotation = layout.rotated ? `translate(-50%, -50%) rotate(${imageRotation(layout, pageSide)}deg)` : '';
         mask.style.transform = [rotation, flip].filter(Boolean).join(' ');
         return { mask, flip };
       }
@@ -1287,7 +1293,6 @@
               clearError(error);
               render();
               objectDescription.textContent = selection.textContent;
-              objectReplace.textContent = replaceLabel.textContent;
               objectReplace.disabled = replaceInput.disabled;
               objectRemove.textContent = removeButton.textContent;
               objectRemove.disabled = removeButton.disabled;
@@ -1306,10 +1311,8 @@
             image.src = imageData.url;
             image.alt = editable ? '' : imageData.name;
             if (layout.rotated && template.kind === 'cards') {
-              // A mirrored back needs the opposite quarter-turn to align with the front.
-              const angle = pageSide === 'back' && !rotateBacks.checked ? -90 : 90;
-              image.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
-            } else if (pageSide === 'back' && rotateBacks.checked) {
+              image.style.transform = `translate(-50%, -50%) rotate(${imageRotation(layout, pageSide)}deg)`;
+            } else if (!layout.rotated && imageRotation(layout, pageSide) === 180) {
               image.style.transform = 'rotate(180deg)';
             }
             if (template.kind === 'shapes') {
@@ -1489,7 +1492,7 @@
         }
         frontViewButton.setAttribute('aria-pressed', String(side === 'front'));
         backViewButton.setAttribute('aria-pressed', String(side === 'back'));
-        for (const control of [flipControl, rotateControl, backGroupControls, blankControl, groupSelectControl, groupBackControl, clearGroupBackButton, groupBackName]) {
+        for (const control of [flipControl, backGroupControls, blankControl, groupSelectControl, groupBackControl, clearGroupBackButton, groupBackName]) {
           control.hidden = side !== 'back';
         }
         const previousGroup = groupSelect.value;
@@ -1510,7 +1513,7 @@
           : t('No page default back selected.');
         useSharedButton.hidden = side !== 'back';
         const selectedCard = activePage === null || selectedSlot === null ? null : sheets[activePage].slots[selectedSlot];
-        replaceLabel.textContent = t(side === 'back' ? 'Choose back image for selected slot'
+        objectReplace.textContent = t(side === 'back' ? 'Choose back image for selected slot'
           : selectedSlot !== null && !selectedCard ? 'Add image' : 'Replace image');
         removeButton.textContent = t(side === 'back' ? 'Remove selected back image' : 'Remove selected front image');
         importLabel.textContent = t('Add front images');
@@ -1519,7 +1522,7 @@
         addPageButton.disabled = loading || templateDirty;
         refreshPrintButtons();
         clearButton.disabled = loading || templateDirty || (count === 0 && sheets.length === 1 && !sheets[0].pageBack);
-        frontViewButton.disabled = backViewButton.disabled = flipEdge.disabled = rotateBacks.disabled = allowBlankBacks.disabled = loading || templateDirty;
+        frontViewButton.disabled = backViewButton.disabled = flipEdge.disabled = allowBlankBacks.disabled = loading || templateDirty;
         groupSelect.disabled = loading || templateDirty || !groups.length;
         groupBackInput.disabled = loading || templateDirty || !selectedGroup;
         clearGroupBackButton.disabled = loading || templateDirty || !selectedGroup?.back;
@@ -1791,12 +1794,13 @@
             const shape = shapeCanvas.getContext('2d');
             if (!shape) throw localizedError('Your browser could not create the shape canvas.');
             shape.scale(shapeCanvas.width / width, shapeCanvas.height / height);
-            const flipX = pageSide === 'back' && flipEdge.value === 'long';
-            const flipY = pageSide === 'back' && flipEdge.value === 'short';
+            const flip = shapeFlip(layout, pageSide);
+            const flipX = flip === 'scaleX(-1)';
+            const flipY = flip === 'scaleY(-1)';
             shape.save();
             shape.translate(flipX ? width : 0, flipY ? height : 0);
             shape.scale(flipX ? -1 : 1, flipY ? -1 : 1);
-            if (pageSide === 'back' && rotateBacks.checked) {
+            if (!layout.rotated && imageRotation(layout, pageSide) === 180) {
               shape.translate(width, height);
               shape.rotate(Math.PI);
             }
@@ -1805,18 +1809,18 @@
             shape.globalCompositeOperation = 'destination-in';
             shape.drawImage(mask, 0, 0, width, height);
             context.translate(layout.width / 2, layout.height / 2);
-            if (layout.rotated) context.rotate((pageSide === 'back' ? -1 : 1) * Math.PI / 2);
+            if (layout.rotated) context.rotate(imageRotation(layout, pageSide) * Math.PI / 180);
             context.scale(flipX ? -1 : 1, flipY ? -1 : 1);
             context.drawImage(shapeCanvas, -width / 2, -height / 2, width, height);
           } else if (template.kind === 'cards' && layout.rotated) {
             const crop = cropSteps / 2;
-            const angle = pageSide === 'back' && !rotateBacks.checked ? -Math.PI / 2 : Math.PI / 2;
+            const angle = imageRotation(layout, pageSide) * Math.PI / 180;
             context.translate(layout.width / 2, layout.height / 2);
             context.rotate(angle);
             drawCover(context, image, -layout.height / 2 - crop, -layout.width / 2 - crop,
               layout.height + 2 * crop, layout.width + 2 * crop);
           } else {
-            if (pageSide === 'back' && rotateBacks.checked) {
+            if (imageRotation(layout, pageSide) === 180) {
               context.translate(layout.width, layout.height);
               context.rotate(Math.PI);
             }
@@ -1977,7 +1981,7 @@
         const settings = {
           activePage, selectedSlot, side, cropSteps, sizeAspectRatio,
           lockProportions: lockCardSize.checked, flip: flipEdge.value,
-          rotateBacks: rotateBacks.checked, allowBlankBacks: allowBlankBacks.checked,
+          rotateBacks: false, backRotationMode: 'automatic', allowBlankBacks: allowBlankBacks.checked,
           selectedGroup: groupSelect.value ? Number(groupSelect.value) : null,
           jpgPages: jpgPages.value, jpgSides: jpgSides.value, imageFormat: imageFormat.value
         };
@@ -2096,6 +2100,7 @@
           || typeof settings.lockProportions !== 'boolean'
           || !['long', 'short'].includes(settings.flip)
           || typeof settings.rotateBacks !== 'boolean' || typeof settings.allowBlankBacks !== 'boolean'
+          || !(settings.backRotationMode === undefined || settings.backRotationMode === 'automatic')
           || !(settings.selectedGroup === null || groupById.has(settings.selectedGroup))
           || !['all', 'current'].includes(settings.jpgPages)
           || !['all', 'current'].includes(settings.jpgSides)
@@ -2167,7 +2172,6 @@
           side = settings.side;
           lockCardSize.checked = settings.lockProportions;
           flipEdge.value = settings.flip;
-          rotateBacks.checked = settings.rotateBacks;
           allowBlankBacks.checked = settings.allowBlankBacks;
           groupSelect.replaceChildren(new Option('', ''));
           for (const group of groups) groupSelect.add(new Option(group.name, String(group.id)));
@@ -2184,6 +2188,9 @@
           }
           sizeAspectRatio = settings.sizeAspectRatio;
           setCardCrop(settings.cropSteps);
+          if (settings.backRotationMode === undefined && (settings.rotateBacks || settings.flip === 'short')) {
+            showError(error, () => t('Project opened. Back image orientation is now automatic and may differ from the saved project. Check the backs before printing.'));
+          }
         } catch (reason) {
           for (const url of allocatedUrls) URL.revokeObjectURL(url);
           showError(error, () => t('Unable to open project: {error}', { error: errorMessage(reason) }));
@@ -2635,11 +2642,7 @@
           render();
         });
       }
-      for (const control of [flipEdge, rotateBacks]) {
-        control.addEventListener('change', () => {
-          render();
-        });
-      }
+      flipEdge.addEventListener('change', render);
       cropLessButton.addEventListener('click', () => setCardCrop(cropSteps - 1));
       cropMoreButton.addEventListener('click', () => setCardCrop(cropSteps + 1));
       clearButton.addEventListener('click', () => {
@@ -2652,7 +2655,6 @@
         templateDirty = false;
         side = 'front';
         flipEdge.value = 'long';
-        rotateBacks.checked = false;
         allowBlankBacks.checked = false;
         lockCardSize.checked = true;
         sizeAspectRatio = defaults.cards.width / defaults.cards.height;
