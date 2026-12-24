@@ -92,7 +92,7 @@
     .crop-controls button { padding: 5px 12px; }
     .template-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; width: 100%; }
     .template-controls label { display: flex; flex-direction: column; gap: 2px; color: #bdd0e2; font-size: 12px; }
-    .template-controls input, .template-controls select, #flip-edge, #group-select, .download-controls select, .group-dialog input, .group-dialog select {
+    .template-controls input, .template-controls select, #group-select, .download-controls select, .group-dialog input, .group-dialog select {
       width: 90px;
       border: 1px solid #4b6884;
       border-radius: 6px;
@@ -103,9 +103,8 @@
       color-scheme: dark;
     }
     .template-controls select { width: 150px; }
-    #flip-edge, #group-select, .download-controls select, .group-dialog input, .group-dialog select { width: auto; }
-    #flip-control, #group-select-control { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
-    #flip-edge { min-width: 0; max-width: 100%; }
+    #group-select, .download-controls select, .group-dialog input, .group-dialog select { width: auto; }
+    #group-select-control { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
     #group-select { min-width: 0; max-width: 220px; }
     #group-back-name, #shared-name, #page-back-name { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
     .group-dialog { max-width: min(420px, 90vw); border: 1px solid #4b6884; border-radius: 9px; color: #edf5ff; background: #1d3046; }
@@ -309,12 +308,6 @@
           <output id="crop-value" aria-live="polite">3.5 mm</output>
           <button id="crop-more" type="button" aria-label="Zoom in all card images">+</button>
         </div>
-        <label id="flip-control" hidden>Back alignment
-          <select id="flip-edge">
-            <option value="long">Flip long edge (left–right)</option>
-            <option value="short">Flip short edge (top–bottom)</option>
-          </select>
-        </label>
         <div id="back-group-controls" class="back-group-controls" hidden>
           <label id="group-back-control" class="upload" hidden>Choose back for group
             <input id="group-back" type="file" accept="image/*">
@@ -456,7 +449,7 @@
         </ul>
         <h3>Align the backs</h3>
         <ul>
-          <li>In Back view, choose the flip edge to match how the paper is turned. Back images rotate automatically to match the fronts.</li>
+          <li>Back pages mirror the fronts left to right. For double-sided printing, use long-edge flipping; for manual printing, test the paper feed and orientation.</li>
           <li>Enable Allow blank backs if some cards have no back.</li>
           <li>Print a test sheet to check your printer's alignment and paper feed.</li>
         </ul>
@@ -580,6 +573,7 @@
         'Open project?': 'Άνοιγμα έργου;',
         'Opening a project replaces your current work. Save it first if you want to keep it.': 'Το άνοιγμα έργου αντικαθιστά την τρέχουσα εργασία σου. Αποθήκευσέ την πρώτα αν θέλεις να τη διατηρήσεις.',
         'Project opened. Back image orientation is now automatic and may differ from the saved project. Check the backs before printing.': 'Το έργο άνοιξε. Ο προσανατολισμός των πίσω εικόνων είναι πλέον αυτόματος και μπορεί να διαφέρει από το αποθηκευμένο έργο. Έλεγξε τις πίσω όψεις πριν εκτυπώσεις.',
+        'Project opened. Back pages now mirror left to right and may differ from the saved project. Check the backs before printing.': 'Το έργο άνοιξε. Οι πίσω σελίδες κατοπτρίζονται πλέον αριστερά–δεξιά και μπορεί να διαφέρουν από το αποθηκευμένο έργο. Έλεγξε τις πίσω όψεις πριν εκτυπώσεις.',
         'Object options': 'Επιλογές αντικειμένου',
         'Unable to open object options: {error}': 'Δεν ήταν δυνατό το άνοιγμα των επιλογών αντικειμένου: {error}',
         'JPG / PNG Download': 'Λήψη JPG / PNG',
@@ -630,7 +624,7 @@
         'To change one card, open its page, select its slot and choose a different back.': 'Για να αλλάξεις μία κάρτα, άνοιξε τη σελίδα της, επίλεξε τη θέση της και όρισε διαφορετική πίσω εικόνα.',
         'A page default is used only when there is no individual or group back.': 'Η προεπιλογή σελίδας χρησιμοποιείται μόνο όταν δεν υπάρχει μεμονωμένη πίσω εικόνα ή εικόνα ομάδας.',
         'Align the backs': 'Στοίχιση πίσω όψεων',
-        'In Back view, choose the flip edge to match how the paper is turned. Back images rotate automatically to match the fronts.': 'Στην πίσω όψη, επίλεξε την πλευρά αναστροφής ανάλογα με το πώς γυρίζεις το χαρτί. Οι πίσω εικόνες περιστρέφονται αυτόματα ώστε να ταιριάζουν με τις μπροστινές.',
+        'Back pages mirror the fronts left to right. For double-sided printing, use long-edge flipping; for manual printing, test the paper feed and orientation.': 'Οι πίσω σελίδες κατοπτρίζουν τις μπροστινές αριστερά–δεξιά. Για εκτύπωση διπλής όψης, επίλεξε αναστροφή στη μεγάλη πλευρά· για χειροκίνητη εκτύπωση, έλεγξε την τροφοδοσία και τον προσανατολισμό του χαρτιού.',
         'Enable Allow blank backs if some cards have no back.': 'Ενεργοποίησε την επιλογή «Να επιτρέπονται κενές πίσω όψεις» αν κάποιες κάρτες δεν έχουν πίσω εικόνα.',
         "Print a test sheet to check your printer's alignment and paper feed.": 'Εκτύπωσε ένα δοκιμαστικό φύλλο για να ελέγξεις τη στοίχιση και την τροφοδοσία του εκτυπωτή.',
         'Adjust image zoom': 'Προσαρμογή ζουμ εικόνας',
@@ -653,9 +647,6 @@
         'Front view': 'Μπροστινή όψη',
         'Back view': 'Πίσω όψη',
         'Card zoom': 'Ζουμ καρτών',
-        'Back alignment': 'Στοίχιση πίσω όψης',
-        'Flip long edge (left–right)': 'Αναστροφή στη μεγάλη πλευρά (αριστερά–δεξιά)',
-        'Flip short edge (top–bottom)': 'Αναστροφή στη μικρή πλευρά (πάνω–κάτω)',
         'Allow blank backs': 'Να επιτρέπονται κενές πίσω όψεις',
         'Group': 'Ομάδα',
         'Choose a group': 'Επίλεξε ομάδα',
@@ -849,8 +840,6 @@
       const cropLessButton = document.getElementById('crop-less');
       const cropMoreButton = document.getElementById('crop-more');
       const cropValue = document.getElementById('crop-value');
-      const flipControl = document.getElementById('flip-control');
-      const flipEdge = document.getElementById('flip-edge');
       const blankControl = document.getElementById('blank-control');
       const allowBlankBacks = document.getElementById('allow-blank-backs');
       const addPageButton = document.getElementById('add-page');
@@ -1226,21 +1215,18 @@
       }
 
       function imageRotation(layout, pageSide) {
-        if (pageSide !== 'back') return layout.rotated ? 90 : 0;
-        if (layout.rotated) return flipEdge.value === 'long' ? -90 : 90;
-        return flipEdge.value === 'short' ? 180 : 0;
+        if (!layout.rotated) return 0;
+        return pageSide === 'back' ? -90 : 90;
       }
 
-      function shapeFlip(layout, pageSide) {
-        if (pageSide !== 'back') return '';
-        const horizontal = layout.rotated || flipEdge.value === 'long';
-        return horizontal ? 'scaleX(-1)' : 'scaleY(-1)';
+      function shapeFlip(pageSide) {
+        return pageSide === 'back' ? 'scaleX(-1)' : '';
       }
 
       function createShapeMask(layout, pageSide) {
         const mask = document.createElement('span');
         mask.className = 'shape-mask';
-        const flip = shapeFlip(layout, pageSide);
+        const flip = shapeFlip(pageSide);
         const rotation = layout.rotated ? `translate(-50%, -50%) rotate(${imageRotation(layout, pageSide)}deg)` : '';
         mask.style.transform = [rotation, flip].filter(Boolean).join(' ');
         return { mask, flip };
@@ -1276,10 +1262,9 @@
           const slot = document.createElement(editable ? 'button' : 'div');
           slot.className = 'card';
           if (pageSide === 'back') {
-            const row = Math.floor(position / layout.columns);
             const column = position % layout.columns;
-            slot.style.gridColumnStart = String((flipEdge.value === 'long' ? layout.columns - 1 - column : column) + 1);
-            slot.style.gridRowStart = String((flipEdge.value === 'short' ? layout.rows - 1 - row : row) + 1);
+            slot.style.gridColumnStart = String(layout.columns - column);
+            slot.style.gridRowStart = String(Math.floor(position / layout.columns) + 1);
           }
           if (editable) {
             slot.type = 'button';
@@ -1312,8 +1297,6 @@
             image.alt = editable ? '' : imageData.name;
             if (layout.rotated && template.kind === 'cards') {
               image.style.transform = `translate(-50%, -50%) rotate(${imageRotation(layout, pageSide)}deg)`;
-            } else if (!layout.rotated && imageRotation(layout, pageSide) === 180) {
-              image.style.transform = 'rotate(180deg)';
             }
             if (template.kind === 'shapes') {
               const { mask, flip } = createShapeMask(layout, pageSide);
@@ -1492,7 +1475,7 @@
         }
         frontViewButton.setAttribute('aria-pressed', String(side === 'front'));
         backViewButton.setAttribute('aria-pressed', String(side === 'back'));
-        for (const control of [flipControl, backGroupControls, blankControl, groupSelectControl, groupBackControl, clearGroupBackButton, groupBackName]) {
+        for (const control of [backGroupControls, blankControl, groupSelectControl, groupBackControl, clearGroupBackButton, groupBackName]) {
           control.hidden = side !== 'back';
         }
         const previousGroup = groupSelect.value;
@@ -1522,7 +1505,7 @@
         addPageButton.disabled = loading || templateDirty;
         refreshPrintButtons();
         clearButton.disabled = loading || templateDirty || (count === 0 && sheets.length === 1 && !sheets[0].pageBack);
-        frontViewButton.disabled = backViewButton.disabled = flipEdge.disabled = allowBlankBacks.disabled = loading || templateDirty;
+        frontViewButton.disabled = backViewButton.disabled = allowBlankBacks.disabled = loading || templateDirty;
         groupSelect.disabled = loading || templateDirty || !groups.length;
         groupBackInput.disabled = loading || templateDirty || !selectedGroup;
         clearGroupBackButton.disabled = loading || templateDirty || !selectedGroup?.back;
@@ -1779,9 +1762,8 @@
           if (!imageData) continue;
           const image = await getImage(imageData.url);
           let column = position % layout.columns;
-          let row = Math.floor(position / layout.columns);
-          if (pageSide === 'back' && flipEdge.value === 'long') column = layout.columns - 1 - column;
-          if (pageSide === 'back' && flipEdge.value === 'short') row = layout.rows - 1 - row;
+          const row = Math.floor(position / layout.columns);
+          if (pageSide === 'back') column = layout.columns - 1 - column;
           context.save();
           context.translate(layout.left + column * (layout.width + gapMm), layout.top + row * (layout.height + gapMm));
           clipSlot(context, layout.width, layout.height, template.kind);
@@ -1794,23 +1776,18 @@
             const shape = shapeCanvas.getContext('2d');
             if (!shape) throw localizedError('Your browser could not create the shape canvas.');
             shape.scale(shapeCanvas.width / width, shapeCanvas.height / height);
-            const flip = shapeFlip(layout, pageSide);
+            const flip = shapeFlip(pageSide);
             const flipX = flip === 'scaleX(-1)';
-            const flipY = flip === 'scaleY(-1)';
             shape.save();
-            shape.translate(flipX ? width : 0, flipY ? height : 0);
-            shape.scale(flipX ? -1 : 1, flipY ? -1 : 1);
-            if (!layout.rotated && imageRotation(layout, pageSide) === 180) {
-              shape.translate(width, height);
-              shape.rotate(Math.PI);
-            }
+            shape.translate(flipX ? width : 0, 0);
+            shape.scale(flipX ? -1 : 1, 1);
             drawCover(shape, image, 0, 0, width, height);
             shape.restore();
             shape.globalCompositeOperation = 'destination-in';
             shape.drawImage(mask, 0, 0, width, height);
             context.translate(layout.width / 2, layout.height / 2);
             if (layout.rotated) context.rotate(imageRotation(layout, pageSide) * Math.PI / 180);
-            context.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+            context.scale(flipX ? -1 : 1, 1);
             context.drawImage(shapeCanvas, -width / 2, -height / 2, width, height);
           } else if (template.kind === 'cards' && layout.rotated) {
             const crop = cropSteps / 2;
@@ -1820,10 +1797,6 @@
             drawCover(context, image, -layout.height / 2 - crop, -layout.width / 2 - crop,
               layout.height + 2 * crop, layout.width + 2 * crop);
           } else {
-            if (imageRotation(layout, pageSide) === 180) {
-              context.translate(layout.width, layout.height);
-              context.rotate(Math.PI);
-            }
             const crop = template.kind === 'cards' ? cropSteps / 2 : 0;
             drawCover(context, image, -crop, -crop, layout.width + 2 * crop, layout.height + 2 * crop);
           }
@@ -1980,7 +1953,7 @@
         }));
         const settings = {
           activePage, selectedSlot, side, cropSteps, sizeAspectRatio,
-          lockProportions: lockCardSize.checked, flip: flipEdge.value,
+          lockProportions: lockCardSize.checked, flip: 'long',
           rotateBacks: false, backRotationMode: 'automatic', allowBlankBacks: allowBlankBacks.checked,
           selectedGroup: groupSelect.value ? Number(groupSelect.value) : null,
           jpgPages: jpgPages.value, jpgSides: jpgSides.value, imageFormat: imageFormat.value
@@ -2171,7 +2144,6 @@
           selectedSlot = settings.selectedSlot;
           side = settings.side;
           lockCardSize.checked = settings.lockProportions;
-          flipEdge.value = settings.flip;
           allowBlankBacks.checked = settings.allowBlankBacks;
           groupSelect.replaceChildren(new Option('', ''));
           for (const group of groups) groupSelect.add(new Option(group.name, String(group.id)));
@@ -2188,7 +2160,9 @@
           }
           sizeAspectRatio = settings.sizeAspectRatio;
           setCardCrop(settings.cropSteps);
-          if (settings.backRotationMode === undefined && (settings.rotateBacks || settings.flip === 'short')) {
+          if (settings.flip === 'short') {
+            showError(error, () => t('Project opened. Back pages now mirror left to right and may differ from the saved project. Check the backs before printing.'));
+          } else if (settings.backRotationMode === undefined && settings.rotateBacks) {
             showError(error, () => t('Project opened. Back image orientation is now automatic and may differ from the saved project. Check the backs before printing.'));
           }
         } catch (reason) {
@@ -2642,7 +2616,6 @@
           render();
         });
       }
-      flipEdge.addEventListener('change', render);
       cropLessButton.addEventListener('click', () => setCardCrop(cropSteps - 1));
       cropMoreButton.addEventListener('click', () => setCardCrop(cropSteps + 1));
       clearButton.addEventListener('click', () => {
@@ -2654,7 +2627,6 @@
         selectedSlot = null;
         templateDirty = false;
         side = 'front';
-        flipEdge.value = 'long';
         allowBlankBacks.checked = false;
         lockCardSize.checked = true;
         sizeAspectRatio = defaults.cards.width / defaults.cards.height;
