@@ -257,7 +257,7 @@
             <div class="brand-heading">
               <h1>Card Print Studio</h1>
               <!-- Increment the version whenever this file changes; after 0.2.9 use 0.3.0. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.2.0</span></span>
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.2.1</span></span>
               <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
             </div>
             <small>Cards, tokens and boards</small>
@@ -439,7 +439,7 @@
         <p id="help-intro">Create and print cards, tokens, boards or custom shapes on paper sheets.</p>
         <ul>
           <li>Coral dots mark suggested next steps. You can still use the other controls at any time.</li>
-          <li>The app checks its version against the server every 60 seconds while this tab is visible. Each update must be published with a higher version number. Save your project before reloading. Update checks are unavailable for local files.</li>
+          <li>The app checks its version when opened, again after 5 seconds, then every 60 seconds while this tab is visible. It also checks when you return to the tab. Each update must be published with a higher version number. Save your project before reloading. Update checks are unavailable for local files.</li>
         </ul>
         <h3>Add front images</h3>
         <ul>
@@ -702,7 +702,7 @@
         'Close': 'Κλείσιμο',
         'Create and print cards, tokens, boards or custom shapes on paper sheets.': 'Δημιούργησε και εκτύπωσε κάρτες, μάρκες, ταμπλό ή προσαρμοσμένα σχήματα σε φύλλα χαρτιού.',
         'Coral dots mark suggested next steps. You can still use the other controls at any time.': 'Οι κόκκινες κουκκίδες δείχνουν τα προτεινόμενα επόμενα βήματα. Μπορείς να χρησιμοποιήσεις και τα υπόλοιπα χειριστήρια οποιαδήποτε στιγμή.',
-        'The app checks its version against the server every 60 seconds while this tab is visible. Each update must be published with a higher version number. Save your project before reloading. Update checks are unavailable for local files.': 'Η εφαρμογή συγκρίνει την έκδοσή της με τον διακομιστή κάθε 60 δευτερόλεπτα όσο η καρτέλα είναι ορατή. Κάθε ενημέρωση πρέπει να δημοσιεύεται με μεγαλύτερο αριθμό έκδοσης. Αποθήκευσε το έργο σου πριν ανανεώσεις. Ο έλεγχος ενημερώσεων δεν είναι διαθέσιμος για τοπικά αρχεία.',
+        'The app checks its version when opened, again after 5 seconds, then every 60 seconds while this tab is visible. It also checks when you return to the tab. Each update must be published with a higher version number. Save your project before reloading. Update checks are unavailable for local files.': 'Η εφαρμογή ελέγχει την έκδοσή της όταν ανοίγει, ξανά μετά από 5 δευτερόλεπτα και έπειτα κάθε 60 δευτερόλεπτα όσο η καρτέλα είναι ορατή. Ελέγχει επίσης όταν επιστρέφεις στην καρτέλα. Κάθε ενημέρωση πρέπει να δημοσιεύεται με μεγαλύτερο αριθμό έκδοσης. Αποθήκευσε το έργο σου πριν ανανεώσεις. Ο έλεγχος ενημερώσεων δεν είναι διαθέσιμος για τοπικά αρχεία.',
         'Select Add front images, choose front images and enter a group name.': 'Επίλεξε «Προσθήκη εικόνων μπροστινής όψης», διάλεξε εικόνες και δώσε ένα όνομα στην ομάδα.',
         'Use the same group name to add more images to that group.': 'Χρησιμοποίησε το ίδιο όνομα για να προσθέσεις περισσότερες εικόνες στην ομάδα.',
         'Arrange and open pages': 'Διάταξη και άνοιγμα σελίδων',
@@ -1480,9 +1480,12 @@
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) checkForUpdates();
       });
-      setInterval(() => {
+      setTimeout(() => {
         if (!document.hidden) checkForUpdates();
-      }, 60000);
+        setInterval(() => {
+          if (!document.hidden) checkForUpdates();
+        }, 60000);
+      }, 5000);
       jpgOptionsButton.addEventListener('click', () => {
         jpgOptions.hidden = !jpgOptions.hidden;
         jpgOptionsButton.setAttribute('aria-expanded', String(!jpgOptions.hidden));
