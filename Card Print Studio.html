@@ -33,7 +33,7 @@
     h1 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
     .brand small { color: #bdd0e2; }
     .brand-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-    .last-updated { color: #bdd0e2; font-size: 11px; }
+    .app-version { color: #bdd0e2; font-size: 11px; }
     p { margin: 4px 0; }
     .buttons, .editor-controls { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; align-items: center; }
     .buttons { flex: 1 0 max-content; justify-content: flex-end; gap: 4px; min-width: 0; max-width: 100%; }
@@ -91,12 +91,19 @@
     .side-controls { width: fit-content; max-width: 100%; flex-direction: column; align-items: flex-start; }
     .side-controls:has(+ #editor-controls[hidden]) { margin-bottom: 16px; }
     .side-controls-main { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; }
+    .side-controls:has(+ #editor-controls[hidden]):has(#back-view[aria-pressed="false"]) { background: transparent; border-color: transparent; }
+    .side-controls:has(+ #editor-controls[hidden]):has(#back-view[aria-pressed="false"]) .side-controls-main { position: relative; isolation: isolate; }
+    .side-controls:has(+ #editor-controls[hidden]):has(#back-view[aria-pressed="false"]) .side-controls-main::before { content: ''; position: absolute; inset: -9px; z-index: -1; border: 1px solid #4b6884; border-radius: 9px; background: #1d3046; }
+    .side-controls:has(+ #editor-controls[hidden]) .next-step { padding-left: 0 !important; }
+    .side-controls:has(+ #editor-controls[hidden]) button.next-step, .side-controls:has(+ #editor-controls[hidden]) .upload.next-step { padding-left: 10px !important; }
+    .side-controls:has(+ #editor-controls[hidden]) .next-step::before { top: 0; left: 0; transform: translate(-50%, -50%); }
     .back-group-controls { display: flex; flex: 0 0 100%; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
     .side-controls .back-group-controls { flex: 0 1 auto; width: 100%; }
     .side-toggle { display: flex; flex: 0 0 auto; gap: 6px; }
     .side-toggle button { min-width: 95px; }
     .crop-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .crop-controls button { padding: 5px 12px; }
+    .side-controls:has(+ #editor-controls[hidden]) #crop-value { width: 7ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .template-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; width: 100%; }
     .template-controls label { display: flex; flex-direction: column; gap: 2px; color: #bdd0e2; font-size: 12px; }
     .template-controls input, .template-controls select, #group-select, .download-controls select, .group-dialog input, .group-dialog select {
@@ -116,9 +123,17 @@
     #group-back-name { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
     .group-dialog { max-width: min(420px, 90vw); border: 1px solid #4b6884; border-radius: 9px; color: #edf5ff; background: #1d3046; }
     .group-dialog::backdrop { background: #000a; }
+    #back-pages-dialog::backdrop { background: #0005; }
     .group-dialog label { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
     #back-pages-summary { max-height: 30vh; overflow-y: auto; overflow-wrap: anywhere; padding-left: 22px; }
     #back-pages-summary li { margin-bottom: 8px; }
+    #back-pages-dialog { max-height: 90vh; overflow-y: auto; }
+    #back-fill-options > p { margin: 10px 0; }
+    #back-fill-options select { min-width: 0; max-width: 100%; }
+    #back-slot-preview { width: min(100%, 280px); margin: 0 auto; }
+    #back-slot-preview .card.slot-choice { outline: 1.2mm dashed #008bc5; outline-offset: -1.2mm; }
+    #back-slot-preview .slot-choice select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 36px; }
+    #back-slot-preview .slot-choice:focus-within { outline: 2mm solid #ff7b78; outline-offset: -2mm; }
     .group-dialog .dialog-buttons { display: flex; justify-content: flex-end; gap: 6px; }
     #object-dialog { position: fixed; width: max-content; max-height: calc(100vh - 16px); overflow: auto; cursor: grab; touch-action: none; user-select: none; }
     #object-dialog::backdrop { background: transparent; cursor: default; }
@@ -127,7 +142,7 @@
     .object-dialog-handle:focus-visible { outline: 3px solid #ff7b78; outline-offset: 3px; }
     #object-card-name { max-width: min(260px, calc(90vw - 32px)); margin: 4px auto 0; color: #ffd688; overflow-wrap: anywhere; }
     .object-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr); gap: 6px; margin: 12px 0 0; }
-    .object-actions > button, .object-actions > form { grid-column: 2; width: 100%; }
+    .object-actions > button, .object-actions > form, .object-actions > label { grid-column: 2; width: 100%; }
     .object-zoom { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 6px 0; }
     .object-zoom button { width: 32px; padding: 6px 0; }
     #object-zoom-value { grid-column: 3; align-self: center; width: 9ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -195,8 +210,8 @@
     }
     .shape-mask, .shape-content { display: block; width: 100%; height: 100%; }
     .shape-content { position: relative; }
-    .shape-mask { mask-image: var(--shape-mask); mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-image: var(--shape-mask); -webkit-mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; }
-    .card-grid[data-kind="shapes"][data-rotated="true"] .shape-mask { position: absolute; left: 50%; top: 50%; width: var(--slot-height); height: var(--slot-width); }
+    .shape-mask { position: absolute; left: 50%; top: 50%; mask-image: var(--shape-mask); mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-image: var(--shape-mask); -webkit-mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; }
+    .card-grid[data-kind="shapes"][data-rotated="true"] .shape-mask { width: var(--slot-height); height: var(--slot-width); }
     .shape-placeholder { background: #dce4ef; }
     @media screen {
       .page { zoom: var(--preview-zoom, .5); }
@@ -239,7 +254,12 @@
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">CP</div>
           <div>
-            <div class="brand-heading"><h1>Card Print Studio</h1><time id="app-updated" class="last-updated"></time></div>
+            <div class="brand-heading">
+              <h1>Card Print Studio</h1>
+              <!-- Increment the version whenever this file changes. -->
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">1</span></span>
+              <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
+            </div>
             <small>Cards, tokens and boards</small>
           </div>
         </div>
@@ -333,7 +353,6 @@
           </label>
           <button id="clear-group-back" type="button" hidden>Remove group back</button>
           <span id="group-back-name" hidden></span>
-          <label id="blank-control" hidden><input id="allow-blank-backs" type="checkbox"> Allow blank backs</label>
         </div>
       </div>
       <div id="editor-controls" class="editor-controls" hidden>
@@ -390,6 +409,9 @@
           <label id="count-field" hidden>Number per page
             <input id="template-count" type="number" min="1" step="1">
           </label>
+          <button id="fill-template" type="button">Fill template</button>
+          <button id="rotate-template" type="button">Rotate template ↻ 90°</button>
+          <span id="template-rotation-status" role="status"></span>
           <button id="apply-template" type="button" disabled>Apply template</button>
           <button id="cancel-template" type="button" disabled>Cancel template changes</button>
           <button id="move-overflow" type="button" hidden>Move images to new pages</button>
@@ -415,7 +437,10 @@
       </div>
       <div class="help-dialog-body">
         <p id="help-intro">Create and print cards, tokens, boards or custom shapes on paper sheets.</p>
-        <ul><li>Coral dots mark suggested next steps. You can still use the other controls at any time.</li></ul>
+        <ul>
+          <li>Coral dots mark suggested next steps. You can still use the other controls at any time.</li>
+          <li>The version identifies the loaded app. It checks the server for changes; save your project before reloading. Update checks are unavailable for local files.</li>
+        </ul>
         <h3>Add front images</h3>
         <ul>
           <li>Select Add front images, choose front images and enter a group name.</li>
@@ -438,18 +463,21 @@
           <li>For cards, choose a standard size or enter custom dimensions for the open page.</li>
           <li>In the all-pages view, use ↻ 90° below a page to rotate all images on the current side. Backs follow the front rotation and can also be adjusted separately.</li>
           <li>For tokens and boards, enter the dimensions and number per page, then select Apply template.</li>
+          <li>Use Fill template on an empty page to add as many positions as fit in a regular grid. It supports layouts of up to 1000 positions per page and may rotate the template to fit more.</li>
+          <li>Use Rotate template on an empty page to rotate rectangular slots and fill the page again. Circular slots do not need rotation.</li>
         </ul>
         <h3>Adjust size and fit</h3>
         <ul>
           <li>Enter dimensions in millimetres. For tokens, boards and custom shapes, choose the number per page.</li>
           <li>For cards and custom shapes, Keep proportions links width and height. Uncheck it to change them independently.</li>
-          <li>Cards automatically use the orientation that fits the most cards. Custom shapes may also rotate to fit.</li>
+          <li>Cards automatically use the orientation that fits the most cards. Player boards rotate when needed to fit, and custom shapes may also rotate.</li>
         </ul>
         <h3>Handle images that no longer fit</h3>
         <ul>
           <li>If larger cards leave images without space, choose Move images to new pages or cancel the change.</li>
           <li>When cards become smaller, moved images return if there is room.</li>
           <li>For other templates, remove images from excess slots before reducing the number per page.</li>
+          <li>Remove back-only images from excess slots before reducing the number per page.</li>
         </ul>
         <h3>Use a custom shape</h3>
         <ul>
@@ -460,12 +488,13 @@
         <ul>
           <li>In Back view, select a group and choose its back image. It applies to that group across pages.</li>
           <li>To change one card, open its page, select its slot and choose a different back.</li>
+          <li>To add a back without a front, select an empty slot in Back view and choose a group back or upload an image. Adding a front later replaces that slot's back with the new front's group back.</li>
           <li>When opening an older project, page-default backs in use become individual backs. Use the group-back option on a card to restore its group image.</li>
         </ul>
         <h3>Align the backs</h3>
         <ul>
           <li>Back pages mirror the fronts left to right. For double-sided printing, use long-edge flipping; for manual printing, test the paper feed and orientation.</li>
-          <li>Enable Allow blank backs if some cards have no back.</li>
+          <li>If assigned backs are missing, you will be warned before printing or downloading; you can continue with those backs blank.</li>
           <li>Print a test sheet to check your printer's alignment and paper feed.</li>
         </ul>
         <h3>Adjust image zoom</h3>
@@ -475,7 +504,10 @@
         <h3>Print or save a PDF</h3>
         <ul>
           <li>Use the top print buttons for all pages, or open a page to print it individually. Fronts and backs print separately.</li>
+          <li>You can print an empty front page as a template. Back printing becomes available after a back image is uploaded.</li>
           <li>When printing or downloading multiple back pages, the app shows one of each different page for confirmation.</li>
+          <li>When printing backs, choose group images for individual slots without a front or back, or leave them empty. Existing backs and the project remain unchanged.</li>
+          <li>The background previews the listed backs or your slot choices while the print dialog is open.</li>
           <li>In the print dialog, select the matching paper size, 100% scale and no margins. Choose Save as PDF if preferred.</li>
           <li>Items stay at least 7 mm from the paper edge; cutting guides extend to the edge.</li>
         </ul>
@@ -489,6 +521,7 @@
         <ul>
           <li>Save project downloads a file containing your images, pages, backs and settings.</li>
           <li>Use Open project to restore it later or on another computer. Opening a project replaces the current one.</li>
+          <li>Projects containing backs without fronts require this version or newer to open.</li>
           <li>Projects are not saved automatically.</li>
         </ul>
         <h3>Start over</h3>
@@ -496,6 +529,16 @@
           <li>Clear project removes the pages and images from this project, not the original files on your computer.</li>
         </ul>
       </div>
+    </dialog>
+    <dialog id="missing-backs-dialog" class="group-dialog" aria-labelledby="missing-backs-title" aria-describedby="missing-backs-description">
+      <form method="dialog">
+        <strong id="missing-backs-title">Missing back images</strong>
+        <p id="missing-backs-description"></p>
+        <div class="dialog-buttons">
+          <button type="submit" value="cancel">Cancel</button>
+          <button type="submit" value="confirm">Continue</button>
+        </div>
+      </form>
     </dialog>
     <dialog id="print-paper-dialog" class="group-dialog" aria-labelledby="print-paper-title" aria-describedby="print-paper-description">
       <form method="dialog">
@@ -514,12 +557,26 @@
       <form method="dialog">
         <strong id="back-pages-title">Back pages</strong>
         <p id="back-pages-description">The following back pages will be printed:</p>
+        <p id="back-preview-status" role="status" hidden></p>
         <p id="back-pages-count" role="status"></p>
         <ul id="back-pages-summary"></ul>
         <div class="dialog-buttons">
-          <button type="submit" value="cancel">Cancel</button>
-          <button id="back-pages-confirm" type="submit" value="confirm" disabled>Confirm</button>
+          <button id="back-pages-download-cancel" type="submit" value="cancel">Cancel</button>
+          <button id="back-pages-confirm" type="submit" value="confirm" aria-label="Confirm listed back pages" disabled>Confirm</button>
         </div>
+        <section id="back-fill-options" hidden>
+          <p>OR</p>
+          <strong>Choose backs for empty slots</strong>
+          <p>Click an outlined slot to choose a group. To leave slots as they are, use the first Confirm button. Existing backs and your project will not change.</p>
+          <label>Page with empty slots
+            <select id="back-slot-page"></select>
+          </label>
+          <div id="back-slot-preview"></div>
+          <div class="dialog-buttons">
+            <button type="submit" value="cancel">Cancel</button>
+            <button id="back-fill-confirm" type="submit" value="fill" aria-label="Confirm slot choices" disabled>Confirm</button>
+          </div>
+        </section>
       </form>
     </dialog>
     <dialog id="group-dialog" class="group-dialog" aria-labelledby="group-dialog-title">
@@ -556,6 +613,9 @@
         <button id="object-remove" type="button">Remove image</button>
         <button id="object-rotate" type="button" aria-label="Rotate image 90°">↻ 90°</button>
         <button id="object-use-default" type="button"></button>
+        <label id="object-back-group-control" hidden>Use group back
+          <select id="object-back-group"></select>
+        </label>
         <div id="object-zoom" class="object-zoom" role="group" aria-label="Selected card image zoom" aria-describedby="object-zoom-value" hidden>
           <span>Zoom</span>
           <button id="object-zoom-less" type="button" aria-label="Zoom out selected card image">−</button>
@@ -568,9 +628,23 @@
   </main>
   <script>
     (() => {
+      function sourceSnapshot(doc) {
+        const root = doc.documentElement.cloneNode(true);
+        const body = root.querySelector('body');
+        while (body.lastChild && body.lastChild.nodeType === Node.TEXT_NODE && !body.lastChild.nodeValue.trim()) {
+          body.lastChild.remove();
+        }
+        return root.outerHTML;
+      }
+      const loadedSource = sourceSnapshot(document);
       const greek = {
         'Cards, tokens and boards': 'Κάρτες, μάρκες και ταμπλό',
         'Paper size': 'Μέγεθος χαρτιού',
+        'Missing back images': 'Λείπουν πίσω εικόνες',
+        'Some assigned backs on page {pages} have no image. They will be blank. Continue?': 'Κάποιες πίσω όψεις στη σελίδα {pages} δεν έχουν εικόνα. Θα μείνουν κενές. Θέλεις να συνεχίσεις;',
+        'Some assigned backs on pages {pages} have no image. They will be blank. Continue?': 'Κάποιες πίσω όψεις στις σελίδες {pages} δεν έχουν εικόνα. Θα μείνουν κενές. Θέλεις να συνεχίσεις;',
+        'No back images have been uploaded.': 'Δεν έχουν ανεβεί πίσω εικόνες.',
+        'Unable to open the missing backs warning: {error}': 'Δεν ήταν δυνατό το άνοιγμα της προειδοποίησης για τις πίσω εικόνες: {error}',
         'Choose paper size to print': 'Επιλογή μεγέθους χαρτιού για εκτύπωση',
         'Only pages with this paper size will print. Print the other sizes separately.': 'Θα εκτυπωθούν μόνο οι σελίδες αυτού του μεγέθους. Εκτύπωσε τα υπόλοιπα μεγέθη χωριστά.',
         '{size} — pages {pages}': '{size} — σελίδες {pages}',
@@ -581,7 +655,23 @@
         'Print back pages': 'Εκτύπωση πίσω σελίδων',
         'Back pages': 'Πίσω σελίδες',
         'The following back pages will be printed:': 'Θα εκτυπωθούν οι παρακάτω πίσω σελίδες:',
+        'Confirm to print the following back pages:': 'Επιβεβαίωσε για να εκτυπωθούν οι παρακάτω πίσω σελίδες:',
+        'Preview: listed back pages.': 'Προεπισκόπηση: οι πίσω σελίδες της λίστας.',
+        'Preview: your slot choices.': 'Προεπισκόπηση: οι επιλογές σου για τις θέσεις.',
         'The following back pages will be downloaded:': 'Θα κατέβουν οι παρακάτω πίσω σελίδες:',
+        'OR': 'Ή',
+        'Choose backs for empty slots': 'Επιλογή πίσω εικόνων για κενές θέσεις',
+        'Click an outlined slot to choose a group. To leave slots as they are, use the first Confirm button. Existing backs and your project will not change.': 'Πάτησε μια θέση με περίγραμμα για να επιλέξεις ομάδα. Για να μείνουν οι θέσεις όπως είναι, πάτησε το πρώτο κουμπί Επιβεβαίωση. Οι υπάρχουσες πίσω εικόνες και το έργο σου δεν θα αλλάξουν.',
+        'Page with empty slots': 'Σελίδα με κενές θέσεις',
+        'Choose back for empty slot {slot}': 'Επιλογή πίσω εικόνας για την κενή θέση {slot}',
+        'Leave this slot empty': 'Να μείνει κενή αυτή η θέση',
+        'The selected empty slot is no longer available.': 'Η επιλεγμένη κενή θέση δεν είναι πλέον διαθέσιμη.',
+        'Fill with {group}': 'Γέμισμα με {group}',
+        'Page {page}': 'Σελίδα {page}',
+        'Confirm listed back pages': 'Επιβεβαίωση των πίσω σελίδων της λίστας',
+        'Confirm slot choices': 'Επιβεβαίωση επιλογών θέσεων',
+        'The selected group back is no longer available.': 'Η επιλεγμένη πίσω εικόνα ομάδας δεν είναι πλέον διαθέσιμη.',
+        'Preparing back pages…': 'Προετοιμασία πίσω σελίδων…',
         'Confirm': 'Επιβεβαίωση',
         '1 back page for group {names} — front pages: {pages}.': '1 πίσω σελίδα για την ομάδα {names} — μπροστινές σελίδες: {pages}.',
         '1 back page for groups {names} — front pages: {pages}.': '1 πίσω σελίδα για τις ομάδες {names} — μπροστινές σελίδες: {pages}.',
@@ -620,6 +710,7 @@
         'Close': 'Κλείσιμο',
         'Create and print cards, tokens, boards or custom shapes on paper sheets.': 'Δημιούργησε και εκτύπωσε κάρτες, μάρκες, ταμπλό ή προσαρμοσμένα σχήματα σε φύλλα χαρτιού.',
         'Coral dots mark suggested next steps. You can still use the other controls at any time.': 'Οι κόκκινες κουκκίδες δείχνουν τα προτεινόμενα επόμενα βήματα. Μπορείς να χρησιμοποιήσεις και τα υπόλοιπα χειριστήρια οποιαδήποτε στιγμή.',
+        'The version identifies the loaded app. It checks the server for changes; save your project before reloading. Update checks are unavailable for local files.': 'Η έκδοση προσδιορίζει την εφαρμογή που έχει φορτωθεί. Γίνεται έλεγχος για αλλαγές στον διακομιστή· αποθήκευσε το έργο σου πριν ανανεώσεις. Ο έλεγχος ενημερώσεων δεν είναι διαθέσιμος για τοπικά αρχεία.',
         'Select Add front images, choose front images and enter a group name.': 'Επίλεξε «Προσθήκη εικόνων μπροστινής όψης», διάλεξε εικόνες και δώσε ένα όνομα στην ομάδα.',
         'Use the same group name to add more images to that group.': 'Χρησιμοποίησε το ίδιο όνομα για να προσθέσεις περισσότερες εικόνες στην ομάδα.',
         'Arrange and open pages': 'Διάταξη και άνοιγμα σελίδων',
@@ -642,34 +733,57 @@
         'In the all-pages view, use ↻ 90° below a page to rotate all images on the current side. Backs follow the front rotation and can also be adjusted separately.': 'Στην προβολή όλων των σελίδων, χρησιμοποίησε το ↻ 90° κάτω από μια σελίδα για να περιστρέψεις όλες τις εικόνες της τρέχουσας όψης. Οι πίσω εικόνες ακολουθούν την περιστροφή των μπροστινών και μπορούν επίσης να ρυθμιστούν χωριστά.',
         'Rotate front images on page {page} 90°': 'Περιστροφή μπροστινών εικόνων της σελίδας {page} κατά 90°',
         'Rotate back images on page {page} 90°': 'Περιστροφή πίσω εικόνων της σελίδας {page} κατά 90°',
-        'Last updated on {date}': 'Τελευταία ενημέρωση: {date}',
-        'Checking last update…': 'Έλεγχος τελευταίας ενημέρωσης…',
-        'Last update unavailable': 'Η τελευταία ενημέρωση δεν είναι διαθέσιμη',
+        'Version': 'Έκδοση',
+        'Checking for updates…': 'Έλεγχος για ενημερώσεις…',
+        'Up to date with the server.': 'Η εφαρμογή συμφωνεί με τον διακομιστή.',
+        'Update available — save your project and reload.': 'Υπάρχει ενημέρωση — αποθήκευσε το έργο σου και ανανέωσε.',
+        'The server version is older than this page.': 'Η έκδοση στον διακομιστή είναι παλαιότερη από αυτήν τη σελίδα.',
+        'The server copy differs with the same version — check before reloading.': 'Το αντίγραφο στον διακομιστή διαφέρει παρότι έχει την ίδια έκδοση — έλεγξε πριν ανανεώσεις.',
+        'Unable to check for updates.': 'Δεν ήταν δυνατός ο έλεγχος ενημερώσεων.',
+        'Update check failed: {error}': 'Ο έλεγχος ενημερώσεων απέτυχε: {error}',
+        'The server did not return a valid app version.': 'Ο διακομιστής δεν επέστρεψε έγκυρη έκδοση της εφαρμογής.',
+        'Update checks are unavailable for local files.': 'Ο έλεγχος ενημερώσεων δεν είναι διαθέσιμος για τοπικά αρχεία.',
+        'Update checks require an HTTP or HTTPS page.': 'Ο έλεγχος ενημερώσεων απαιτεί σελίδα HTTP ή HTTPS.',
+        'Update checks are unavailable while a service worker controls this page.': 'Ο έλεγχος ενημερώσεων δεν είναι διαθέσιμος όσο η σελίδα ελέγχεται από service worker.',
         'For tokens and boards, enter the dimensions and number per page, then select Apply template.': 'Για μάρκες και ταμπλό, όρισε τις διαστάσεις και τον αριθμό ανά σελίδα και επίλεξε «Εφαρμογή προτύπου».',
+        'Fill template': 'Γέμισμα προτύπου',
+        'Fill template is available only when the page has no images.': 'Το γέμισμα προτύπου είναι διαθέσιμο μόνο όταν η σελίδα δεν έχει εικόνες.',
+        'Rotate template is available only when the page has no images.': 'Η περιστροφή προτύπου είναι διαθέσιμη μόνο όταν η σελίδα δεν έχει εικόνες.',
+        'This size would create more than 1000 items per page. Increase the dimensions.': 'Αυτό το μέγεθος θα δημιουργούσε περισσότερες από 1000 θέσεις ανά σελίδα. Αύξησε τις διαστάσεις.',
+        'Use Fill template on an empty page to add as many positions as fit in a regular grid. It supports layouts of up to 1000 positions per page and may rotate the template to fit more.': 'Χρησιμοποίησε το γέμισμα προτύπου σε κενή σελίδα για να προσθέσεις όσες θέσεις χωρούν σε κανονικό πλέγμα. Υποστηρίζονται διατάξεις έως 1000 θέσεων ανά σελίδα και το πρότυπο μπορεί να περιστραφεί για να χωρέσουν περισσότερες.',
+        'Rotate template ↻ 90°': 'Περιστροφή προτύπου ↻ 90°',
+        'Rotation unavailable: a rotated slot would not fit within the margins.': 'Η περιστροφή δεν είναι διαθέσιμη: μια περιστραμμένη θέση δεν θα χωρά στα περιθώρια.',
+        'Cancel template changes and rotate the template back, or adjust the dimensions or quantity.': 'Ακύρωσε τις αλλαγές προτύπου και επανάφερε την περιστροφή ή προσάρμοσε τις διαστάσεις ή την ποσότητα.',
+        'Use Rotate template on an empty page to rotate rectangular slots and fill the page again. Circular slots do not need rotation.': 'Χρησιμοποίησε την περιστροφή προτύπου σε κενή σελίδα για να περιστρέψεις τις ορθογώνιες θέσεις και να γεμίσεις ξανά τη σελίδα. Οι κυκλικές θέσεις δεν χρειάζονται περιστροφή.',
         'Adjust size and fit': 'Προσαρμογή μεγέθους και διάταξης',
         'Enter dimensions in millimetres. For tokens, boards and custom shapes, choose the number per page.': 'Εισήγαγε τις διαστάσεις σε χιλιοστά. Για μάρκες, ταμπλό και προσαρμοσμένα σχήματα, επίλεξε τον αριθμό ανά σελίδα.',
         'For cards and custom shapes, Keep proportions links width and height. Uncheck it to change them independently.': 'Για κάρτες και προσαρμοσμένα σχήματα, η «Διατήρηση αναλογιών» συνδέει το πλάτος με το ύψος. Κατάργησε την επιλογή για ανεξάρτητη αλλαγή.',
-        'Cards automatically use the orientation that fits the most cards. Custom shapes may also rotate to fit.': 'Οι κάρτες τοποθετούνται αυτόματα στον προσανατολισμό που χωρά τις περισσότερες. Τα προσαρμοσμένα σχήματα μπορεί επίσης να περιστραφούν για να χωρέσουν.',
+        'Cards automatically use the orientation that fits the most cards. Player boards rotate when needed to fit, and custom shapes may also rotate.': 'Οι κάρτες τοποθετούνται αυτόματα στον προσανατολισμό που χωρά τις περισσότερες. Τα ταμπλό παικτών περιστρέφονται όταν χρειάζεται για να χωρέσουν, ενώ και τα προσαρμοσμένα σχήματα μπορεί να περιστραφούν.',
         'Handle images that no longer fit': 'Εικόνες που δεν χωρούν πλέον',
         'If larger cards leave images without space, choose Move images to new pages or cancel the change.': 'Αν η αύξηση μεγέθους αφήσει εικόνες χωρίς θέση, επίλεξε «Μεταφορά εικόνων σε νέες σελίδες» ή ακύρωσε την αλλαγή.',
         'When cards become smaller, moved images return if there is room.': 'Όταν οι κάρτες μικρύνουν, οι εικόνες που μεταφέρθηκαν επιστρέφουν αν υπάρχει χώρος.',
         'For other templates, remove images from excess slots before reducing the number per page.': 'Στα άλλα πρότυπα, αφαίρεσε τις εικόνες από τις επιπλέον θέσεις πριν μειώσεις τον αριθμό ανά σελίδα.',
+        'Remove back-only images from excess slots before reducing the number per page.': 'Αφαίρεσε τις πίσω εικόνες χωρίς μπροστινή όψη από τις επιπλέον θέσεις πριν μειώσεις τον αριθμό ανά σελίδα.',
         'Use a custom shape': 'Χρήση προσαρμοσμένου σχήματος',
         'Choose Custom shape and upload a PNG with a transparent background. Opaque areas reveal each front and back image.': 'Επίλεξε «Προσαρμοσμένο σχήμα» και ανέβασε ένα PNG με διαφανές φόντο. Οι αδιαφανείς περιοχές εμφανίζουν την μπροστινή και την πίσω εικόνα.',
         'Set the shape size and number per page.': 'Όρισε το μέγεθος και τον αριθμό σχημάτων ανά σελίδα.',
         'Add back images': 'Προσθήκη πίσω εικόνων',
         'In Back view, select a group and choose its back image. It applies to that group across pages.': 'Στην πίσω όψη, επίλεξε μια ομάδα και όρισε την πίσω εικόνα της. Εφαρμόζεται στην ομάδα ακόμη και σε διαφορετικές σελίδες.',
         'To change one card, open its page, select its slot and choose a different back.': 'Για να αλλάξεις μία κάρτα, άνοιξε τη σελίδα της, επίλεξε τη θέση της και όρισε διαφορετική πίσω εικόνα.',
+        "To add a back without a front, select an empty slot in Back view and choose a group back or upload an image. Adding a front later replaces that slot's back with the new front's group back.": 'Για πίσω εικόνα χωρίς μπροστινή, επίλεξε μια κενή θέση στην πίσω όψη και διάλεξε εικόνα ομάδας ή ανέβασε εικόνα. Αν προσθέσεις αργότερα μπροστινή εικόνα, η πίσω αντικαθίσταται από την πίσω εικόνα της νέας ομάδας.',
         'When opening an older project, page-default backs in use become individual backs. Use the group-back option on a card to restore its group image.': 'Όταν ανοίγεις παλαιότερο έργο, οι προεπιλεγμένες εικόνες σελίδας που χρησιμοποιούνται γίνονται μεμονωμένες πίσω εικόνες. Χρησιμοποίησε την επιλογή εικόνας ομάδας σε μια κάρτα για να επαναφέρεις την εικόνα της ομάδας της.',
         'Align the backs': 'Στοίχιση πίσω όψεων',
         'Back pages mirror the fronts left to right. For double-sided printing, use long-edge flipping; for manual printing, test the paper feed and orientation.': 'Οι πίσω σελίδες κατοπτρίζουν τις μπροστινές αριστερά–δεξιά. Για εκτύπωση διπλής όψης, επίλεξε αναστροφή στη μεγάλη πλευρά· για χειροκίνητη εκτύπωση, έλεγξε την τροφοδοσία και τον προσανατολισμό του χαρτιού.',
-        'Enable Allow blank backs if some cards have no back.': 'Ενεργοποίησε την επιλογή «Να επιτρέπονται κενές πίσω όψεις» αν κάποιες κάρτες δεν έχουν πίσω εικόνα.',
+        'If assigned backs are missing, you will be warned before printing or downloading; you can continue with those backs blank.': 'Αν λείπουν πίσω εικόνες, θα εμφανιστεί προειδοποίηση πριν από την εκτύπωση ή τη λήψη και μπορείς να συνεχίσεις αφήνοντάς τες κενές.',
         "Print a test sheet to check your printer's alignment and paper feed.": 'Εκτύπωσε ένα δοκιμαστικό φύλλο για να ελέγξεις τη στοίχιση και την τροφοδοσία του εκτυπωτή.',
         'Adjust image zoom': 'Προσαρμογή ζουμ εικόνας',
         'Use Card zoom minus and plus to change the crop on all cards on the current side. Front and back zoom are independent. This does not affect tokens, boards or custom shapes.': 'Χρησιμοποίησε το μείον και το συν στο «Ζουμ καρτών» για να αλλάξεις την περικοπή όλων των καρτών της τρέχουσας όψης. Το ζουμ της μπροστινής και της πίσω όψης ρυθμίζεται ανεξάρτητα. Η ρύθμιση δεν αφορά μάρκες, ταμπλό ή προσαρμοσμένα σχήματα.',
         'Print or save a PDF': 'Εκτύπωση ή αποθήκευση PDF',
         'Use the top print buttons for all pages, or open a page to print it individually. Fronts and backs print separately.': 'Χρησιμοποίησε τα επάνω κουμπιά εκτύπωσης για όλες τις σελίδες ή άνοιξε μια σελίδα για μεμονωμένη εκτύπωση. Οι μπροστινές και οι πίσω όψεις εκτυπώνονται χωριστά.',
+        'You can print an empty front page as a template. Back printing becomes available after a back image is uploaded.': 'Μπορείς να εκτυπώσεις μια κενή μπροστινή σελίδα ως πρότυπο. Η εκτύπωση πίσω όψεων ενεργοποιείται όταν ανεβάσεις μια πίσω εικόνα.',
         'When printing or downloading multiple back pages, the app shows one of each different page for confirmation.': 'Όταν εκτυπώνεις ή κατεβάζεις πολλές πίσω σελίδες, η εφαρμογή εμφανίζει μία από κάθε διαφορετική σελίδα για επιβεβαίωση.',
+        "When printing backs, choose group images for individual slots without a front or back, or leave them empty. Existing backs and the project remain unchanged.": 'Κατά την εκτύπωση πίσω όψεων, επίλεξε εικόνες ομάδων για μεμονωμένες θέσεις χωρίς μπροστινή ή πίσω εικόνα ή άφησέ τες κενές. Οι υπάρχουσες πίσω εικόνες και το έργο παραμένουν αμετάβλητα.',
+        'The background previews the listed backs or your slot choices while the print dialog is open.': 'Όσο είναι ανοιχτό το παράθυρο εκτύπωσης, το φόντο δείχνει προεπισκόπηση των πίσω σελίδων της λίστας ή των επιλογών σου για τις θέσεις.',
         'In the print dialog, select the matching paper size, 100% scale and no margins. Choose Save as PDF if preferred.': 'Στο παράθυρο εκτύπωσης, επίλεξε το αντίστοιχο μέγεθος χαρτιού, κλίμακα 100% και χωρίς περιθώρια. Επίλεξε «Αποθήκευση ως PDF» αν προτιμάς.',
         'Items stay at least 7 mm from the paper edge; cutting guides extend to the edge.': 'Τα στοιχεία απέχουν τουλάχιστον 7 mm από την άκρη του χαρτιού· οι οδηγοί κοπής φτάνουν μέχρι την άκρη.',
         'Download JPGs or PNGs': 'Λήψη JPG ή PNG',
@@ -680,13 +794,13 @@
         'Save project downloads a file containing your images, pages, backs and settings.': 'Η «Αποθήκευση έργου» κατεβάζει ένα αρχείο με τις εικόνες, τις σελίδες, τις πίσω όψεις και τις ρυθμίσεις σου.',
         'Use Open project to restore it later or on another computer. Opening a project replaces the current one.': 'Χρησιμοποίησε το «Άνοιγμα έργου» για να το επαναφέρεις αργότερα ή σε άλλον υπολογιστή. Το άνοιγμα αντικαθιστά το τρέχον έργο.',
         'Projects are not saved automatically.': 'Τα έργα δεν αποθηκεύονται αυτόματα.',
+        'Projects containing backs without fronts require this version or newer to open.': 'Τα έργα με πίσω εικόνες χωρίς μπροστινή όψη απαιτούν αυτή την έκδοση ή νεότερη για να ανοίξουν.',
         'Start over': 'Νέα αρχή',
         'Clear project removes the pages and images from this project, not the original files on your computer.': 'Η «Εκκαθάριση έργου» αφαιρεί τις σελίδες και τις εικόνες από το έργο, όχι τα πρωτότυπα αρχεία από τον υπολογιστή σου.',
         'Front view': 'Μπροστινή όψη',
         'Back view': 'Πίσω όψη',
         'Card zoom': 'Ζουμ καρτών',
         'Zoom': 'Ζουμ',
-        'Allow blank backs': 'Να επιτρέπονται κενές πίσω όψεις',
         'Group': 'Ομάδα',
         'Choose a group': 'Επίλεξε ομάδα',
         'Choose back for group': 'Επιλογή πίσω εικόνας ομάδας',
@@ -698,6 +812,7 @@
         "Print this page's back": 'Εκτύπωση πίσω όψης',
         'Use group back for selected slot': 'Χρήση πίσω εικόνας ομάδας για την επιλεγμένη θέση',
         'Use group back': 'Χρήση πίσω εικόνας ομάδας',
+        'No group backs available': 'Δεν υπάρχουν πίσω εικόνες ομάδων',
         'Template': 'Πρότυπο',
         'Card size': 'Μέγεθος κάρτας',
         'Poker (63.5 × 88.9 mm)': 'Πόκερ (63.5 × 88.9 mm)',
@@ -735,6 +850,7 @@
         'Group for back image': 'Ομάδα για την πίσω εικόνα',
         'Card sheets': 'Φύλλα καρτών',
         'No images selected.': 'Δεν έχουν επιλεγεί εικόνες.',
+        'No front images selected.': 'Δεν έχουν επιλεγεί μπροστινές εικόνες.',
         'Loading images…': 'Φόρτωση εικόνων…',
         'Loading shape…': 'Φόρτωση σχήματος…',
         'Preparing JPG download…': 'Προετοιμασία λήψης JPG…',
@@ -747,6 +863,7 @@
         'Enter a group name.': 'Εισήγαγε όνομα ομάδας.',
         'Enter positive dimensions in millimetres.': 'Εισήγαγε θετικές διαστάσεις σε χιλιοστά.',
         'These card dimensions do not fit within the {margin} mm margins in either orientation.': 'Οι διαστάσεις της κάρτας δεν χωρούν μέσα στα περιθώρια των {margin} mm σε κανέναν προσανατολισμό.',
+        'These card dimensions do not fit within the {margin} mm margins in the selected orientation.': 'Οι διαστάσεις της κάρτας δεν χωρούν μέσα στα περιθώρια των {margin} mm στον επιλεγμένο προσανατολισμό.',
         'This size would create more than 1000 cards per page. Increase the card dimensions.': 'Αυτό το μέγεθος θα δημιουργούσε περισσότερες από 1000 κάρτες ανά σελίδα. Αύξησε τις διαστάσεις.',
         'Enter a whole number of items greater than zero.': 'Εισήγαγε ακέραιο αριθμό στοιχείων μεγαλύτερο από το μηδέν.',
         'Those dimensions and quantity do not fit within the {margin} mm margins with 1 px gaps. Maximum: {maximum}.': 'Οι διαστάσεις και η ποσότητα δεν χωρούν στα περιθώρια των {margin} mm με κενά 1 px. Μέγιστο: {maximum}.',
@@ -766,7 +883,7 @@
         '{count} {cards} per page · {rotation}': '{count} {cards} ανά σελίδα · {rotation}',
         'card': 'κάρτα',
         'cards': 'κάρτες',
-        'rotated 90°': 'περιστροφή 90°',
+        'rotated {angle}°': 'περιστροφή {angle}°',
         'not rotated': 'χωρίς περιστροφή',
         'Select an image or empty slot.': 'Επίλεξε μια εικόνα ή κενή θέση.',
         'Choose a group to set its back.': 'Επίλεξε ομάδα για να ορίσεις την πίσω εικόνα της.',
@@ -783,7 +900,6 @@
         'Choose a valid PNG file.': 'Επίλεξε έγκυρο αρχείο PNG.',
         'Could not read "{name}".': 'Δεν ήταν δυνατή η ανάγνωση του «{name}».',
         'Reading "{name}" was cancelled.': 'Η ανάγνωση του «{name}» ακυρώθηκε.',
-        'Page {page}, slot {slot} has no back. Choose a group, page or project back, an image for that slot, or allow blank backs.': 'Η σελίδα {page}, θέση {slot}, δεν έχει πίσω εικόνα. Επίλεξε πίσω εικόνα ομάδας, σελίδας ή έργου, εικόνα για τη θέση ή επίτρεψε κενές πίσω όψεις.',
         'Your browser could not create the image canvas.': 'Το πρόγραμμα περιήγησης δεν μπόρεσε να δημιουργήσει τον καμβά εικόνας.',
         'Your browser could not create the shape canvas.': 'Το πρόγραμμα περιήγησης δεν μπόρεσε να δημιουργήσει τον καμβά σχήματος.',
         'JPG encoding failed.': 'Η κωδικοποίηση JPG απέτυχε.',
@@ -793,6 +909,7 @@
         'The image archive is too large. Download fewer pages at a time.': 'Το αρχείο εικόνων είναι πολύ μεγάλο. Κατέβασε λιγότερες σελίδες κάθε φορά.',
         'Choose a PNG shape with a transparent background.': 'Επίλεξε σχήμα PNG με διαφανές φόντο.',
         'Remove images from slots after {count} before reducing the number per page.': 'Αφαίρεσε τις εικόνες από τις θέσεις μετά τη θέση {count} πριν μειώσεις τον αριθμό ανά σελίδα.',
+        'Remove back-only images from slots after {count} before reducing the number per page.': 'Αφαίρεσε τις πίσω εικόνες χωρίς μπροστινή όψη από τις θέσεις μετά τη θέση {count} πριν μειώσεις τον αριθμό ανά σελίδα.',
         'Images after slot {count} no longer fit. Move them to new pages, or cancel the template changes and remove them yourself.': 'Οι εικόνες μετά τη θέση {count} δεν χωρούν πλέον. Μετάφερέ τες σε νέες σελίδες ή ακύρωσε τις αλλαγές προτύπου και αφαίρεσέ τες.',
         'Choose a group before uploading its back image.': 'Επίλεξε ομάδα πριν ανεβάσεις την πίσω εικόνα της.',
         'Choose a group with a back image first.': 'Επίλεξε πρώτα μια ομάδα με πίσω εικόνα.',
@@ -861,6 +978,8 @@
       const objectZoomMore = document.getElementById('object-zoom-more');
       const objectZoomValue = document.getElementById('object-zoom-value');
       const objectUseDefault = document.getElementById('object-use-default');
+      const objectBackGroupControl = document.getElementById('object-back-group-control');
+      const objectBackGroup = document.getElementById('object-back-group');
       const groupForm = document.getElementById('group-form');
       const groupCancel = document.getElementById('group-cancel');
       const groupName = document.getElementById('group-name');
@@ -877,8 +996,8 @@
       const cropLessButton = document.getElementById('crop-less');
       const cropMoreButton = document.getElementById('crop-more');
       const cropValue = document.getElementById('crop-value');
-      const blankControl = document.getElementById('blank-control');
-      const allowBlankBacks = document.getElementById('allow-blank-backs');
+      const missingBacksDialog = document.getElementById('missing-backs-dialog');
+      const missingBacksDescription = document.getElementById('missing-backs-description');
       const addPageButton = document.getElementById('add-page');
       const saveProjectButton = document.getElementById('save-project');
       const openProjectInput = document.getElementById('open-project');
@@ -888,9 +1007,15 @@
       const printPaperStyle = document.getElementById('print-paper-style');
       const backPagesDialog = document.getElementById('back-pages-dialog');
       const backPagesDescription = document.getElementById('back-pages-description');
+      const backPreviewStatus = document.getElementById('back-preview-status');
       const backPagesCount = document.getElementById('back-pages-count');
       const backPagesSummary = document.getElementById('back-pages-summary');
       const backPagesConfirm = document.getElementById('back-pages-confirm');
+      const backPagesDownloadCancel = document.getElementById('back-pages-download-cancel');
+      const backFillOptions = document.getElementById('back-fill-options');
+      const backSlotPage = document.getElementById('back-slot-page');
+      const backSlotPreview = document.getElementById('back-slot-preview');
+      const backFillConfirm = document.getElementById('back-fill-confirm');
       const printButton = document.getElementById('print');
       const printBackButton = document.getElementById('print-back');
       const printPageFrontButton = document.getElementById('print-page-front');
@@ -932,6 +1057,9 @@
       const cardSizeField = document.getElementById('card-size-field');
       const cardSizePreset = document.getElementById('card-size-preset');
       const countField = document.getElementById('count-field');
+      const fillTemplateButton = document.getElementById('fill-template');
+      const rotateTemplate = document.getElementById('rotate-template');
+      const templateRotationStatus = document.getElementById('template-rotation-status');
       const applyTemplateButton = document.getElementById('apply-template');
       const cancelTemplateButton = document.getElementById('cancel-template');
       const moveOverflowButton = document.getElementById('move-overflow');
@@ -962,8 +1090,9 @@
       const makeSheet = (template, paperSize = 'A4', source = null) => {
         const count = template.kind === 'cards' ? getLayout(template, paperSize).count : template.count;
         return {
-          template: { ...template, count }, slots: Array(count).fill(null), paperSize,
-          frontTurns: source ? source.frontTurns : 0, backTurns: source ? source.backTurns : 0
+          template: { ...template, count }, slots: Array(count).fill(null), emptyBacks: Array(count).fill(null), paperSize,
+          frontTurns: source ? source.frontTurns : 0, backTurns: source ? source.backTurns : 0,
+          layoutTurns: source ? source.layoutTurns : 0
         };
       };
       const sheets = [makeSheet(defaults.cards)];
@@ -976,6 +1105,8 @@
       let activePage = null;
       let selectedSlot = null;
       let side = 'front';
+      let backPrintPreview = null;
+      let legacyAllowBlankBacks = false;
       const cropSteps = { front: 7, back: 7 };
       let sizeAspectRatio = defaults.cards.width / defaults.cards.height;
       let shapeMask = null;
@@ -984,6 +1115,21 @@
       const printReady = { front: false, back: false };
       function backImage(card) {
         return card ? (card.back === undefined ? card.group?.back : card.back) : null;
+      }
+
+      function backSlot(sheet, position) {
+        return sheet.slots[position] || sheet.emptyBacks[position];
+      }
+
+      function hasUploadedBack() {
+        return groups.some(group => group.back)
+          || sheets.some(sheet => [...sheet.slots, ...sheet.emptyBacks].some(card => card?.back));
+      }
+
+      function clearEmptyBack(sheet, position) {
+        const back = sheet.emptyBacks[position];
+        if (back?.back) URL.revokeObjectURL(back.back.url);
+        sheet.emptyBacks[position] = null;
       }
 
       function releaseCurrentProject() {
@@ -996,6 +1142,7 @@
             URL.revokeObjectURL(card.url);
             if (card.back) URL.revokeObjectURL(card.back.url);
           }
+          for (const back of sheet.emptyBacks) if (back?.back) URL.revokeObjectURL(back.back.url);
         }
       }
 
@@ -1009,7 +1156,7 @@
       }
 
       function removeUnusedGroups() {
-        const used = new Set(sheets.flatMap(sheet => sheet.slots).filter(Boolean).map(card => card.group));
+        const used = new Set(sheets.flatMap(sheet => [...sheet.slots, ...sheet.emptyBacks]).filter(Boolean).map(card => card.group));
         for (let index = groups.length - 1; index >= 0; index--) {
           if (used.has(groups[index])) continue;
           if (groups[index].back) URL.revokeObjectURL(groups[index].back.url);
@@ -1052,24 +1199,32 @@
         if (!groupName.value.trim()) groupName.setCustomValidity(t('Enter a group name.'));
       });
 
+      function gridLimits(slotWidth, slotHeight, paperWidth, paperHeight) {
+        return {
+          columns: Math.floor((paperWidth - 2 * marginMm + 1e-9 + gapMm) / (slotWidth + gapMm)),
+          rows: Math.floor((paperHeight - 2 * marginMm + 1e-9 + gapMm) / (slotHeight + gapMm))
+        };
+      }
+
       function getLayout(template, paperSize = 'A4') {
         const { width, height, count } = template;
         const { width: paperWidth, height: paperHeight } = paperSizes[paperSize];
-        const usableWidth = paperWidth - 2 * marginMm;
-        const usableHeight = paperHeight - 2 * marginMm;
         if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
           throw localizedError('Enter positive dimensions in millimetres.');
         }
         if (template.kind === 'cards') {
           const fit = (slotWidth, slotHeight, rotated) => {
-            const columns = Math.floor((usableWidth + 1e-9 + gapMm) / (slotWidth + gapMm));
-            const rows = Math.floor((usableHeight + 1e-9 + gapMm) / (slotHeight + gapMm));
+            const { columns, rows } = gridLimits(slotWidth, slotHeight, paperWidth, paperHeight);
             return { columns, rows, width: slotWidth, height: slotHeight, rotated, count: columns * rows };
           };
           const upright = fit(width, height, false);
           const sideways = fit(height, width, true);
-          const best = sideways.count > upright.count ? sideways : upright;
-          if (!best.count) throw localizedError('These card dimensions do not fit within the {margin} mm margins in either orientation.', { margin: marginMm });
+          const best = template.orientation === undefined
+            ? (sideways.count > upright.count ? sideways : upright)
+            : (template.orientation % 2 ? sideways : upright);
+          if (!best.count) throw localizedError(template.orientation === undefined
+            ? 'These card dimensions do not fit within the {margin} mm margins in either orientation.'
+            : 'These card dimensions do not fit within the {margin} mm margins in the selected orientation.', { margin: marginMm });
           if (best.count > 1000) throw localizedError('This size would create more than 1000 cards per page. Increase the card dimensions.');
           return {
             ...best,
@@ -1082,8 +1237,7 @@
           throw localizedError('Enter a whole number of items greater than zero.');
         }
         const fit = (slotWidth, slotHeight, rotated) => {
-          const maxColumns = Math.floor((usableWidth + 1e-9 + gapMm) / (slotWidth + gapMm));
-          const maxRows = Math.floor((usableHeight + 1e-9 + gapMm) / (slotHeight + gapMm));
+          const { columns: maxColumns, rows: maxRows } = gridLimits(slotWidth, slotHeight, paperWidth, paperHeight);
           let best;
           for (let columns = 1; columns <= Math.min(count, maxColumns); columns++) {
             const rows = Math.ceil(count / columns);
@@ -1098,14 +1252,60 @@
           return { best, capacity: maxColumns * maxRows };
         };
         const upright = fit(width, height, false);
-        const sideways = template.kind === 'shapes' ? fit(height, width, true) : null;
-        const best = sideways && sideways.best && (!upright.best || sideways.best.score < upright.best.score)
-          ? sideways.best : upright.best;
+        const sideways = template.kind === 'shapes' || template.kind === 'boards' ? fit(height, width, true) : null;
+        const best = template.orientation === undefined
+          ? (sideways && sideways.best && (!upright.best || (template.kind === 'shapes' && sideways.best.score < upright.best.score))
+            ? sideways.best : upright.best)
+          : (template.orientation % 2 ? sideways?.best : upright.best);
         if (!best) {
-          const maximum = Math.max(upright.capacity, sideways ? sideways.capacity : 0);
+          const maximum = template.orientation === undefined ? Math.max(upright.capacity, sideways ? sideways.capacity : 0)
+            : template.orientation % 2 ? (sideways ? sideways.capacity : 0) : upright.capacity;
           throw localizedError('Those dimensions and quantity do not fit within the {margin} mm margins with 1 px gaps. Maximum: {maximum}.', { margin: marginMm, maximum });
         }
         return best;
+      }
+
+      function getSheetLayout(sheet, turns = sheet.layoutTurns) {
+        const base = getLayout(sheet.template, sheet.paperSize);
+        const sideways = turns % 2 === 1;
+        const columns = sideways ? base.rows : base.columns;
+        const rows = sideways ? base.columns : base.rows;
+        const width = sideways ? base.height : base.width;
+        const height = sideways ? base.width : base.height;
+        const rotationTurns = ((sheet.template.orientation === undefined ? Number(base.rotated) : sheet.template.orientation) + turns) % 4;
+        return {
+          ...base, columns, rows, width, height,
+          baseColumns: base.columns, baseRows: base.rows, turns,
+          rotated: Boolean(rotationTurns % 2),
+          rotationTurns,
+          left: (base.paperWidth - columns * width - (columns - 1) * gapMm) / 2,
+          top: (base.paperHeight - rows * height - (rows - 1) * gapMm) / 2
+        };
+      }
+
+      function layoutFits(layout) {
+        return layout.left >= marginMm - 1e-9 && layout.top >= marginMm - 1e-9;
+      }
+
+      function slotPosition(layout, position, pageSide) {
+        const column = position % layout.baseColumns;
+        const row = Math.floor(position / layout.baseColumns);
+        let x;
+        let y;
+        if (layout.turns === 1) {
+          x = layout.baseRows - 1 - row;
+          y = column;
+        } else if (layout.turns === 2) {
+          x = layout.baseColumns - 1 - column;
+          y = layout.baseRows - 1 - row;
+        } else if (layout.turns === 3) {
+          x = row;
+          y = layout.baseColumns - 1 - column;
+        } else {
+          x = column;
+          y = row;
+        }
+        return { column: pageSide === 'back' ? layout.columns - 1 - x : x, row: y };
       }
 
       function showTemplateFields() {
@@ -1185,6 +1385,69 @@
       const helpPanel = document.getElementById('help-panel');
       const englishButton = document.getElementById('language-en');
       const greekButton = document.getElementById('language-el');
+      const updateStatus = document.getElementById('update-status');
+      let updateMessage = 'Checking for updates…';
+      let updateError = null;
+      let updateCheckRunning = false;
+
+      function renderUpdateStatus() {
+        updateStatus.textContent = t(updateMessage);
+        updateStatus.title = updateError ? t('Update check failed: {error}', { error: errorMessage(updateError) }) : '';
+      }
+
+      async function checkForUpdates() {
+        if (updateCheckRunning) return;
+        if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+          updateMessage = location.protocol === 'file:' ? 'Update checks are unavailable for local files.'
+            : 'Update checks require an HTTP or HTTPS page.';
+          updateError = null;
+          renderUpdateStatus();
+          return;
+        }
+        if (navigator.serviceWorker?.controller) {
+          updateMessage = 'Update checks are unavailable while a service worker controls this page.';
+          updateError = null;
+          renderUpdateStatus();
+          return;
+        }
+        updateCheckRunning = true;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
+        try {
+          const response = await fetch(location.href, { cache: 'no-store', redirect: 'error', signal: controller.signal });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const serverSource = await response.text();
+          if (navigator.serviceWorker?.controller) {
+            updateMessage = 'Update checks are unavailable while a service worker controls this page.';
+            updateError = null;
+            return;
+          }
+          const serverDocument = new DOMParser().parseFromString(serverSource, 'text/html');
+          const serverVersionNode = serverDocument.querySelector('#app-version-number');
+          const currentText = document.getElementById('app-version-number').textContent.trim();
+          const serverText = serverVersionNode?.textContent.trim();
+          const currentVersion = Number(currentText);
+          const serverVersion = Number(serverText);
+          if (!/^[1-9]\d*$/.test(currentText) || !/^[1-9]\d*$/.test(serverText || '')
+            || !Number.isSafeInteger(currentVersion) || !Number.isSafeInteger(serverVersion)
+            || serverDocument.querySelectorAll('#app-version-number').length !== 1 || !serverDocument.querySelector('script')) {
+            throw localizedError('The server did not return a valid app version.');
+          }
+          updateMessage = sourceSnapshot(serverDocument) === loadedSource ? 'Up to date with the server.'
+            : serverVersion > currentVersion ? 'Update available — save your project and reload.'
+            : serverVersion < currentVersion ? 'The server version is older than this page.'
+            : 'The server copy differs with the same version — check before reloading.';
+          updateError = null;
+        } catch (reason) {
+          updateMessage = 'Unable to check for updates.';
+          updateError = reason instanceof Error ? reason : new Error(String(reason));
+        } finally {
+          clearTimeout(timeout);
+          updateCheckRunning = false;
+          renderUpdateStatus();
+        }
+      }
+
       function setLanguage(nextLanguage) {
         if (language === nextLanguage) return;
         language = nextLanguage;
@@ -1201,12 +1464,19 @@
         if (groupName.validity.customError) groupName.setCustomValidity(t('Enter a group name.'));
         showTemplateFields();
         render();
+        renderUpdateStatus();
         for (const element of [error, templateError]) {
           if (element.localizedMessage) element.textContent = element.localizedMessage();
         }
       }
       englishButton.addEventListener('click', () => setLanguage('en'));
       greekButton.addEventListener('click', () => setLanguage('el'));
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkForUpdates();
+      });
+      setInterval(() => {
+        if (!document.hidden) checkForUpdates();
+      }, 60000);
       jpgOptionsButton.addEventListener('click', () => {
         jpgOptions.hidden = !jpgOptions.hidden;
         jpgOptionsButton.setAttribute('aria-expanded', String(!jpgOptions.hidden));
@@ -1255,8 +1525,7 @@
       }
 
       function imageRotation(layout, pageSide) {
-        if (!layout.rotated) return 0;
-        return pageSide === 'back' ? -90 : 90;
+        return (pageSide === 'back' ? -90 : 90) * layout.rotationTurns;
       }
 
       function contentRotation(sheet, card, pageSide) {
@@ -1282,6 +1551,30 @@
         objectZoomMore.disabled = !imageData || steps === Number.MAX_SAFE_INTEGER;
       }
 
+      function updateObjectOptions(sheet, position) {
+        const card = sheet.slots[position];
+        const displayed = side === 'back' ? backSlot(sheet, position) : card;
+        const imageData = side === 'back' ? backImage(displayed) : card;
+        objectReplace.disabled = replaceInput.disabled;
+        objectRemove.disabled = removeButton.disabled;
+        objectRotate.disabled = loading || templateDirty || printInProgress || !imageData;
+        objectCardName.hidden = sheet.template.kind !== 'cards' || !imageData;
+        objectCardName.textContent = imageData?.name || '';
+        updateObjectZoom(displayed, imageData);
+        objectUseDefault.textContent = t('Use group back');
+        objectUseDefault.hidden = useSharedButton.hidden || !card;
+        objectUseDefault.disabled = useSharedButton.disabled;
+        objectBackGroupControl.hidden = side !== 'back' || !!card;
+        if (!objectBackGroupControl.hidden) {
+          const available = groups.filter(group => group.back);
+          const placeholder = new Option(t(available.length ? 'Choose a group' : 'No group backs available'), '');
+          placeholder.disabled = true;
+          objectBackGroup.replaceChildren(placeholder, ...available.map(group => new Option(group.name, String(group.id))));
+          objectBackGroup.value = displayed?.group?.back ? String(displayed.group.id) : '';
+          objectBackGroup.disabled = loading || templateDirty || !available.length;
+        }
+      }
+
       function shapeFlip(pageSide) {
         return pageSide === 'back' ? 'scaleX(-1)' : '';
       }
@@ -1290,15 +1583,14 @@
         const mask = document.createElement('span');
         mask.className = 'shape-mask';
         const flip = shapeFlip(pageSide);
-        const rotation = layout.rotated ? `translate(-50%, -50%) rotate(${imageRotation(layout, pageSide)}deg)` : '';
+        const rotation = `translate(-50%, -50%) rotate(${imageRotation(layout, pageSide)}deg)`;
         mask.style.transform = [rotation, flip].filter(Boolean).join(' ');
         return { mask, flip };
       }
 
-      function createPage(pageIndex, editable, pageSide = 'front') {
-        const sheet = sheets[pageIndex];
+      function createPage(pageIndex, editable, pageSide = 'front', sheet = sheets[pageIndex]) {
         const template = sheet.template;
-        const layout = getLayout(template, sheet.paperSize);
+        const layout = getSheetLayout(sheet);
         const page = document.createElement('div');
         const grid = document.createElement('div');
         const svg = document.createElementNS(svgNamespace, 'svg');
@@ -1322,18 +1614,17 @@
         svg.setAttribute('viewBox', `0 0 ${layout.paperWidth} ${layout.paperHeight}`);
         svg.setAttribute('aria-hidden', 'true');
         sheet.slots.forEach((card, position) => {
-          const imageData = pageSide === 'back' ? backImage(card) : card;
+          const displayed = pageSide === 'back' ? backSlot(sheet, position) : card;
+          const imageData = pageSide === 'back' ? backImage(displayed) : card;
           const slot = document.createElement(editable ? 'button' : 'div');
           slot.className = 'card';
-          if (pageSide === 'back') {
-            const column = position % layout.columns;
-            slot.style.gridColumnStart = String(layout.columns - column);
-            slot.style.gridRowStart = String(Math.floor(position / layout.columns) + 1);
-          }
+          const { column, row } = slotPosition(layout, position, pageSide);
+          slot.style.gridColumnStart = String(column + 1);
+          slot.style.gridRowStart = String(row + 1);
           if (editable) {
             slot.type = 'button';
-            slot.disabled = loading || templateDirty || (pageSide === 'back' && !card);
-            const description = imageData ? imageData.name : t(pageSide === 'back' && card ? 'no back image' : 'empty');
+            slot.disabled = loading || templateDirty;
+            const description = imageData ? imageData.name : t(pageSide === 'back' && displayed ? 'no back image' : 'empty');
             slot.setAttribute('aria-label', t('Slot {position}: {description}', { position: position + 1, description }));
             slot.setAttribute('aria-pressed', String(selectedSlot === position));
             if (selectedSlot === position) slot.classList.add('selected');
@@ -1341,15 +1632,7 @@
               selectedSlot = position;
               clearError(error);
               render();
-              objectReplace.disabled = replaceInput.disabled;
-              objectRemove.disabled = removeButton.disabled;
-              objectRotate.disabled = loading || templateDirty || printInProgress || !imageData;
-              objectCardName.hidden = template.kind !== 'cards' || !imageData;
-              objectCardName.textContent = imageData?.name || '';
-              updateObjectZoom(card, imageData);
-              objectUseDefault.textContent = t('Use group back');
-              objectUseDefault.hidden = useSharedButton.hidden;
-              objectUseDefault.disabled = useSharedButton.disabled;
+              updateObjectOptions(sheet, position);
               try {
                 objectDialog.showModal();
                 if (objectDialog.style.left) {
@@ -1368,10 +1651,10 @@
             const shape = template.kind === 'shapes';
             const width = shape && layout.rotated ? layout.height : layout.width;
             const height = shape && layout.rotated ? layout.width : layout.height;
-            const angle = contentRotation(sheet, card, pageSide) + (shape ? 0 : imageRotation(layout, pageSide));
+            const angle = contentRotation(sheet, displayed, pageSide) + (shape ? 0 : imageRotation(layout, pageSide));
             const sideways = Math.abs(angle / 90) % 2 === 1;
             const crop = template.kind === 'cards' ? ' + var(--card-crop) + var(--card-crop)' : '';
-            const imageCrop = pageSide === 'back' ? card.backImageCrop : card.frontImageCrop;
+            const imageCrop = pageSide === 'back' ? displayed.backImageCrop : displayed.frontImageCrop;
             if (template.kind === 'cards' && imageCrop !== undefined) image.style.setProperty('--card-crop', `${imageCrop / 2}mm`);
             image.style.width = `calc(${sideways ? height : width}mm${crop})`;
             image.style.height = `calc(${sideways ? width : height}mm${crop})`;
@@ -1403,16 +1686,18 @@
       }
 
       function refreshPrintButtons() {
-        const blocked = loading || templateDirty || printInProgress || !sheets.some(sheet => sheet.slots.some(Boolean));
+        const blocked = loading || templateDirty || printInProgress;
+        const hasFronts = sheets.some(sheet => sheet.slots.some(Boolean));
+        const hasBacks = hasUploadedBack();
         preview.querySelectorAll('.rotate-page-images').forEach((button, index) => {
           const sheet = sheets[index];
-          button.disabled = loading || templateDirty || printInProgress || !sheet || !sheet.slots.some(Boolean);
+          button.disabled = blocked || !sheet || !(sheet.slots.some(Boolean) || (side === 'back' && sheet.emptyBacks.some(Boolean)));
         });
         printButton.disabled = blocked || !printReady.front;
-        printBackButton.disabled = blocked || !printReady.back;
+        printBackButton.disabled = blocked || !hasBacks || !printReady.back;
         printPageFrontButton.disabled = blocked || activePage === null || !printReady.front;
-        printPageBackButton.disabled = blocked || activePage === null || !printReady.back;
-        downloadJpgButton.disabled = blocked;
+        printPageBackButton.disabled = blocked || !hasBacks || activePage === null || !printReady.back;
+        downloadJpgButton.disabled = blocked || !(hasFronts || hasBacks);
         saveProjectButton.disabled = openProjectInput.disabled = loading || templateDirty || printInProgress;
         jpgPages.disabled = jpgSides.disabled = imageFormat.disabled = loading || templateDirty || printInProgress;
         downloadJpgButton.textContent = t(imageFormat.value === 'png' ? 'Download PNG' : 'Download JPG');
@@ -1424,7 +1709,7 @@
       function updateNextSteps() {
         const hints = [
           [importControl, input], [frontViewButton, frontViewButton], [backViewButton, backViewButton],
-          [groupSelectControl, groupSelect], [groupBackControl, groupBackInput], [blankControl, allowBlankBacks],
+          [groupSelectControl, groupSelect], [groupBackControl, groupBackInput],
           [printButton, printButton], [printBackButton, printBackButton],
           [printPageFrontButton, printPageFrontButton], [printPageBackButton, printPageBackButton],
           [jpgOptionsButton, jpgOptionsButton], [downloadJpgButton, downloadJpgButton],
@@ -1447,14 +1732,16 @@
           suggest(moveOverflowButton, moveOverflowButton);
           return;
         }
-        const cards = sheets.flatMap(sheet => sheet.slots.filter(Boolean));
+        const cards = sheets.flatMap(sheet => [...sheet.slots, ...sheet.emptyBacks].filter(Boolean));
         if (!cards.length) {
           if (side === 'front') suggest(importControl, input);
           else suggest(frontViewButton, frontViewButton);
+          suggest(printButton, printButton);
+          suggest(printPageFrontButton, printPageFrontButton);
           return;
         }
         const missing = cards.filter(card => card.back !== null && !backImage(card));
-        if (missing.length && !allowBlankBacks.checked) {
+        if (missing.length) {
           if (side === 'front') {
             suggest(backViewButton, backViewButton);
           } else {
@@ -1462,9 +1749,7 @@
             const selectedGroup = groups.find(group => String(group.id) === groupSelect.value);
             if (!selectedGroup || !missingGroups.has(selectedGroup)) suggest(groupSelectControl, groupSelect);
             else suggest(groupBackControl, groupBackInput);
-            suggest(blankControl, allowBlankBacks);
           }
-          return;
         }
         for (const button of [printButton, printBackButton, printPageFrontButton, printPageBackButton]) {
           suggest(button, button);
@@ -1477,6 +1762,7 @@
         cropSteps[pageSide] = steps;
         document.documentElement.style.setProperty(`--${pageSide}-card-crop`, `${steps / 2}mm`);
         cropValue.textContent = `${cropSteps[side] / 2} mm`;
+        cropValue.title = cropValue.textContent;
         refreshPrintButtons();
       }
 
@@ -1484,7 +1770,7 @@
         const delta = steps - cropSteps[side];
         const property = side === 'back' ? 'backImageCrop' : 'frontImageCrop';
         for (const sheet of sheets) {
-          for (const card of sheet.slots) {
+          for (const card of side === 'back' ? [...sheet.slots, ...sheet.emptyBacks] : sheet.slots) {
             if (!card || card[property] === undefined) continue;
             const adjusted = Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, card[property] + delta));
             if (adjusted === steps) delete card[property];
@@ -1507,50 +1793,12 @@
         });
       }
 
-      const appUpdated = document.getElementById('app-updated');
-      let lastUpdate = null;
-      let checkingLastUpdate = true;
-
-      function renderLastUpdate() {
-        if (checkingLastUpdate) {
-          appUpdated.textContent = t('Checking last update…');
-        } else if (lastUpdate) {
-          appUpdated.dateTime = lastUpdate.toISOString();
-          const date = new Intl.DateTimeFormat(language === 'el' ? 'el-GR' : 'en-GB', {
-            dateStyle: 'medium', timeStyle: 'short'
-          }).format(lastUpdate);
-          appUpdated.textContent = t('Last updated on {date}', { date });
-        } else {
-          appUpdated.removeAttribute('datetime');
-          appUpdated.textContent = t('Last update unavailable');
-        }
-      }
-
-      async function loadLastUpdate() {
-        let value = null;
-        if (location.protocol === 'file:') {
-          value = document.lastModified;
-        } else if (location.protocol === 'http:' || location.protocol === 'https:') {
-          try {
-            const response = await fetch(location.href, { method: 'HEAD', cache: 'no-store' });
-            if (response.ok) value = response.headers.get('Last-Modified');
-          } catch (reason) {
-            value = null;
-          }
-        }
-        if (value) {
-          const date = new Date(value);
-          if (!Number.isNaN(date.getTime())) lastUpdate = date;
-        }
-        checkingLastUpdate = false;
-        renderLastUpdate();
-      }
-
-      function render() {
+      function render(previewOnly = false) {
+        const rebuildPrintPages = !printInProgress && previewOnly !== true;
         cropValue.textContent = `${cropSteps[side] / 2} mm`;
-        renderLastUpdate();
+        cropValue.title = cropValue.textContent;
         preview.replaceChildren();
-        if (!printInProgress) {
+        if (rebuildPrintPages) {
           printRevision++;
           printReady.front = printReady.back = false;
           printFrontPages.replaceChildren();
@@ -1563,13 +1811,15 @@
         previousArrow.hidden = nextArrow.hidden = activePage === null;
 
         sheets.forEach((sheet, pageIndex) => {
-          if (!printInProgress) {
+          if (rebuildPrintPages) {
             printFrontPages.appendChild(createPage(pageIndex, false, 'front'));
             printBackPages.appendChild(createPage(pageIndex, false, 'back'));
           }
           if (activePage !== null && activePage !== pageIndex) return;
+          const previewSheet = backPrintPreview?.mode === 'slots' && backPrintPreview.indices.has(pageIndex)
+            ? sheetWithSlotBacks(sheet, backPrintPreview.choices.get(pageIndex)) : sheet;
           if (activePage !== null) {
-            preview.appendChild(createPage(pageIndex, true, side));
+            preview.appendChild(createPage(pageIndex, true, side, previewSheet));
             return;
           }
           const tile = document.createElement('div');
@@ -1595,7 +1845,7 @@
           rotate.className = 'rotate-page-images';
           rotate.type = 'button';
           rotate.textContent = '↻ 90°';
-          rotate.disabled = loading || templateDirty || printInProgress || !sheet.slots.some(Boolean);
+          rotate.disabled = loading || templateDirty || printInProgress || !(sheet.slots.some(Boolean) || (side === 'back' && sheet.emptyBacks.some(Boolean)));
           const rotationLabel = t(side === 'back' ? 'Rotate back images on page {page} 90°' : 'Rotate front images on page {page} 90°', { page: pageIndex + 1 });
           rotate.setAttribute('aria-label', rotationLabel);
           rotate.setAttribute('title', rotationLabel);
@@ -1606,42 +1856,59 @@
             render();
             preview.querySelectorAll('.rotate-page-images')[pageIndex].focus({ preventScroll: true });
           });
-          sheetPreview.append(createPage(pageIndex, false, side), open);
+          sheetPreview.append(createPage(pageIndex, false, side, previewSheet), open);
           tile.append(sheetPreview, caption, rotate);
           preview.appendChild(tile);
         });
 
         const count = sheets.reduce((total, sheet) => total + sheet.slots.filter(Boolean).length, 0);
+        const backOnlyCount = sheets.reduce((total, sheet) => total + sheet.emptyBacks.filter(Boolean).length, 0);
         status.textContent = loading ? t(loadingMessage) : count
           ? t('{count} {images} on {pages} {pageWord}.', { count, images: t(count === 1 ? 'image' : 'images'), pages: sheets.length, pageWord: t(sheets.length === 1 ? 'page' : 'pages') })
+          : backOnlyCount ? t('No front images selected.')
           : t('No images selected.');
         if (activePage !== null) {
           pageTitle.textContent = t('Page {page} of {total}', { page: activePage + 1, total: sheets.length });
-          const layout = getLayout(sheets[activePage].template, sheets[activePage].paperSize);
+          const layout = getSheetLayout(sheets[activePage]);
           templateNotice.hidden = layout.left >= 5 && layout.top >= 5;
+          const hasImages = sheets[activePage].slots.some(Boolean) || sheets[activePage].emptyBacks.some(Boolean);
+          fillTemplateButton.disabled = loading || printInProgress || hasImages;
+          fillTemplateButton.title = hasImages ? t('Fill template is available only when the page has no images.') : '';
           cardLayoutSummary.textContent = !templateDirty && sheets[activePage].template.kind === 'cards'
-            ? t('{count} {cards} per page · {rotation}', { count: layout.count, cards: t(layout.count === 1 ? 'card' : 'cards'), rotation: t(layout.rotated ? 'rotated 90°' : 'not rotated') })
+            ? t('{count} {cards} per page · {rotation}', { count: layout.count, cards: t(layout.count === 1 ? 'card' : 'cards'), rotation: layout.rotationTurns ? t('rotated {angle}°', { angle: layout.rotationTurns * 90 }) : t('not rotated') })
             : '';
+          const rotatedLimits = gridLimits(layout.height, layout.width, layout.paperWidth, layout.paperHeight);
+          const rotationFits = rotatedLimits.columns > 0 && rotatedLimits.rows > 0;
+          rotateTemplate.hidden = templateKind.value === 'tokens';
+          rotateTemplate.disabled = loading || templateDirty || printInProgress || hasImages || !rotationFits;
+          rotateTemplate.title = hasImages ? t('Rotate template is available only when the page has no images.') : '';
+          templateRotationStatus.textContent = !rotateTemplate.hidden && !templateDirty && !hasImages && !rotationFits
+            ? t('Rotation unavailable: a rotated slot would not fit within the margins.') : '';
           selection.textContent = selectedSlot === null ? t('Select an image or empty slot.') : '';
         }
         frontViewButton.setAttribute('aria-pressed', String(side === 'front'));
         backViewButton.setAttribute('aria-pressed', String(side === 'back'));
-        for (const control of [backGroupControls, blankControl, groupSelectControl, groupBackControl, clearGroupBackButton]) {
-          control.hidden = side !== 'back';
+        const showBackLayout = side === 'back' || activePage === null;
+        for (const control of [backGroupControls, groupSelectControl, groupBackControl, clearGroupBackButton]) {
+          control.hidden = !showBackLayout;
         }
+        backGroupControls.style.visibility = side === 'back' ? '' : 'hidden';
+        backGroupControls.inert = side !== 'back';
+        backGroupControls.setAttribute('aria-hidden', String(side !== 'back'));
         const previousGroup = groupSelect.value;
         groupSelect.replaceChildren(new Option(t('Choose a group'), ''));
         for (const group of groups) groupSelect.add(new Option(group.name, String(group.id)));
         groupSelect.value = groups.some(group => String(group.id) === previousGroup)
           ? previousGroup : groups.length === 1 ? String(groups[0].id) : '';
         const selectedGroup = groups.find(group => String(group.id) === groupSelect.value);
-        groupBackName.hidden = side !== 'back' || Boolean(selectedGroup?.back);
+        groupBackName.hidden = !showBackLayout || Boolean(selectedGroup?.back);
         groupBackName.textContent = !selectedGroup ? t('Choose a group to set its back.')
           : selectedGroup.back ? ''
           : t('No back selected for {group}.', { group: selectedGroup.name });
         useSharedButton.hidden = side !== 'back';
         const selectedCard = activePage === null || selectedSlot === null ? null : sheets[activePage].slots[selectedSlot];
-        const selectedImage = side === 'back' ? backImage(selectedCard) : selectedCard;
+        const selectedBack = activePage === null || selectedSlot === null ? null : backSlot(sheets[activePage], selectedSlot);
+        const selectedImage = side === 'back' ? backImage(selectedBack) : selectedCard;
         objectReplace.textContent = t(selectedSlot !== null && !selectedImage ? 'Add image' : 'Replace image');
         removeButton.textContent = t(side === 'back' ? 'Remove selected back image' : 'Remove selected front image');
         importLabel.textContent = t('Add front images');
@@ -1649,16 +1916,16 @@
         input.disabled = loading || templateDirty || side === 'back';
         addPageButton.disabled = loading || templateDirty;
         refreshPrintButtons();
-        clearButton.disabled = loading || templateDirty || (count === 0 && sheets.length === 1);
-        frontViewButton.disabled = backViewButton.disabled = allowBlankBacks.disabled = loading || templateDirty;
+        clearButton.disabled = loading || templateDirty || (count === 0 && backOnlyCount === 0 && sheets.length === 1);
+        frontViewButton.disabled = backViewButton.disabled = loading || templateDirty;
         groupSelect.disabled = loading || templateDirty || !groups.length;
         groupBackInput.disabled = loading || templateDirty || !selectedGroup;
         clearGroupBackButton.disabled = loading || templateDirty || !selectedGroup?.back;
         backButton.disabled = loading || templateDirty;
         previousButton.disabled = previousArrow.disabled = loading || templateDirty || activePage === null || activePage === 0;
         nextButton.disabled = nextArrow.disabled = loading || templateDirty || activePage === null || activePage === sheets.length - 1;
-        replaceInput.disabled = loading || templateDirty || selectedSlot === null || (side === 'back' && !selectedCard);
-        removeButton.disabled = loading || templateDirty || selectedSlot === null || !(side === 'back' && activePage !== null ? backImage(selectedCard) : selectedCard);
+        replaceInput.disabled = loading || templateDirty || selectedSlot === null;
+        removeButton.disabled = loading || templateDirty || selectedSlot === null || !(side === 'back' ? (selectedCard ? backImage(selectedCard) : selectedBack) : selectedCard);
         useSharedButton.disabled = loading || templateDirty || !selectedCard || selectedCard.back === undefined;
         for (const field of [paperSizeInput, templateKind, cardSizePreset, diameter, boardWidth, boardHeight, templateCount, lockCardSize, shapeInput]) field.disabled = loading;
         applyTemplateButton.hidden = activePage !== null
@@ -1666,7 +1933,7 @@
           && sheets[activePage].template.kind === templateKind.value;
         applyTemplateButton.disabled = loading || !templateDirty;
         cancelTemplateButton.disabled = loading || !templateDirty;
-        if (!printInProgress) {
+        if (rebuildPrintPages) {
           preparePrintImages('front', printFrontPages, printRevision);
           preparePrintImages('back', printBackPages, printRevision);
         }
@@ -1710,19 +1977,35 @@
         return { name: file.name, url, width: image.naturalWidth, height: image.naturalHeight };
       }
 
-      function validateBacks(indices) {
-        if (!allowBlankBacks.checked) {
-          for (const pageIndex of indices) {
-            const sheet = sheets[pageIndex];
-            const position = sheet.slots.findIndex(card => card && card.back !== null && !backImage(card));
-            if (position !== -1) {
-              throw localizedError('Page {page}, slot {slot} has no back. Choose a group, page or project back, an image for that slot, or allow blank backs.', { page: pageIndex + 1, slot: position + 1 });
-            }
-          }
+      function confirmMissingBacks(indices) {
+        if (!hasUploadedBack()) {
+          showError(error, () => t('No back images have been uploaded.'));
+          return Promise.resolve(false);
         }
+        const missingPages = indices.filter(index => sheets[index].slots.some((_, position) => {
+          const card = backSlot(sheets[index], position);
+          return card && card.back !== null && !backImage(card);
+        }));
+        if (!missingPages.length) return Promise.resolve(true);
+        const message = missingPages.length === 1
+          ? 'Some assigned backs on page {pages} have no image. They will be blank. Continue?'
+          : 'Some assigned backs on pages {pages} have no image. They will be blank. Continue?';
+        missingBacksDescription.textContent = t(message, { pages: pageRanges(missingPages) });
+        missingBacksDialog.returnValue = '';
+        return new Promise(resolve => {
+          const onClose = () => resolve(missingBacksDialog.returnValue === 'confirm');
+          missingBacksDialog.addEventListener('close', onClose, { once: true });
+          try {
+            missingBacksDialog.showModal();
+          } catch (reason) {
+            missingBacksDialog.removeEventListener('close', onClose);
+            showError(error, () => t('Unable to open the missing backs warning: {error}', { error: errorMessage(reason) }));
+            resolve(false);
+          }
+        });
       }
 
-      async function groupMatchingBackPages(indices) {
+      async function groupMatchingBackPages(indices, pageSheets = sheets) {
         const assetIds = new Map();
         const filesBySize = new Map();
         let nextId = 1;
@@ -1752,10 +2035,11 @@
 
         const matching = new Map();
         for (const index of indices) {
-          const sheet = sheets[index];
+          const sheet = pageSheets[index];
           const template = sheet.template;
           const backs = [];
-          for (const card of sheet.slots) {
+          for (let position = 0; position < sheet.slots.length; position++) {
+            const card = backSlot(sheet, position);
             const id = await assetId(backImage(card));
             backs.push(id === null ? null : [
               id, ((sheet.backTurns - sheet.frontTurns + (card.backImageTurns || 0)) % 4 + 4) % 4,
@@ -1764,7 +2048,7 @@
           }
           const signature = JSON.stringify([
             sheet.paperSize, template.kind, template.width, template.height, template.count,
-            template.kind === 'shapes' ? await assetId(template.mask) : null, backs
+            sheet.layoutTurns, template.orientation ?? null, template.kind === 'shapes' ? await assetId(template.mask) : null, backs
           ]);
           if (!matching.has(signature)) matching.set(signature, []);
           matching.get(signature).push(index);
@@ -1808,23 +2092,128 @@
         });
       }
 
+      function sheetWithSlotBacks(sheet, choices) {
+        if (!choices?.size) return sheet;
+        const emptyBacks = sheet.emptyBacks.slice();
+        for (const [position, choice] of choices) {
+          if (sheet.slots[position] !== null || emptyBacks[position] !== null) {
+            throw localizedError('The selected empty slot is no longer available.');
+          }
+          const group = groups.find(item => String(item.id) === choice);
+          if (!group?.back) throw localizedError('The selected group back is no longer available.');
+          emptyBacks[position] = { group };
+        }
+        return { ...sheet, emptyBacks };
+      }
+
       let backPagesChoiceRevision = 0;
       function chooseBackPages(indices, action) {
         const revision = ++backPagesChoiceRevision;
+        const previousSide = side;
+        const fillable = action === 'print' ? indices.filter(index =>
+          sheets[index].slots.some((card, position) => !card && !sheets[index].emptyBacks[position])) : [];
+        const fillChoices = new Map(fillable.map(index => [index, new Map()]));
+        function setPreview(mode) {
+          if (!backPrintPreview) return;
+          backPrintPreview.mode = mode;
+          backPreviewStatus.textContent = t(mode === 'slots' ? 'Preview: your slot choices.' : 'Preview: listed back pages.');
+          render(true);
+        }
+        function onPreviewFocus(event) {
+          if (event.target === backPagesConfirm && backPrintPreview?.mode !== 'listed') setPreview('listed');
+          else if ((event.target === backFillConfirm || event.target.matches('#back-fill-options select'))
+            && backPrintPreview?.mode !== 'slots') setPreview('slots');
+        }
+        function renderSlotPreview(focusPosition = null) {
+          const index = Number(backSlotPage.value);
+          const sheet = sheets[index];
+          const choices = fillChoices.get(index);
+          const page = createPage(index, false, 'back', sheetWithSlotBacks(sheet, choices));
+          page.querySelectorAll('.card-grid > .card').forEach((slot, position) => {
+            if (sheet.slots[position] || sheet.emptyBacks[position]) return;
+            slot.classList.add('slot-choice');
+            const select = document.createElement('select');
+            select.setAttribute('aria-label', t('Choose back for empty slot {slot}', { slot: position + 1 }));
+            select.add(new Option(t('Leave this slot empty'), ''));
+            for (const group of groups.filter(item => item.back)) {
+              select.add(new Option(t('Fill with {group}', { group: group.name }), String(group.id)));
+            }
+            select.value = choices.get(position) || '';
+            select.addEventListener('change', () => {
+              if (select.value) choices.set(position, select.value);
+              else choices.delete(position);
+              renderSlotPreview(position);
+              setPreview('slots');
+            });
+            slot.appendChild(select);
+          });
+          backSlotPreview.replaceChildren(page);
+          resizeSlotPreview();
+          if (focusPosition !== null) {
+            page.querySelectorAll('.card-grid > .card')[focusPosition].querySelector('select').focus({ preventScroll: true });
+          }
+        }
+        function restorePreview() {
+          backPagesDialog.removeEventListener('focusin', onPreviewFocus);
+          window.removeEventListener('resize', resizeSlotPreview);
+          if (!backPrintPreview) return;
+          backPrintPreview = null;
+          side = previousSide;
+          render(true);
+        }
         backPagesConfirm.disabled = true;
+        backFillConfirm.disabled = true;
+        backFillOptions.hidden = fillable.length === 0;
+        backPreviewStatus.hidden = action !== 'print';
+        backPagesDownloadCancel.hidden = fillable.length > 0;
+        backSlotPreview.replaceChildren();
+        if (fillable.length) {
+          backSlotPage.replaceChildren(...fillable.map(index =>
+            new Option(t('Page {page}', { page: index + 1 }), String(index))));
+          backSlotPage.onchange = () => {
+            renderSlotPreview();
+            setPreview('slots');
+          };
+        }
+        function resizeSlotPreview() {
+          const page = backSlotPreview.querySelector('.page');
+          if (!page || !backPagesDialog.open) return;
+          const sheet = sheets[Number(backSlotPage.value)];
+          const width = Math.min(280, backSlotPreview.clientWidth);
+          page.style.setProperty('--preview-zoom', width / (paperSizes[sheet.paperSize].width * 96 / 25.4));
+        }
         backPagesDescription.textContent = t(action === 'print'
-          ? 'The following back pages will be printed:' : 'The following back pages will be downloaded:');
+          ? 'Confirm to print the following back pages:' : 'The following back pages will be downloaded:');
         backPagesCount.textContent = t('Checking back pages…');
         backPagesSummary.replaceChildren();
         backPagesDialog.returnValue = '';
         return new Promise(resolve => {
           let unique = null;
-          const onClose = () => resolve(backPagesDialog.returnValue === 'confirm' ? unique : null);
+          const onClose = () => {
+            restorePreview();
+            if (backPagesDialog.returnValue === 'confirm') resolve(unique);
+            else if (backPagesDialog.returnValue === 'fill') {
+              resolve({ fillChoices });
+            } else resolve(null);
+          };
           backPagesDialog.addEventListener('close', onClose, { once: true });
           try {
+            if (action === 'print') {
+              backPrintPreview = { indices: new Set(indices), mode: 'listed', choices: fillChoices };
+              side = 'back';
+              setPreview('listed');
+            }
             backPagesDialog.showModal();
+            if (action === 'print') {
+              backPagesDialog.addEventListener('focusin', onPreviewFocus);
+              if (fillable.length) {
+                renderSlotPreview();
+                window.addEventListener('resize', resizeSlotPreview);
+              }
+            }
           } catch (reason) {
             backPagesDialog.removeEventListener('close', onClose);
+            restorePreview();
             showError(error, () => t('Unable to open the back pages dialog: {error}', { error: errorMessage(reason) }));
             resolve(null);
             return;
@@ -1834,7 +2223,7 @@
             unique = result.map(pages => pages[0]);
             backPagesCount.textContent = '';
             result.forEach(pages => {
-              const sheetGroups = pages.map(page => new Set(sheets[page].slots
+              const sheetGroups = pages.map(page => new Set([...sheets[page].slots, ...sheets[page].emptyBacks]
                 .filter(card => card?.group).map(card => card.group.name)));
               const names = [...new Set(sheetGroups.flatMap(group => [...group]))];
               const message = names.length === 0 ? '1 back page without a group — front pages: {pages}.'
@@ -1846,6 +2235,7 @@
               backPagesSummary.appendChild(item);
             });
             backPagesConfirm.disabled = false;
+            backFillConfirm.disabled = false;
           }).catch(reason => {
             if (!backPagesDialog.open || revision !== backPagesChoiceRevision) return;
             backPagesDialog.close();
@@ -1887,7 +2277,7 @@
         const dpi = 300;
         const sheet = sheets[pageIndex];
         const template = sheet.template;
-        const layout = getLayout(template, sheet.paperSize);
+        const layout = getSheetLayout(sheet);
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(layout.paperWidth * dpi / 25.4);
         canvas.height = Math.round(layout.paperHeight * dpi / 25.4);
@@ -1906,13 +2296,11 @@
         };
         const mask = template.kind === 'shapes' ? await getImage(template.mask.url) : null;
         for (let position = 0; position < sheet.slots.length; position++) {
-          const card = sheet.slots[position];
+          const card = pageSide === 'back' ? backSlot(sheet, position) : sheet.slots[position];
           const imageData = pageSide === 'back' ? backImage(card) : card;
           if (!imageData) continue;
           const image = await getImage(imageData.url);
-          let column = position % layout.columns;
-          const row = Math.floor(position / layout.columns);
-          if (pageSide === 'back') column = layout.columns - 1 - column;
+          const { column, row } = slotPosition(layout, position, pageSide);
           context.save();
           context.translate(layout.left + column * (layout.width + gapMm), layout.top + row * (layout.height + gapMm));
           clipSlot(context, layout.width, layout.height, template.kind);
@@ -1941,7 +2329,7 @@
             shape.globalCompositeOperation = 'destination-in';
             shape.drawImage(mask, 0, 0, width, height);
             context.translate(layout.width / 2, layout.height / 2);
-            if (layout.rotated) context.rotate(imageRotation(layout, pageSide) * Math.PI / 180);
+            context.rotate(imageRotation(layout, pageSide) * Math.PI / 180);
             context.scale(flipX ? -1 : 1, 1);
             context.drawImage(shapeCanvas, -width / 2, -height / 2, width, height);
           } else {
@@ -2085,16 +2473,28 @@
           return assetIds.get(key);
         }
         const savedGroups = groups.map(group => ({ id: group.id, name: group.name, back: assetId(group.back) }));
+        const hasEmptyBacks = sheets.some(sheet => sheet.emptyBacks.some(Boolean));
+        const hasLayoutTurns = sheets.some(sheet => sheet.layoutTurns !== 0);
+        const hasOrientation = sheets.some(sheet => sheet.template.orientation !== undefined);
         const savedSheets = sheets.map(sheet => ({
           paperSize: sheet.paperSize,
           frontTurns: sheet.frontTurns,
           backTurns: sheet.backTurns,
+          ...(hasLayoutTurns || hasOrientation ? { layoutTurns: sheet.layoutTurns } : {}),
           template: {
             kind: sheet.template.kind, width: sheet.template.width, height: sheet.template.height,
-            count: sheet.template.count, mask: assetId(sheet.template.mask)
+            count: sheet.template.count, mask: assetId(sheet.template.mask),
+            ...(sheet.template.orientation !== undefined ? { orientation: sheet.template.orientation } : {})
           },
           pageBack: null,
           resizeOverflow: !!sheet.resizeOverflow,
+          ...(hasEmptyBacks || hasLayoutTurns || hasOrientation ? { emptyBacks: sheet.emptyBacks.map(back => {
+            if (!back) return null;
+            const saved = back.group ? { group: back.group.id } : { back: assetId(back.back) };
+            if (back.backImageTurns) saved.backImageTurns = back.backImageTurns;
+            if (back.backImageCrop !== undefined) saved.backImageCrop = back.backImageCrop;
+            return saved;
+          }) } : {}),
           slots: sheet.slots.map(card => {
             if (!card) return null;
             const saved = { front: assetId(card), group: card.group.id };
@@ -2114,12 +2514,12 @@
         const settings = {
           activePage, selectedSlot, side, cropSteps: cropSteps.front, backCropSteps: cropSteps.back, sizeAspectRatio,
           lockProportions: lockCardSize.checked, flip: 'long',
-          rotateBacks: false, backRotationMode: 'automatic', allowBlankBacks: allowBlankBacks.checked,
+          rotateBacks: false, backRotationMode: 'automatic', allowBlankBacks: legacyAllowBlankBacks,
           selectedGroup: groupSelect.value ? Number(groupSelect.value) : null,
           jpgPages: jpgPages.value, jpgSides: jpgSides.value, imageFormat: imageFormat.value
         };
         return {
-          format: 'card-print-studio-project', version: 1,
+          format: 'card-print-studio-project', version: hasOrientation ? 5 : hasLayoutTurns ? 3 : hasEmptyBacks ? 2 : 1,
           assets: await Promise.all(assets), groups: savedGroups,
           sheets: savedSheets, projectBack: null, settings
         };
@@ -2135,7 +2535,7 @@
         }
         const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
         const indexIn = (index, length) => Number.isSafeInteger(index) && index >= 0 && index < length;
-        if (!object(project) || project.format !== 'card-print-studio-project' || project.version !== 1
+        if (!object(project) || project.format !== 'card-print-studio-project' || ![1, 2, 3, 4, 5].includes(project.version)
           || !Array.isArray(project.assets) || !Array.isArray(project.groups)
           || !Array.isArray(project.sheets) || !project.sheets.length || !object(project.settings)) invalid();
         const files = project.assets.map(asset => {
@@ -2185,15 +2585,24 @@
           const paperSize = savedSheet.paperSize === undefined ? 'A4' : savedSheet.paperSize;
           const frontTurns = savedSheet.frontTurns === undefined ? 0 : savedSheet.frontTurns;
           const backTurns = savedSheet.backTurns === undefined ? 0 : savedSheet.backTurns;
-          if (![frontTurns, backTurns].every(turns => Number.isInteger(turns) && turns >= 0 && turns < 4)) invalid();
+          const layoutTurns = project.version >= 3 ? savedSheet.layoutTurns : 0;
+          if (![frontTurns, backTurns, layoutTurns].every(turns => Number.isInteger(turns) && turns >= 0 && turns < 4)) invalid();
           if (!Object.prototype.hasOwnProperty.call(paperSizes, paperSize)) invalid();
           if (!Object.prototype.hasOwnProperty.call(defaults, savedTemplate.kind)
             || !Number.isSafeInteger(savedTemplate.count) || savedTemplate.count < 1
             || savedTemplate.count !== savedSheet.slots.length) invalid();
+          if (project.version >= 2 && (!Array.isArray(savedSheet.emptyBacks)
+            || savedSheet.emptyBacks.length !== savedTemplate.count)) invalid();
           const template = {
             kind: savedTemplate.kind, width: savedTemplate.width,
             height: savedTemplate.height, count: savedTemplate.count
           };
+          if (project.version >= 4 && Object.prototype.hasOwnProperty.call(savedTemplate, 'orientation')) {
+            if (project.version === 4 && typeof savedTemplate.orientation !== 'boolean') invalid();
+            const orientation = project.version === 4 ? Number(savedTemplate.orientation) : savedTemplate.orientation;
+            if (!Number.isInteger(orientation) || orientation < 0 || orientation > 3 || template.kind === 'tokens') invalid();
+            template.orientation = orientation;
+          }
           if (template.kind === 'shapes') {
             fileAt(savedTemplate.mask);
             if (!shapes.has(savedTemplate.mask)) shapes.set(savedTemplate.mask, await loadShape(fileAt(savedTemplate.mask)));
@@ -2201,8 +2610,10 @@
           } else if (savedTemplate.mask !== null) invalid();
           const layout = getLayout(template, paperSize);
           if (template.kind === 'cards' && layout.count !== template.count) invalid();
+          if (!layoutFits(getSheetLayout({ template, paperSize, layoutTurns }))) invalid();
           restoredSheets.push({
-            template, paperSize, frontTurns, backTurns, slots: Array(template.count).fill(null),
+            template, paperSize, frontTurns, backTurns, layoutTurns, slots: Array(template.count).fill(null),
+            emptyBacks: Array(template.count).fill(null),
             resizeOverflow: savedSheet.resizeOverflow
           });
           legacyPageBacks.push(await imageAt(savedSheet.pageBack));
@@ -2211,6 +2622,24 @@
           const savedSheet = project.sheets[pageIndex];
           for (let slot = 0; slot < savedSheet.slots.length; slot++) {
             const savedCard = savedSheet.slots[slot];
+            const savedBack = project.version >= 2 ? savedSheet.emptyBacks[slot] : null;
+            if (savedBack !== null) {
+              if (!object(savedBack) || savedCard !== null) invalid();
+              const hasGroup = Object.prototype.hasOwnProperty.call(savedBack, 'group');
+              const hasBack = Object.prototype.hasOwnProperty.call(savedBack, 'back');
+              if (hasGroup === hasBack || (hasGroup && !groupById.has(savedBack.group))
+                || (hasBack && !indexIn(savedBack.back, files.length))) invalid();
+              const back = hasGroup ? { group: groupById.get(savedBack.group) } : { back: await imageAt(savedBack.back) };
+              if (Object.prototype.hasOwnProperty.call(savedBack, 'backImageTurns')) {
+                if (!Number.isInteger(savedBack.backImageTurns) || savedBack.backImageTurns < 0 || savedBack.backImageTurns > 3) invalid();
+                back.backImageTurns = savedBack.backImageTurns;
+              }
+              if (Object.prototype.hasOwnProperty.call(savedBack, 'backImageCrop')) {
+                if (!Number.isSafeInteger(savedBack.backImageCrop) || savedBack.backImageCrop < 0) invalid();
+                back.backImageCrop = savedBack.backImageCrop;
+              }
+              restoredSheets[pageIndex].emptyBacks[slot] = back;
+            }
             if (savedCard === null) continue;
             if (!object(savedCard) || !groupById.has(savedCard.group) || !indexIn(savedCard.front, files.length)) invalid();
             const card = await imageAt(savedCard.front);
@@ -2321,7 +2750,7 @@
           selectedSlot = settings.selectedSlot;
           side = settings.side;
           lockCardSize.checked = settings.lockProportions;
-          allowBlankBacks.checked = settings.allowBlankBacks;
+          legacyAllowBlankBacks = settings.allowBlankBacks;
           groupSelect.replaceChildren(new Option('', ''));
           for (const group of groups) groupSelect.add(new Option(group.name, String(group.id)));
           groupSelect.value = settings.selectedGroup === null ? '' : String(settings.selectedGroup);
@@ -2365,12 +2794,7 @@
         const selectedSides = jpgSides.value === 'all' ? ['front', 'back'] : [side];
         const indices = selectedPage === null ? sheets.map((_, index) => index) : [selectedPage];
         clearError(error);
-        try {
-          if (selectedSides.includes('back')) validateBacks(indices);
-        } catch (reason) {
-          showError(error, reason);
-          return;
-        }
+        if (selectedSides.includes('back') && !await confirmMissingBacks(indices)) return;
         const backIndices = selectedSides.includes('back') && indices.length > 1
           ? await chooseBackPages(indices, 'download') : indices;
         if (!backIndices) return;
@@ -2400,6 +2824,25 @@
         }
       });
       imageFormat.addEventListener('change', render);
+
+      rotateTemplate.addEventListener('click', () => {
+        const sheet = sheets[activePage];
+        if (loading || templateDirty || printInProgress || sheet.template.kind === 'tokens'
+          || sheet.slots.some(Boolean) || sheet.emptyBacks.some(Boolean)) return;
+        try {
+          const layout = getSheetLayout(sheet);
+          const orientation = (layout.rotationTurns + 1) % 4;
+          const { columns, rows } = gridLimits(layout.height, layout.width, layout.paperWidth, layout.paperHeight);
+          const maximum = columns * rows;
+          if (!maximum) throw localizedError('Rotation unavailable: a rotated slot would not fit within the margins.');
+          if (maximum > 1000) throw localizedError('This size would create more than 1000 items per page. Increase the dimensions.');
+          if (sheet.template.kind !== 'cards') templateCount.value = String(maximum);
+          applyTemplate(false, false, 0, orientation, false);
+        } catch (reason) {
+          showError(templateError, reason);
+          render();
+        }
+      });
 
       paperSizeInput.addEventListener('change', () => {
         templateDirty = true;
@@ -2473,7 +2916,8 @@
             const pathIndex = card.returnPath.findIndex(entry => entry.sheet === sheet);
             if (pathIndex === -1) return;
             const preferred = card.returnPath[pathIndex].slot;
-            const destination = sheet.slots[preferred] === null ? preferred : sheet.slots.indexOf(null);
+            const destination = sheet.slots[preferred] === null && !sheet.emptyBacks[preferred]
+              ? preferred : sheet.slots.findIndex((slot, position) => slot === null && !sheet.emptyBacks[position]);
             if (destination < 0) return;
             sheet.slots[destination] = card;
             source.slots[index] = null;
@@ -2481,7 +2925,7 @@
             if (!card.returnPath.length) delete card.returnPath;
             returned = true;
           });
-          if (returned && source.resizeOverflow && !source.slots.some(Boolean)) emptied.push(source);
+          if (returned && source.resizeOverflow && !source.slots.some(Boolean) && !source.emptyBacks.some(Boolean)) emptied.push(source);
         }
         for (const source of emptied) {
           const index = sheets.indexOf(source);
@@ -2489,24 +2933,40 @@
           if (index < activePage) activePage--;
         }
       }
-      function applyTemplate(moveOverflow = false, preserveInputs = false) {
+      function editorTemplate() {
         const kind = templateKind.value;
         const template = {
           kind,
           width: Number(kind === 'tokens' ? diameter.value : boardWidth.value),
           height: Number(kind === 'tokens' ? diameter.value : boardHeight.value)
         };
+        const current = sheets[activePage].template;
+        if (current.kind === kind && current.orientation !== undefined) template.orientation = current.orientation;
         if (kind !== 'cards') template.count = Number(templateCount.value);
+        if (kind === 'shapes') {
+          if (!shapeMask) throw localizedError('Choose a PNG shape with a transparent background.');
+          template.mask = shapeMask;
+        }
+        return template;
+      }
+
+      function applyTemplate(moveOverflow = false, preserveInputs = false, nextLayoutTurns = sheets[activePage].layoutTurns, orientationOverride = undefined, restoreOverflow = true) {
         try {
-          if (kind === 'shapes') {
-            if (!shapeMask) throw localizedError('Choose a PNG shape with a transparent background.');
-            template.mask = shapeMask;
-          }
+          const template = editorTemplate();
+          if (orientationOverride === null) delete template.orientation;
+          else if (orientationOverride !== undefined) template.orientation = orientationOverride;
+          const { kind } = template;
           const layout = getLayout(template, paperSizeInput.value);
           if (kind === 'cards') template.count = layout.count;
           const sheet = sheets[activePage];
+          if (!layoutFits(getSheetLayout({ template, paperSize: paperSizeInput.value, layoutTurns: nextLayoutTurns }))) {
+            throw localizedError('Cancel template changes and rotate the template back, or adjust the dimensions or quantity.');
+          }
           const previousCount = sheet.slots.length;
           const overflow = sheet.slots.slice(template.count);
+          if (sheet.emptyBacks.slice(template.count).some(Boolean)) {
+            throw localizedError('Remove back-only images from slots after {count} before reducing the number per page.', { count: template.count });
+          }
           if (overflow.some(Boolean)) {
             if (kind !== 'cards' || sheet.template.kind !== 'cards') {
               throw localizedError('Remove images from slots after {count} before reducing the number per page.', { count: template.count });
@@ -2533,9 +2993,11 @@
             sheets.splice(activePage + 1, 0, ...newSheets);
           }
           sheet.slots = Array.from({ length: template.count }, (_, index) => sheet.slots[index] || null);
+          sheet.emptyBacks = Array.from({ length: template.count }, (_, index) => sheet.emptyBacks[index] || null);
           sheet.template = template;
           sheet.paperSize = paperSizeInput.value;
-          if (kind === 'cards' && template.count > previousCount) returnOverflow(sheet);
+          sheet.layoutTurns = nextLayoutTurns;
+          if (restoreOverflow && kind === 'cards' && template.count > previousCount) returnOverflow(sheet);
           if (selectedSlot !== null && selectedSlot >= template.count) selectedSlot = null;
           clearError(error);
           if (preserveInputs) {
@@ -2551,6 +3013,25 @@
           render();
         }
       }
+      fillTemplateButton.addEventListener('click', () => {
+        const sheet = sheets[activePage];
+        if (loading || printInProgress || sheet.slots.some(Boolean) || sheet.emptyBacks.some(Boolean)) return;
+        try {
+          const template = editorTemplate();
+          delete template.orientation;
+          getLayout({ ...template, count: 1 }, paperSizeInput.value);
+          const { width: paperWidth, height: paperHeight } = paperSizes[paperSizeInput.value];
+          const upright = gridLimits(template.width, template.height, paperWidth, paperHeight);
+          const sideways = gridLimits(template.height, template.width, paperWidth, paperHeight);
+          const maximum = Math.max(upright.columns * upright.rows, sideways.columns * sideways.rows);
+          if (maximum > 1000) throw localizedError('This size would create more than 1000 items per page. Increase the dimensions.');
+          if (template.kind !== 'cards') templateCount.value = String(maximum);
+          applyTemplate(false, false, 0, null, false);
+        } catch (reason) {
+          showError(templateError, reason);
+          render();
+        }
+      });
       applyTemplateButton.addEventListener('click', () => applyTemplate());
       moveOverflowButton.addEventListener('click', () => applyTemplate(true));
       cancelTemplateButton.addEventListener('click', () => {
@@ -2622,8 +3103,11 @@
           }
           if (!group) group = getGroup(name);
           result.value.group = group;
-          sheet.slots[sheet.slots.indexOf(null)] = result.value;
+          const position = sheet.slots.indexOf(null);
+          clearEmptyBack(sheet, position);
+          sheet.slots[position] = result.value;
         });
+        removeUnusedGroups();
         loading = false;
         if (failures.length) showError(error, () => failures.map(errorMessage).join('\n'));
         render();
@@ -2646,10 +3130,20 @@
         render();
         try {
           const card = await loadImage(file);
-          const previous = sheets[pageIndex].slots[slot];
+          const sheet = sheets[pageIndex];
+          const previous = sheet.slots[slot];
           if (side === 'back') {
-            if (previous.back) URL.revokeObjectURL(previous.back.url);
-            previous.back = card;
+            if (previous) {
+              if (previous.back) URL.revokeObjectURL(previous.back.url);
+              previous.back = card;
+            } else {
+              const prior = sheet.emptyBacks[slot];
+              if (prior?.back) URL.revokeObjectURL(prior.back.url);
+              sheet.emptyBacks[slot] = { back: card };
+              if (prior?.backImageTurns) sheet.emptyBacks[slot].backImageTurns = prior.backImageTurns;
+              if (prior?.backImageCrop !== undefined) sheet.emptyBacks[slot].backImageCrop = prior.backImageCrop;
+              removeUnusedGroups();
+            }
           } else {
             if (previous) {
               URL.revokeObjectURL(previous.url);
@@ -2661,9 +3155,11 @@
               card.backImageCrop = previous.backImageCrop;
               if (previous.returnPath) card.returnPath = previous.returnPath;
             } else {
+              clearEmptyBack(sheet, slot);
               card.group = getGroup(name);
             }
-            sheets[pageIndex].slots[slot] = card;
+            sheet.slots[slot] = card;
+            removeUnusedGroups();
           }
         } catch (reason) {
           showError(error, reason);
@@ -2682,7 +3178,8 @@
         removeButton.click();
       });
       objectRotate.addEventListener('click', () => {
-        const card = sheets[activePage].slots[selectedSlot];
+        const sheet = sheets[activePage];
+        const card = side === 'back' ? backSlot(sheet, selectedSlot) : sheet.slots[selectedSlot];
         const property = side === 'back' ? 'backImageTurns' : 'frontImageTurns';
         card[property] = ((card[property] || 0) + 1) % 4;
         render();
@@ -2690,7 +3187,8 @@
       });
       for (const [button, delta] of [[objectZoomLess, -1], [objectZoomMore, 1]]) {
         button.addEventListener('click', () => {
-          const card = sheets[activePage].slots[selectedSlot];
+          const sheet = sheets[activePage];
+          const card = side === 'back' ? backSlot(sheet, selectedSlot) : sheet.slots[selectedSlot];
           const property = side === 'back' ? 'backImageCrop' : 'frontImageCrop';
           const steps = imageCropSteps(card, side) + delta;
           if (steps === cropSteps[side]) delete card[property];
@@ -2703,6 +3201,24 @@
       objectUseDefault.addEventListener('click', () => {
         objectDialog.close();
         useSharedButton.click();
+      });
+      objectBackGroup.addEventListener('change', () => {
+        const sheet = sheets[activePage];
+        const group = groups.find(item => String(item.id) === objectBackGroup.value);
+        if (!group?.back) {
+          showError(error, () => t('The selected group back is no longer available.'));
+          return;
+        }
+        const prior = sheet.emptyBacks[selectedSlot];
+        if (prior?.back) URL.revokeObjectURL(prior.back.url);
+        const back = { group };
+        if (prior?.backImageTurns) back.backImageTurns = prior.backImageTurns;
+        if (prior?.backImageCrop !== undefined) back.backImageCrop = prior.backImageCrop;
+        sheet.emptyBacks[selectedSlot] = back;
+        removeUnusedGroups();
+        render();
+        updateObjectOptions(sheet, selectedSlot);
+        objectBackGroup.focus();
       });
       function moveObjectDialog(left, top) {
         const rect = objectDialog.getBoundingClientRect();
@@ -2782,14 +3298,20 @@
         });
       }
       removeButton.addEventListener('click', () => {
-        const card = sheets[activePage].slots[selectedSlot];
+        const sheet = sheets[activePage];
+        const card = sheet.slots[selectedSlot];
         if (side === 'back') {
-          if (card.back) URL.revokeObjectURL(card.back.url);
-          card.back = null;
+          if (card) {
+            if (card.back) URL.revokeObjectURL(card.back.url);
+            card.back = null;
+          } else {
+            clearEmptyBack(sheet, selectedSlot);
+            removeUnusedGroups();
+          }
         } else {
           URL.revokeObjectURL(card.url);
           if (card.back) URL.revokeObjectURL(card.back.url);
-          sheets[activePage].slots[selectedSlot] = null;
+          sheet.slots[selectedSlot] = null;
           removeUnusedGroups();
         }
         render();
@@ -2801,7 +3323,6 @@
         render();
       });
       groupSelect.addEventListener('change', render);
-      allowBlankBacks.addEventListener('change', updateNextSteps);
       groupBackInput.addEventListener('change', async () => {
         const file = groupBackInput.files[0];
         groupBackInput.value = '';
@@ -2855,7 +3376,7 @@
         selectedSlot = null;
         templateDirty = false;
         side = 'front';
-        allowBlankBacks.checked = false;
+        legacyAllowBlankBacks = false;
         lockCardSize.checked = true;
         sizeAspectRatio = defaults.cards.width / defaults.cards.height;
         shapeMask = null;
@@ -2866,14 +3387,11 @@
         clearError(error);
         render();
       });
-      function printSide(pageSide, selectedPage = null, chosenIndices = null) {
+      function printSide(pageSide, selectedPage = null, chosenIndices = null, alternatePages = null) {
         const included = chosenIndices || (selectedPage === null ? sheets.map((_, index) => index) : [selectedPage]);
         clearError(error);
-        try {
-          if (pageSide === 'back') validateBacks(included);
-        } catch (reason) {
-          showError(error, reason);
-          return;
+        if (alternatePages) {
+          for (const [index, page] of alternatePages) printBackPages.children[index].replaceWith(page);
         }
         printInProgress = true;
         refreshPrintButtons();
@@ -2919,31 +3437,60 @@
           }
         }, 1000);
       }
-      async function printAllPages(pageSide) {
+      async function printSlotBacks(indices, fillChoices) {
+        loadingMessage = 'Preparing back pages…';
+        loading = true;
+        render();
+        try {
+          const pageSheets = sheets.slice();
+          for (const index of indices) {
+            const sheet = sheets[index];
+            pageSheets[index] = sheetWithSlotBacks(sheet, fillChoices.get(index));
+          }
+          const matching = await groupMatchingBackPages(indices, pageSheets);
+          const unique = matching.map(pages => pages[0]);
+          const pages = new Map(unique.map(index => [index, createPage(index, false, 'back', pageSheets[index])]));
+          await Promise.all([...pages.values()].flatMap(page => [...page.querySelectorAll('img')].map(image => image.decode())));
+          loading = false;
+          render();
+          printSide('back', null, unique, pages);
+        } catch (reason) {
+          loading = false;
+          render();
+          showError(error, reason);
+        }
+      }
+      async function printAllPages(pageSide, selectedPage = null) {
         clearError(error);
-        let indices = sheets.map((_, index) => index);
+        let indices = selectedPage === null ? sheets.map((_, index) => index) : [selectedPage];
         if (new Set(indices.map(index => sheets[index].paperSize)).size > 1) {
           indices = await choosePrintPaperSize(indices);
           if (!indices) return;
         }
-        try {
-          if (pageSide === 'back') validateBacks(indices);
-        } catch (reason) {
-          showError(error, reason);
-          return;
-        }
-        if (pageSide === 'back' && indices.length > 1) {
-          indices = await chooseBackPages(indices, 'print');
-          if (!indices) return;
+        if (pageSide === 'back' && !await confirmMissingBacks(indices)) return;
+        const needsBackChoice = pageSide === 'back' && (indices.length > 1 || indices.some(index => {
+          const sheet = sheets[index];
+          return sheet.slots.some((card, position) => !card && !sheet.emptyBacks[position])
+            || (selectedPage === null && new Set([...sheet.slots, ...sheet.emptyBacks].filter(card => card?.group).map(card => card.group)).size > 1);
+        }));
+        if (needsBackChoice) {
+          const choice = await chooseBackPages(indices, 'print');
+          if (!choice) return;
+          if (!Array.isArray(choice)) {
+            await printSlotBacks(indices, choice.fillChoices);
+            return;
+          }
+          indices = choice;
         }
         printSide(pageSide, null, indices);
       }
       printButton.addEventListener('click', () => printAllPages('front'));
       printBackButton.addEventListener('click', () => printAllPages('back'));
       printPageFrontButton.addEventListener('click', () => printSide('front', activePage));
-      printPageBackButton.addEventListener('click', () => printSide('back', activePage));
+      printPageBackButton.addEventListener('click', () => printAllPages('back', activePage));
       render();
-      loadLastUpdate();
+      renderUpdateStatus();
+      checkForUpdates();
     })();
   </script>
 </body>
