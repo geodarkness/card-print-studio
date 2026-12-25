@@ -123,12 +123,15 @@
     #object-dialog { position: fixed; width: max-content; max-height: calc(100vh - 16px); overflow: auto; cursor: grab; touch-action: none; user-select: none; }
     #object-dialog::backdrop { background: transparent; cursor: default; }
     #object-dialog:active { cursor: grabbing; }
+    .object-dialog-handle { text-align: center; }
     .object-dialog-handle:focus-visible { outline: 3px solid #ff7b78; outline-offset: 3px; }
+    #object-card-name { max-width: min(260px, calc(90vw - 32px)); margin: 4px auto 0; color: #ffd688; overflow-wrap: anywhere; }
     .object-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr); gap: 6px; margin: 12px 0 0; }
     .object-actions > button, .object-actions > form { grid-column: 2; width: 100%; }
     .object-zoom { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 6px 0; }
     .object-zoom button { width: 32px; padding: 6px 0; }
-    #object-zoom-value { grid-column: 3; align-self: center; white-space: nowrap; }
+    #object-zoom-value { grid-column: 3; align-self: center; width: 9ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    @media (max-width: 360px) { #object-zoom-value { grid-column: 2; justify-self: center; } }
     #object-dialog .dialog-buttons { justify-content: center; }
     #object-dialog .dialog-buttons button { width: 100%; }
     .project-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
@@ -141,11 +144,11 @@
     #shape-name { overflow-wrap: anywhere; }
     #page-title { padding: 0 4px; white-space: nowrap; }
     #selection { color: #bdd0e2; font-size: 12px; overflow-wrap: anywhere; }
-    .preview-shell { display: flex; align-items: center; gap: 8px; }
+    .preview-shell { display: flex; align-items: center; justify-content: center; gap: 8px; }
     .page-arrow { flex: 0 0 42px; width: 42px; height: 42px; padding: 0; font-size: 28px; line-height: 1; }
     .preview { display: grid; flex: 1; min-width: 0; justify-content: center; gap: 8px; }
     .preview.overview { grid-template-columns: repeat(var(--columns, 1), var(--tile-width, 190px)); justify-content: start; }
-    .preview.editor { grid-template-columns: max-content; }
+    .preview.editor { flex: 0 1 auto; grid-template-columns: max-content; }
     .sheet-tile { position: relative; text-align: center; }
     .sheet-preview { position: relative; }
     .sheet-tile .open-page {
@@ -543,9 +546,10 @@
         </div>
       </form>
     </dialog>
-    <dialog id="object-dialog" class="group-dialog" aria-labelledby="object-dialog-title">
+    <dialog id="object-dialog" class="group-dialog" aria-labelledby="object-dialog-title" aria-describedby="object-card-name">
       <div id="object-dialog-handle" class="object-dialog-handle" tabindex="0" aria-label="Move dialog: drag or use arrow keys">
         <strong id="object-dialog-title">Object options</strong>
+        <div id="object-card-name" hidden></div>
       </div>
       <div class="object-actions">
         <button id="object-replace" type="button"></button>
@@ -690,8 +694,8 @@
         'Back to all pages': 'Επιστροφή σε όλες τις σελίδες',
         'Previous page': 'Προηγούμενη σελίδα',
         'Next page': 'Επόμενη σελίδα',
-        "Print this page's front": 'Εκτύπωση μπροστινής όψης σελίδας',
-        "Print this page's back": 'Εκτύπωση πίσω όψης σελίδας',
+        "Print this page's front": 'Εκτύπωση μπροστινής όψης',
+        "Print this page's back": 'Εκτύπωση πίσω όψης',
         'Use group back for selected slot': 'Χρήση πίσω εικόνας ομάδας για την επιλεγμένη θέση',
         'Use group back': 'Χρήση πίσω εικόνας ομάδας',
         'Template': 'Πρότυπο',
@@ -765,16 +769,14 @@
         'rotated 90°': 'περιστροφή 90°',
         'not rotated': 'χωρίς περιστροφή',
         'Select an image or empty slot.': 'Επίλεξε μια εικόνα ή κενή θέση.',
-        ' · Group: {name}': ' · Ομάδα: {name}',
         'Choose a group to set its back.': 'Επίλεξε ομάδα για να ορίσεις την πίσω εικόνα της.',
-        '{group} back: {name}.': 'Πίσω εικόνα ομάδας {group}: {name}.',
         'No back selected for {group}.': 'Δεν έχει επιλεγεί πίσω εικόνα για την ομάδα {group}.',
         'Choose back image for selected slot': 'Επιλογή πίσω εικόνας για την επιλεγμένη θέση',
         'Replace image': 'Αντικατάσταση εικόνας',
         'Remove image': 'Αφαίρεση εικόνας',
         'Add image': 'Προσθήκη εικόνας',
         'Remove selected back image': 'Αφαίρεση επιλεγμένης πίσω εικόνας',
-        'Remove selected front image': 'Αφαίρεση επιλεγμένης μπροστινής εικόνας',
+        'Remove selected front image': 'Αφαίρεση εικόνας',
         'Add front images to the last page': 'Προσθήκη εικόνων μπροστινής όψης στην τελευταία σελίδα',
         'Add front images to this page': 'Προσθήκη εικόνων μπροστινής όψης σε αυτή τη σελίδα',
         'Could not load "{name}" as an image.': 'Δεν ήταν δυνατή η φόρτωση του «{name}» ως εικόνας.',
@@ -850,6 +852,7 @@
       const groupDialog = document.getElementById('group-dialog');
       const objectDialog = document.getElementById('object-dialog');
       const objectDialogHandle = document.getElementById('object-dialog-handle');
+      const objectCardName = document.getElementById('object-card-name');
       const objectReplace = document.getElementById('object-replace');
       const objectRemove = document.getElementById('object-remove');
       const objectRotate = document.getElementById('object-rotate');
@@ -1149,7 +1152,9 @@
       }
 
       function resizePreview() {
-        const width = preview.clientWidth;
+        const shell = preview.parentElement;
+        const width = activePage === null ? preview.clientWidth
+          : shell.clientWidth - previousArrow.offsetWidth - nextArrow.offsetWidth - 2 * parseFloat(getComputedStyle(shell).columnGap);
         if (width <= 0) return;
         const height = Math.max(100, window.innerHeight - Math.max(0, preview.getBoundingClientRect().top) - 12);
         let columns = 1;
@@ -1272,6 +1277,7 @@
         objectZoomValue.hidden = objectZoom.hidden;
         const steps = card ? imageCropSteps(card, side) : cropSteps[side];
         objectZoomValue.textContent = `${steps / 2} mm`;
+        objectZoomValue.title = objectZoomValue.textContent;
         objectZoomLess.disabled = !imageData || steps === 0;
         objectZoomMore.disabled = !imageData || steps === Number.MAX_SAFE_INTEGER;
       }
@@ -1338,6 +1344,8 @@
               objectReplace.disabled = replaceInput.disabled;
               objectRemove.disabled = removeButton.disabled;
               objectRotate.disabled = loading || templateDirty || printInProgress || !imageData;
+              objectCardName.hidden = template.kind !== 'cards' || !imageData;
+              objectCardName.textContent = imageData?.name || '';
               updateObjectZoom(card, imageData);
               objectUseDefault.textContent = t('Use group back');
               objectUseDefault.hidden = useSharedButton.hidden;
@@ -1614,15 +1622,11 @@
           cardLayoutSummary.textContent = !templateDirty && sheets[activePage].template.kind === 'cards'
             ? t('{count} {cards} per page · {rotation}', { count: layout.count, cards: t(layout.count === 1 ? 'card' : 'cards'), rotation: t(layout.rotated ? 'rotated 90°' : 'not rotated') })
             : '';
-          const card = selectedSlot === null ? null : sheets[activePage].slots[selectedSlot];
-          const selectedImage = side === 'back' ? backImage(card) : card;
-          selection.textContent = selectedSlot === null
-            ? t('Select an image or empty slot.')
-            : t('Slot {position}: {description}', { position: selectedSlot + 1, description: selectedImage?.name || t(side === 'back' && card ? 'no back image' : 'empty') }) + (card?.group ? t(' · Group: {name}', { name: card.group.name }) : '');
+          selection.textContent = selectedSlot === null ? t('Select an image or empty slot.') : '';
         }
         frontViewButton.setAttribute('aria-pressed', String(side === 'front'));
         backViewButton.setAttribute('aria-pressed', String(side === 'back'));
-        for (const control of [backGroupControls, blankControl, groupSelectControl, groupBackControl, clearGroupBackButton, groupBackName]) {
+        for (const control of [backGroupControls, blankControl, groupSelectControl, groupBackControl, clearGroupBackButton]) {
           control.hidden = side !== 'back';
         }
         const previousGroup = groupSelect.value;
@@ -1631,8 +1635,9 @@
         groupSelect.value = groups.some(group => String(group.id) === previousGroup)
           ? previousGroup : groups.length === 1 ? String(groups[0].id) : '';
         const selectedGroup = groups.find(group => String(group.id) === groupSelect.value);
+        groupBackName.hidden = side !== 'back' || Boolean(selectedGroup?.back);
         groupBackName.textContent = !selectedGroup ? t('Choose a group to set its back.')
-          : selectedGroup.back ? t('{group} back: {name}.', { group: selectedGroup.name, name: selectedGroup.back.name })
+          : selectedGroup.back ? ''
           : t('No back selected for {group}.', { group: selectedGroup.name });
         useSharedButton.hidden = side !== 'back';
         const selectedCard = activePage === null || selectedSlot === null ? null : sheets[activePage].slots[selectedSlot];
