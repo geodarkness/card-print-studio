@@ -257,7 +257,7 @@
             <div class="brand-heading">
               <h1>Card Print Studio</h1>
               <!-- Increment the version whenever this file changes; after 0.1.9 use 0.2.0. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.1.8</span></span>
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.1.9</span></span>
               <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
             </div>
             <small>Cards, tokens and boards</small>
@@ -515,6 +515,7 @@
         <ul>
           <li>Select JPG / PNG Download at the top and choose a format.</li>
           <li>Choose all pages or the current page, and the current side or both sides. Then select Download.</li>
+          <li>Empty templates download with cutting guides, just like empty printed pages.</li>
           <li>Images are 300 DPI. Multiple images download as one ZIP file.</li>
         </ul>
         <h3>Save and open a project</h3>
@@ -789,6 +790,7 @@
         'Download JPGs or PNGs': 'Λήψη JPG ή PNG',
         'Select JPG / PNG Download at the top and choose a format.': 'Επίλεξε «Λήψη JPG / PNG» στο επάνω μέρος και διάλεξε μορφή.',
         'Choose all pages or the current page, and the current side or both sides. Then select Download.': 'Επίλεξε όλες τις σελίδες ή την τρέχουσα σελίδα, και την τρέχουσα όψη ή και τις δύο. Έπειτα πάτησε Λήψη.',
+        'Empty templates download with cutting guides, just like empty printed pages.': 'Τα κενά πρότυπα λαμβάνονται με οδηγούς κοπής, όπως και οι κενές εκτυπωμένες σελίδες.',
         'Images are 300 DPI. Multiple images download as one ZIP file.': 'Οι εικόνες είναι 300 DPI. Πολλές εικόνες λαμβάνονται μαζί σε ένα αρχείο ZIP.',
         'Save and open a project': 'Αποθήκευση και άνοιγμα έργου',
         'Save project downloads a file containing your images, pages, backs and settings.': 'Η «Αποθήκευση έργου» κατεβάζει ένα αρχείο με τις εικόνες, τις σελίδες, τις πίσω όψεις και τις ρυθμίσεις σου.',
@@ -1695,7 +1697,6 @@
 
       function refreshPrintButtons() {
         const blocked = loading || templateDirty || printInProgress;
-        const hasFronts = sheets.some(sheet => sheet.slots.some(Boolean));
         const hasBacks = hasUploadedBack();
         preview.querySelectorAll('.rotate-page-images').forEach((button, index) => {
           const sheet = sheets[index];
@@ -1705,7 +1706,7 @@
         printBackButton.disabled = blocked || !hasBacks || !printReady.back;
         printPageFrontButton.disabled = blocked || activePage === null || !printReady.front;
         printPageBackButton.disabled = blocked || !hasBacks || activePage === null || !printReady.back;
-        downloadJpgButton.disabled = blocked || !(hasFronts || hasBacks);
+        downloadJpgButton.disabled = blocked;
         saveProjectButton.disabled = openProjectInput.disabled = loading || templateDirty || printInProgress;
         jpgPages.disabled = jpgSides.disabled = imageFormat.disabled = loading || templateDirty || printInProgress;
         downloadJpgButton.textContent = t(imageFormat.value === 'png' ? 'Download PNG' : 'Download JPG');
