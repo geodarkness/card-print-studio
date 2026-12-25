@@ -256,8 +256,8 @@
           <div>
             <div class="brand-heading">
               <h1>Card Print Studio</h1>
-              <!-- Increment the version whenever this file changes; after 0.1.9 use 0.2.0. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.1.9</span></span>
+              <!-- Increment the version whenever this file changes; after 0.2.9 use 0.3.0. -->
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.2.0</span></span>
               <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
             </div>
             <small>Cards, tokens and boards</small>
@@ -439,7 +439,7 @@
         <p id="help-intro">Create and print cards, tokens, boards or custom shapes on paper sheets.</p>
         <ul>
           <li>Coral dots mark suggested next steps. You can still use the other controls at any time.</li>
-          <li>The version identifies the loaded app. It checks the server for changes; save your project before reloading. Update checks are unavailable for local files.</li>
+          <li>The app checks its version against the server every 60 seconds while this tab is visible. Each update must be published with a higher version number. Save your project before reloading. Update checks are unavailable for local files.</li>
         </ul>
         <h3>Add front images</h3>
         <ul>
@@ -629,15 +629,6 @@
   </main>
   <script>
     (() => {
-      function sourceSnapshot(doc) {
-        const root = doc.documentElement.cloneNode(true);
-        const body = root.querySelector('body');
-        while (body.lastChild && body.lastChild.nodeType === Node.TEXT_NODE && !body.lastChild.nodeValue.trim()) {
-          body.lastChild.remove();
-        }
-        return root.outerHTML;
-      }
-      const loadedSource = sourceSnapshot(document);
       const greek = {
         'Cards, tokens and boards': 'Κάρτες, μάρκες και ταμπλό',
         'Paper size': 'Μέγεθος χαρτιού',
@@ -711,7 +702,7 @@
         'Close': 'Κλείσιμο',
         'Create and print cards, tokens, boards or custom shapes on paper sheets.': 'Δημιούργησε και εκτύπωσε κάρτες, μάρκες, ταμπλό ή προσαρμοσμένα σχήματα σε φύλλα χαρτιού.',
         'Coral dots mark suggested next steps. You can still use the other controls at any time.': 'Οι κόκκινες κουκκίδες δείχνουν τα προτεινόμενα επόμενα βήματα. Μπορείς να χρησιμοποιήσεις και τα υπόλοιπα χειριστήρια οποιαδήποτε στιγμή.',
-        'The version identifies the loaded app. It checks the server for changes; save your project before reloading. Update checks are unavailable for local files.': 'Η έκδοση προσδιορίζει την εφαρμογή που έχει φορτωθεί. Γίνεται έλεγχος για αλλαγές στον διακομιστή· αποθήκευσε το έργο σου πριν ανανεώσεις. Ο έλεγχος ενημερώσεων δεν είναι διαθέσιμος για τοπικά αρχεία.',
+        'The app checks its version against the server every 60 seconds while this tab is visible. Each update must be published with a higher version number. Save your project before reloading. Update checks are unavailable for local files.': 'Η εφαρμογή συγκρίνει την έκδοσή της με τον διακομιστή κάθε 60 δευτερόλεπτα όσο η καρτέλα είναι ορατή. Κάθε ενημέρωση πρέπει να δημοσιεύεται με μεγαλύτερο αριθμό έκδοσης. Αποθήκευσε το έργο σου πριν ανανεώσεις. Ο έλεγχος ενημερώσεων δεν είναι διαθέσιμος για τοπικά αρχεία.',
         'Select Add front images, choose front images and enter a group name.': 'Επίλεξε «Προσθήκη εικόνων μπροστινής όψης», διάλεξε εικόνες και δώσε ένα όνομα στην ομάδα.',
         'Use the same group name to add more images to that group.': 'Χρησιμοποίησε το ίδιο όνομα για να προσθέσεις περισσότερες εικόνες στην ομάδα.',
         'Arrange and open pages': 'Διάταξη και άνοιγμα σελίδων',
@@ -736,10 +727,9 @@
         'Rotate back images on page {page} 90°': 'Περιστροφή πίσω εικόνων της σελίδας {page} κατά 90°',
         'Version': 'Έκδοση',
         'Checking for updates…': 'Έλεγχος για ενημερώσεις…',
-        'Up to date with the server.': 'Η εφαρμογή συμφωνεί με τον διακομιστή.',
+        'Version matches the server (checked at {time}).': 'Η έκδοση συμφωνεί με τον διακομιστή (έλεγχος στις {time}).',
         'Update available — save your project and reload.': 'Υπάρχει ενημέρωση — αποθήκευσε το έργο σου και ανανέωσε.',
         'The server version is older than this page.': 'Η έκδοση στον διακομιστή είναι παλαιότερη από αυτήν τη σελίδα.',
-        'The server copy differs with the same version — check before reloading.': 'Το αντίγραφο στον διακομιστή διαφέρει παρότι έχει την ίδια έκδοση — έλεγξε πριν ανανεώσεις.',
         'Unable to check for updates.': 'Δεν ήταν δυνατός ο έλεγχος ενημερώσεων.',
         'Update check failed: {error}': 'Ο έλεγχος ενημερώσεων απέτυχε: {error}',
         'The server did not return a valid app version.': 'Ο διακομιστής δεν επέστρεψε έγκυρη έκδοση της εφαρμογής.',
@@ -1390,10 +1380,14 @@
       const updateStatus = document.getElementById('update-status');
       let updateMessage = 'Checking for updates…';
       let updateError = null;
+      let updateCheckedAt = null;
       let updateCheckRunning = false;
 
       function renderUpdateStatus() {
-        updateStatus.textContent = t(updateMessage);
+        const time = updateCheckedAt?.toLocaleTimeString(language === 'el' ? 'el-GR' : 'en-GB', {
+          hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+        });
+        updateStatus.textContent = t(updateMessage, { time });
         updateStatus.title = updateError ? t('Update check failed: {error}', { error: errorMessage(updateError) }) : '';
       }
 
@@ -1423,7 +1417,9 @@
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 10000);
         try {
-          const response = await fetch(location.href, { cache: 'no-store', redirect: 'error', signal: controller.signal });
+          const checkUrl = new URL(location.href);
+          checkUrl.searchParams.set('_cps_update_check', String(Date.now()));
+          const response = await fetch(checkUrl, { cache: 'no-store', redirect: 'error', signal: controller.signal });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const serverSource = await response.text();
           if (navigator.serviceWorker?.controller) {
@@ -1443,10 +1439,10 @@
           }
           const versionDifference = serverVersion[0] - currentVersion[0]
             || serverVersion[1] - currentVersion[1] || serverVersion[2] - currentVersion[2];
-          updateMessage = sourceSnapshot(serverDocument) === loadedSource ? 'Up to date with the server.'
-            : versionDifference > 0 ? 'Update available — save your project and reload.'
+          updateMessage = versionDifference > 0 ? 'Update available — save your project and reload.'
             : versionDifference < 0 ? 'The server version is older than this page.'
-            : 'The server copy differs with the same version — check before reloading.';
+            : 'Version matches the server (checked at {time}).';
+          updateCheckedAt = new Date();
           updateError = null;
         } catch (reason) {
           updateMessage = 'Unable to check for updates.';
