@@ -257,7 +257,7 @@
             <div class="brand-heading">
               <h1>Card Print Studio</h1>
               <!-- Increment the version whenever this file changes; after 0.2.9 use 0.3.0. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.2.2</span></span>
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.2.4</span></span>
               <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
             </div>
             <small>Cards, tokens and boards</small>
@@ -267,7 +267,7 @@
           <label class="upload"><span id="import-label">Add front images</span>
             <input id="images" type="file" accept="image/*" multiple>
           </label>
-          <button id="add-page" type="button" aria-label="Add new page" title="Add new page">Add new page</button>
+          <button id="add-page" type="button" aria-label="Add a new page for the next image group" title="Add a new page for the next image group">Add new page</button>
           <button id="print" type="button" aria-label="Print front pages" title="Print front pages" disabled>Print front pages</button>
           <button id="print-back" type="button" aria-label="Print back pages" title="Print back pages" disabled>Print back pages</button>
           <button id="clear" type="button" title="Remove all pages and images" disabled>Clear project</button>
@@ -297,7 +297,7 @@
           </div>
         </div>
       </div>
-      <p class="help">Add front images and name their group. In Back view, choose the group and upload its back. <span class="print-settings">Print settings: match the paper size, use 100% scale and no margins.</span></p>
+      <p class="help">Add front images and name their group. In Back view, choose the group and upload its back. To start the next image group on a fresh page, select Add new page before adding its images. <span class="print-settings">Print settings: match the paper size, use 100% scale and no margins.</span></p>
       <p id="status" role="status" aria-live="polite">No images selected.</p>
       <div class="project-controls" role="group" aria-label="Project files">
         <button id="save-project" type="button">Save project</button>
@@ -450,7 +450,7 @@
         <ul>
           <li>Images fill empty slots on the open page, or on the last page in the overview. Extra pages are created when needed.</li>
           <li>Select a page to edit it. Use the arrows to navigate or Back to all pages to return.</li>
-          <li>Select Add new page to create another page.</li>
+          <li>Select Add new page before adding a new image group to make its images start on a fresh page. The new page becomes active.</li>
           <li>Select a slot to choose or remove an image. In Back view, you can also restore its group back.</li>
           <li>Use ↻ 90° in the slot options to rotate only that image. Its other side stays unchanged.</li>
           <li>For cards, use the zoom controls in the slot options to adjust only that image. Front and back zoom are independent.</li>
@@ -696,7 +696,8 @@
         'Download JPG': 'Λήψη JPG',
         'Download PNG': 'Λήψη PNG',
         'Images are named by group, page number, and side; back pages omit the page number unless the front page has multiple groups, in which case both sides use Combined-page-side names. Multiple images download as a ZIP file.': 'Τα ονόματα των εικόνων περιλαμβάνουν ομάδα, αριθμό σελίδας και όψη· οι πίσω όψεις δεν έχουν αριθμό σελίδας, εκτός αν η μπροστινή σελίδα έχει πολλές ομάδες, οπότε και οι δύο όψεις ονομάζονται Combined-σελίδα-όψη. Πολλές εικόνες λαμβάνονται ως αρχείο ZIP.',
-        'Add front images and name their group. In Back view, choose the group and upload its back.': 'Πρόσθεσε μπροστινές εικόνες και ονόμασε την ομάδα τους. Στην πίσω όψη, επίλεξε την ομάδα και ανέβασε την πίσω εικόνα της.',
+        'Add front images and name their group. In Back view, choose the group and upload its back. To start the next image group on a fresh page, select Add new page before adding its images.': 'Πρόσθεσε μπροστινές εικόνες και ονόμασε την ομάδα τους. Στην πίσω όψη, επίλεξε την ομάδα και ανέβασε την πίσω εικόνα της. Για να ξεκινήσεις την επόμενη ομάδα εικόνων σε νέα σελίδα, επίλεξε «Νέα σελίδα» πριν προσθέσεις τις εικόνες της.',
+        'Add a new page for the next image group': 'Πρόσθεσε νέα σελίδα για την επόμενη ομάδα εικόνων',
         'Print settings: match the paper size, use 100% scale and no margins.': 'Ρυθμίσεις εκτύπωσης: επίλεξε το αντίστοιχο μέγεθος χαρτιού, κλίμακα 100% και χωρίς περιθώρια.',
         'Step-by-step guide': 'Οδηγός βήμα προς βήμα',
         'Close': 'Κλείσιμο',
@@ -708,7 +709,7 @@
         'Arrange and open pages': 'Διάταξη και άνοιγμα σελίδων',
         'Images fill empty slots on the open page, or on the last page in the overview. Extra pages are created when needed.': 'Οι εικόνες γεμίζουν τις κενές θέσεις της ανοιχτής ή της τελευταίας σελίδας στην προβολή όλων των σελίδων. Όταν χρειάζεται, δημιουργούνται επιπλέον σελίδες.',
         'Select a page to edit it. Use the arrows to navigate or Back to all pages to return.': 'Επίλεξε μια σελίδα για επεξεργασία. Χρησιμοποίησε τα βέλη για πλοήγηση ή την «Επιστροφή σε όλες τις σελίδες» για να επιστρέψεις.',
-        'Select Add new page to create another page.': 'Επίλεξε «Νέα σελίδα» για να δημιουργήσεις άλλη σελίδα.',
+        'Select Add new page before adding a new image group to make its images start on a fresh page. The new page becomes active.': 'Επίλεξε «Νέα σελίδα» πριν προσθέσεις μια νέα ομάδα εικόνων, ώστε οι εικόνες της να ξεκινήσουν σε καθαρή σελίδα. Η νέα σελίδα γίνεται ενεργή.',
         'Select a slot to choose or remove an image. In Back view, you can also restore its group back.': 'Επίλεξε μια θέση για να ορίσεις ή να αφαιρέσεις μια εικόνα. Στην πίσω όψη μπορείς επίσης να επαναφέρεις την πίσω εικόνα της ομάδας.',
         'Use ↻ 90° in the slot options to rotate only that image. Its other side stays unchanged.': 'Χρησιμοποίησε το ↻ 90° στις επιλογές της θέσης για να περιστρέψεις μόνο αυτή την εικόνα. Η άλλη όψη της παραμένει αμετάβλητη.',
         'For cards, use the zoom controls in the slot options to adjust only that image. Front and back zoom are independent.': 'Για κάρτες, χρησιμοποίησε τα χειριστήρια ζουμ στις επιλογές της θέσης για να ρυθμίσεις μόνο αυτή την εικόνα. Το ζουμ της μπροστινής και της πίσω όψης είναι ανεξάρτητο.',
