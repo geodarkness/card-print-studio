@@ -145,6 +145,8 @@
     .object-actions > button, .object-actions > form, .object-actions > label { grid-column: 2; width: 100%; }
     .object-zoom { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 6px 0; }
     .object-zoom button { width: 32px; padding: 6px 0; }
+    #object-group-zoom-control { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; line-height: 1.35; }
+    #object-group-zoom-control input { width: auto; margin: 2px 0 0; }
     #object-zoom-value { grid-column: 3; align-self: center; width: 9ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
     @media (max-width: 360px) { #object-zoom-value { grid-column: 2; justify-self: center; } }
     #object-dialog .dialog-buttons { justify-content: center; }
@@ -258,7 +260,7 @@
             <div class="brand-heading">
               <h1>Card Print Studio</h1>
               <!-- Increment the version whenever this file changes; after 0.2.9 use 0.3.0. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.2.6</span></span>
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.2.7</span></span>
               <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
             </div>
             <small>Cards, tokens and boards</small>
@@ -455,7 +457,7 @@
           <li>Use Remove page below a page preview to delete that page and its images. If it is the last page, a blank starter page remains.</li>
           <li>Select a slot to choose or remove an image. In Back view, you can also restore its group back.</li>
           <li>Use ↻ 90° in the slot options to rotate only that image. Its other side stays unchanged.</li>
-          <li>For cards, use the zoom controls in the slot options to adjust only that image. Front and back zoom are independent.</li>
+          <li>For cards, use the zoom controls in the slot options to adjust that image. Check Apply zoom changes to all cards in this group on this side to adjust the whole group. Front and back zoom are independent.</li>
           <li>The general zoom controls also adjust individually zoomed cards. Drag the slot options from anywhere without a button, or use the arrow keys on the heading, to see the page behind them.</li>
         </ul>
         <h3>Choose a template</h3>
@@ -634,6 +636,10 @@
           <button id="object-zoom-less" type="button" aria-label="Zoom out selected card image">−</button>
           <button id="object-zoom-more" type="button" aria-label="Zoom in selected card image">+</button>
         </div>
+        <label id="object-group-zoom-control" hidden>
+          <input id="object-group-zoom" type="checkbox">
+          Apply zoom changes to all cards in this group on this side
+        </label>
         <output id="object-zoom-value" aria-live="polite" hidden></output>
         <form method="dialog" class="dialog-buttons"><button type="submit">Close</button></form>
       </div>
@@ -725,13 +731,14 @@
         'Use Remove page below a page preview to delete that page and its images. If it is the last page, a blank starter page remains.': 'Χρησιμοποίησε την «Αφαίρεση σελίδας» κάτω από την προεπισκόπηση για να διαγράψεις τη σελίδα και τις εικόνες της. Αν είναι η τελευταία σελίδα, θα παραμείνει μία κενή αρχική σελίδα.',
         'Select a slot to choose or remove an image. In Back view, you can also restore its group back.': 'Επίλεξε μια θέση για να ορίσεις ή να αφαιρέσεις μια εικόνα. Στην πίσω όψη μπορείς επίσης να επαναφέρεις την πίσω εικόνα της ομάδας.',
         'Use ↻ 90° in the slot options to rotate only that image. Its other side stays unchanged.': 'Χρησιμοποίησε το ↻ 90° στις επιλογές της θέσης για να περιστρέψεις μόνο αυτή την εικόνα. Η άλλη όψη της παραμένει αμετάβλητη.',
-        'For cards, use the zoom controls in the slot options to adjust only that image. Front and back zoom are independent.': 'Για κάρτες, χρησιμοποίησε τα χειριστήρια ζουμ στις επιλογές της θέσης για να ρυθμίσεις μόνο αυτή την εικόνα. Το ζουμ της μπροστινής και της πίσω όψης είναι ανεξάρτητο.',
+        'For cards, use the zoom controls in the slot options to adjust that image. Check Apply zoom changes to all cards in this group on this side to adjust the whole group. Front and back zoom are independent.': 'Για κάρτες, χρησιμοποίησε τα χειριστήρια ζουμ στις επιλογές της θέσης για να ρυθμίσεις αυτή την εικόνα. Επίλεξε την εφαρμογή αλλαγών σε όλες τις κάρτες της ομάδας για να ρυθμίσεις όλη την ομάδα. Το ζουμ της μπροστινής και της πίσω όψης είναι ανεξάρτητο.',
         'The general zoom controls also adjust individually zoomed cards. Drag the slot options from anywhere without a button, or use the arrow keys on the heading, to see the page behind them.': 'Τα γενικά χειριστήρια ζουμ ρυθμίζουν και τις κάρτες με ατομικό ζουμ. Σύρε τις επιλογές θέσης από οποιοδήποτε σημείο χωρίς κουμπί ή χρησιμοποίησε τα βελάκια στην επικεφαλίδα, για να δεις τη σελίδα από πίσω.',
         'Move dialog: drag or use arrow keys': 'Μετακίνηση παραθύρου: σύρε ή χρησιμοποίησε τα βελάκια',
         'Rotate image 90°': 'Περιστροφή εικόνας κατά 90°',
         'Selected card image zoom': 'Ζουμ εικόνας επιλεγμένης κάρτας',
         'Zoom out selected card image': 'Σμίκρυνση εικόνας επιλεγμένης κάρτας',
         'Zoom in selected card image': 'Μεγέθυνση εικόνας επιλεγμένης κάρτας',
+        'Apply zoom changes to all cards in this group on this side': 'Εφαρμογή αλλαγών ζουμ σε όλες τις κάρτες της ομάδας σε αυτή την όψη',
         'Choose a template': 'Επιλογή προτύπου',
         'Choose A5, A4, A3 or A2 paper for the open page. Mixed paper sizes print in separate jobs.': 'Επίλεξε χαρτί Α5, Α4, Α3 ή Α2 για την ανοιχτή σελίδα. Τα διαφορετικά μεγέθη εκτυπώνονται χωριστά.',
         'Open a page and choose Cards, Circular tokens, Player boards or Custom shape under Template.': 'Άνοιξε μια σελίδα και επίλεξε Κάρτες, Στρογγυλές μάρκες, Ταμπλό παικτών ή Προσαρμοσμένο σχήμα στο πεδίο «Πρότυπο».',
@@ -1031,6 +1038,8 @@
       const objectZoomLess = document.getElementById('object-zoom-less');
       const objectZoomMore = document.getElementById('object-zoom-more');
       const objectZoomValue = document.getElementById('object-zoom-value');
+      const objectGroupZoomControl = document.getElementById('object-group-zoom-control');
+      const objectGroupZoom = document.getElementById('object-group-zoom');
       const objectUseDefault = document.getElementById('object-use-default');
       const objectBackGroupControl = document.getElementById('object-back-group-control');
       const objectBackGroup = document.getElementById('object-back-group');
@@ -1613,21 +1622,39 @@
         return steps === undefined ? cropSteps[pageSide] : steps;
       }
 
+      function objectZoomTargets(card) {
+        if (!card) return [];
+        if (!objectGroupZoom.checked || !card.group) return [card];
+        const targets = [];
+        for (const sheet of sheets) {
+          if (sheet.template.kind !== 'cards') continue;
+          for (let position = 0; position < sheet.slots.length; position++) {
+            const target = side === 'back' ? backSlot(sheet, position) : sheet.slots[position];
+            if (target?.group !== card.group || (side === 'back' && !backImage(target))) continue;
+            targets.push(target);
+          }
+        }
+        return targets;
+      }
+
       function updateObjectZoom(card, imageData) {
         const sheet = sheets[activePage];
         objectZoom.hidden = sheet.template.kind !== 'cards';
         objectZoomValue.hidden = objectZoom.hidden;
         const steps = card ? imageCropSteps(card, side) : cropSteps[side];
+        const targets = objectZoomTargets(card);
         objectZoomValue.textContent = `${steps / 2} mm`;
         objectZoomValue.title = objectZoomValue.textContent;
-        objectZoomLess.disabled = !imageData || steps === 0;
-        objectZoomMore.disabled = !imageData || steps === Number.MAX_SAFE_INTEGER;
+        objectZoomLess.disabled = !imageData || targets.some(target => imageCropSteps(target, side) === 0);
+        objectZoomMore.disabled = !imageData || targets.some(target => imageCropSteps(target, side) === Number.MAX_SAFE_INTEGER);
       }
 
       function updateObjectOptions(sheet, position) {
         const card = sheet.slots[position];
         const displayed = side === 'back' ? backSlot(sheet, position) : card;
         const imageData = side === 'back' ? backImage(displayed) : card;
+        objectGroupZoomControl.hidden = sheet.template.kind !== 'cards' || !displayed?.group || !imageData;
+        objectGroupZoom.checked = false;
         objectReplace.disabled = replaceInput.disabled;
         objectRemove.disabled = removeButton.disabled;
         objectRotate.disabled = loading || templateDirty || printInProgress || !imageData;
@@ -3289,14 +3316,26 @@
         render();
         objectRotate.focus();
       });
+      objectGroupZoom.addEventListener('change', () => {
+        const sheet = sheets[activePage];
+        const card = side === 'back' ? backSlot(sheet, selectedSlot) : sheet.slots[selectedSlot];
+        updateObjectZoom(card, side === 'back' ? backImage(card) : card);
+      });
       for (const [button, delta] of [[objectZoomLess, -1], [objectZoomMore, 1]]) {
         button.addEventListener('click', () => {
           const sheet = sheets[activePage];
           const card = side === 'back' ? backSlot(sheet, selectedSlot) : sheet.slots[selectedSlot];
           const property = side === 'back' ? 'backImageCrop' : 'frontImageCrop';
-          const steps = imageCropSteps(card, side) + delta;
-          if (steps === cropSteps[side]) delete card[property];
-          else card[property] = steps;
+          const targets = objectZoomTargets(card);
+          if (targets.some(target => {
+            const steps = imageCropSteps(target, side);
+            return delta < 0 ? steps === 0 : steps === Number.MAX_SAFE_INTEGER;
+          })) return;
+          for (const target of targets) {
+            const steps = imageCropSteps(target, side) + delta;
+            if (steps === cropSteps[side]) delete target[property];
+            else target[property] = steps;
+          }
           render();
           updateObjectZoom(card, side === 'back' ? backImage(card) : card);
           (button.disabled ? (delta < 0 ? objectZoomMore : objectZoomLess) : button).focus();
