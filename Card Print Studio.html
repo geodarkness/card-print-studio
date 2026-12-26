@@ -326,7 +326,7 @@
           </select>
         </label>
         <button id="download-jpg" type="button" disabled>Download JPG</button>
-        <span>Open a page to download it individually. Images are 300 DPI; multiple images download as a ZIP file.</span>
+        <span>Images are named by group, page number, and side; back pages omit the page number unless the front page has multiple groups, in which case both sides use Combined-page-side names. Multiple images download as a ZIP file.</span>
       </div>
       <p id="error" class="error" role="alert"></p>
     </section>
@@ -516,7 +516,7 @@
           <li>Select JPG / PNG Download at the top and choose a format.</li>
           <li>Choose all pages or the current page, and the current side or both sides. Then select Download.</li>
           <li>Empty templates download with cutting guides, just like empty printed pages.</li>
-          <li>Images are 300 DPI. Multiple images download as one ZIP file.</li>
+          <li>Images are 300 DPI and named by group, page number, and side. Back pages omit the page number unless the front page has multiple groups; then both sides use Combined-page-side names. Multiple images download as one ZIP file.</li>
         </ul>
         <h3>Save and open a project</h3>
         <ul>
@@ -695,7 +695,7 @@
         'Both sides': 'Και οι δύο όψεις',
         'Download JPG': 'Λήψη JPG',
         'Download PNG': 'Λήψη PNG',
-        'Open a page to download it individually. Images are 300 DPI; multiple images download as a ZIP file.': 'Άνοιξε μια σελίδα για μεμονωμένη λήψη. Οι εικόνες είναι 300 DPI· πολλές εικόνες λαμβάνονται ως αρχείο ZIP.',
+        'Images are named by group, page number, and side; back pages omit the page number unless the front page has multiple groups, in which case both sides use Combined-page-side names. Multiple images download as a ZIP file.': 'Τα ονόματα των εικόνων περιλαμβάνουν ομάδα, αριθμό σελίδας και όψη· οι πίσω όψεις δεν έχουν αριθμό σελίδας, εκτός αν η μπροστινή σελίδα έχει πολλές ομάδες, οπότε και οι δύο όψεις ονομάζονται Combined-σελίδα-όψη. Πολλές εικόνες λαμβάνονται ως αρχείο ZIP.',
         'Add front images and name their group. In Back view, choose the group and upload its back.': 'Πρόσθεσε μπροστινές εικόνες και ονόμασε την ομάδα τους. Στην πίσω όψη, επίλεξε την ομάδα και ανέβασε την πίσω εικόνα της.',
         'Print settings: match the paper size, use 100% scale and no margins.': 'Ρυθμίσεις εκτύπωσης: επίλεξε το αντίστοιχο μέγεθος χαρτιού, κλίμακα 100% και χωρίς περιθώρια.',
         'Step-by-step guide': 'Οδηγός βήμα προς βήμα',
@@ -781,7 +781,7 @@
         'Select JPG / PNG Download at the top and choose a format.': 'Επίλεξε «Λήψη JPG / PNG» στο επάνω μέρος και διάλεξε μορφή.',
         'Choose all pages or the current page, and the current side or both sides. Then select Download.': 'Επίλεξε όλες τις σελίδες ή την τρέχουσα σελίδα, και την τρέχουσα όψη ή και τις δύο. Έπειτα πάτησε Λήψη.',
         'Empty templates download with cutting guides, just like empty printed pages.': 'Τα κενά πρότυπα λαμβάνονται με οδηγούς κοπής, όπως και οι κενές εκτυπωμένες σελίδες.',
-        'Images are 300 DPI. Multiple images download as one ZIP file.': 'Οι εικόνες είναι 300 DPI. Πολλές εικόνες λαμβάνονται μαζί σε ένα αρχείο ZIP.',
+        'Images are 300 DPI and named by group, page number, and side. Back pages omit the page number unless the front page has multiple groups; then both sides use Combined-page-side names. Multiple images download as one ZIP file.': 'Οι εικόνες είναι 300 DPI και ονομάζονται με βάση την ομάδα, τον αριθμό σελίδας και την όψη. Οι πίσω όψεις δεν έχουν αριθμό σελίδας, εκτός αν η μπροστινή σελίδα έχει πολλές ομάδες· τότε και οι δύο όψεις ονομάζονται Combined-σελίδα-όψη. Πολλές εικόνες λαμβάνονται μαζί σε ένα αρχείο ZIP.',
         'Save and open a project': 'Αποθήκευση και άνοιγμα έργου',
         'Save project downloads a file containing your images, pages, backs and settings.': 'Η «Αποθήκευση έργου» κατεβάζει ένα αρχείο με τις εικόνες, τις σελίδες, τις πίσω όψεις και τις ρυθμίσεις σου.',
         'Use Open project to restore it later or on another computer. Opening a project replaces the current one.': 'Χρησιμοποίησε το «Άνοιγμα έργου» για να το επαναφέρεις αργότερα ή σε άλλον υπολογιστή. Το άνοιγμα αντικαθιστά το τρέχον έργο.',
@@ -2464,6 +2464,25 @@
         setTimeout(() => URL.revokeObjectURL(url), 60000);
       }
 
+      function imageDownloadName(pageIndex, pageSide, format) {
+        const sheet = sheets[pageIndex];
+        const frontGroups = new Set(sheet.slots.map(card => card?.group?.name).filter(Boolean));
+        const sideName = pageSide === 'front' ? 'Front' : 'Back';
+        if (frontGroups.size > 1) return `Combined-${pageIndex + 1}-${sideName}.${format}`;
+        const groupsOnPage = [...new Set(sheet.slots.map((card, position) => {
+          const displayed = pageSide === 'back' ? backSlot(sheet, position) : card;
+          return displayed?.group?.name;
+        }).filter(Boolean))];
+        const groupName = groupsOnPage.length ? groupsOnPage.join('-') : 'Ungrouped';
+        const safeGroupName = groupName
+          .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-')
+          .replace(/\s+/g, ' ')
+          .replace(/[. ]+$/g, '')
+          .trim() || 'ungrouped';
+        const pageNumber = pageSide === 'front' ? `-${pageIndex + 1}` : '';
+        return `${safeGroupName}${pageNumber}-${sideName}.${format}`;
+      }
+
       async function makeProjectFile() {
         const assets = [];
         const assetIds = new Map();
@@ -2815,7 +2834,7 @@
           for (const pageSide of selectedSides) {
             for (const pageIndex of pageSide === 'back' ? backIndices : indices) {
               const blob = await renderImage(pageIndex, pageSide, images, format);
-              files.push({ name: `page-${pageIndex + 1}-${pageSide}.${format}`, blob });
+              files.push({ name: imageDownloadName(pageIndex, pageSide, format), blob });
             }
           }
           const multiple = files.length > 1;
