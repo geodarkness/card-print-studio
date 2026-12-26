@@ -176,7 +176,8 @@
     }
     .sheet-tile .open-page:hover, .sheet-tile .open-page:focus-visible { background: transparent; border-color: #56c5f6; }
     .sheet-caption { height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #bdd0e2; font-size: 12px; font-weight: 600; }
-    .rotate-page-images { margin-top: 3px; }
+    .sheet-actions { display: flex; justify-content: center; gap: 4px; margin-top: 3px; }
+    .sheet-actions button { padding: 4px 6px; font-size: 11px; }
     .page {
       position: relative;
       width: var(--paper-width, 210mm);
@@ -257,7 +258,7 @@
             <div class="brand-heading">
               <h1>Card Print Studio</h1>
               <!-- Increment the version whenever this file changes; after 0.2.9 use 0.3.0. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.2.4</span></span>
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.2.6</span></span>
               <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
             </div>
             <small>Cards, tokens and boards</small>
@@ -267,7 +268,7 @@
           <label class="upload"><span id="import-label">Add front images</span>
             <input id="images" type="file" accept="image/*" multiple>
           </label>
-          <button id="add-page" type="button" aria-label="Add a new page for the next image group" title="Add a new page for the next image group">Add new page</button>
+          <button id="add-page" type="button" aria-label="Add a new first page for the next group of images" title="Add a new first page for the next group of images">Add new page</button>
           <button id="print" type="button" aria-label="Print front pages" title="Print front pages" disabled>Print front pages</button>
           <button id="print-back" type="button" aria-label="Print back pages" title="Print back pages" disabled>Print back pages</button>
           <button id="clear" type="button" title="Remove all pages and images" disabled>Clear project</button>
@@ -451,6 +452,7 @@
           <li>Images fill empty slots on the open page, or on the last page in the overview. Extra pages are created when needed.</li>
           <li>Select a page to edit it. Use the arrows to navigate or Back to all pages to return.</li>
           <li>Select Add new page before adding a new image group to make its images start on a fresh page. The new page becomes active.</li>
+          <li>Use Remove page below a page preview to delete that page and its images. If it is the last page, a blank starter page remains.</li>
           <li>Select a slot to choose or remove an image. In Back view, you can also restore its group back.</li>
           <li>Use ↻ 90° in the slot options to rotate only that image. Its other side stays unchanged.</li>
           <li>For cards, use the zoom controls in the slot options to adjust only that image. Front and back zoom are independent.</li>
@@ -538,6 +540,16 @@
         <div class="dialog-buttons">
           <button type="submit" value="cancel">Cancel</button>
           <button type="submit" value="confirm">Continue</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="remove-page-dialog" class="group-dialog" aria-labelledby="remove-page-title" aria-describedby="remove-page-description">
+      <form method="dialog">
+        <strong id="remove-page-title">Remove page?</strong>
+        <p id="remove-page-description"></p>
+        <div class="dialog-buttons">
+          <button type="submit" value="cancel">Cancel</button>
+          <button type="submit" value="confirm">Remove page</button>
         </div>
       </form>
     </dialog>
@@ -697,7 +709,7 @@
         'Download PNG': 'Λήψη PNG',
         'Images are named by group, page number, and side; back pages omit the page number unless the front page has multiple groups, in which case both sides use Combined-page-side names. Multiple images download as a ZIP file.': 'Τα ονόματα των εικόνων περιλαμβάνουν ομάδα, αριθμό σελίδας και όψη· οι πίσω όψεις δεν έχουν αριθμό σελίδας, εκτός αν η μπροστινή σελίδα έχει πολλές ομάδες, οπότε και οι δύο όψεις ονομάζονται Combined-σελίδα-όψη. Πολλές εικόνες λαμβάνονται ως αρχείο ZIP.',
         'Add front images and name their group. In Back view, choose the group and upload its back. To start the next image group on a fresh page, select Add new page before adding its images.': 'Πρόσθεσε μπροστινές εικόνες και ονόμασε την ομάδα τους. Στην πίσω όψη, επίλεξε την ομάδα και ανέβασε την πίσω εικόνα της. Για να ξεκινήσεις την επόμενη ομάδα εικόνων σε νέα σελίδα, επίλεξε «Νέα σελίδα» πριν προσθέσεις τις εικόνες της.',
-        'Add a new page for the next image group': 'Πρόσθεσε νέα σελίδα για την επόμενη ομάδα εικόνων',
+        'Add a new first page for the next group of images': 'Πρόσθεσε μια νέα πρώτη σελίδα για την επόμενη ομάδα εικόνων',
         'Print settings: match the paper size, use 100% scale and no margins.': 'Ρυθμίσεις εκτύπωσης: επίλεξε το αντίστοιχο μέγεθος χαρτιού, κλίμακα 100% και χωρίς περιθώρια.',
         'Step-by-step guide': 'Οδηγός βήμα προς βήμα',
         'Close': 'Κλείσιμο',
@@ -710,6 +722,7 @@
         'Images fill empty slots on the open page, or on the last page in the overview. Extra pages are created when needed.': 'Οι εικόνες γεμίζουν τις κενές θέσεις της ανοιχτής ή της τελευταίας σελίδας στην προβολή όλων των σελίδων. Όταν χρειάζεται, δημιουργούνται επιπλέον σελίδες.',
         'Select a page to edit it. Use the arrows to navigate or Back to all pages to return.': 'Επίλεξε μια σελίδα για επεξεργασία. Χρησιμοποίησε τα βέλη για πλοήγηση ή την «Επιστροφή σε όλες τις σελίδες» για να επιστρέψεις.',
         'Select Add new page before adding a new image group to make its images start on a fresh page. The new page becomes active.': 'Επίλεξε «Νέα σελίδα» πριν προσθέσεις μια νέα ομάδα εικόνων, ώστε οι εικόνες της να ξεκινήσουν σε καθαρή σελίδα. Η νέα σελίδα γίνεται ενεργή.',
+        'Use Remove page below a page preview to delete that page and its images. If it is the last page, a blank starter page remains.': 'Χρησιμοποίησε την «Αφαίρεση σελίδας» κάτω από την προεπισκόπηση για να διαγράψεις τη σελίδα και τις εικόνες της. Αν είναι η τελευταία σελίδα, θα παραμείνει μία κενή αρχική σελίδα.',
         'Select a slot to choose or remove an image. In Back view, you can also restore its group back.': 'Επίλεξε μια θέση για να ορίσεις ή να αφαιρέσεις μια εικόνα. Στην πίσω όψη μπορείς επίσης να επαναφέρεις την πίσω εικόνα της ομάδας.',
         'Use ↻ 90° in the slot options to rotate only that image. Its other side stays unchanged.': 'Χρησιμοποίησε το ↻ 90° στις επιλογές της θέσης για να περιστρέψεις μόνο αυτή την εικόνα. Η άλλη όψη της παραμένει αμετάβλητη.',
         'For cards, use the zoom controls in the slot options to adjust only that image. Front and back zoom are independent.': 'Για κάρτες, χρησιμοποίησε τα χειριστήρια ζουμ στις επιλογές της θέσης για να ρυθμίσεις μόνο αυτή την εικόνα. Το ζουμ της μπροστινής και της πίσω όψης είναι ανεξάρτητο.',
@@ -866,6 +879,11 @@
         'empty': 'κενή',
         'Slot {position}: {description}': 'Θέση {position}: {description}',
         'Edit page {page}': 'Επεξεργασία σελίδας {page}',
+        'Remove page': 'Αφαίρεση σελίδας',
+        'Remove page?': 'Αφαίρεση σελίδας;',
+        'Remove page {page}': 'Αφαίρεση σελίδας {page}',
+        'Remove page {page}? Its images will also be removed. If it is the last page, a blank starter page will remain.': 'Να αφαιρεθεί η σελίδα {page}; Οι εικόνες της θα αφαιρεθούν επίσης. Αν είναι η τελευταία σελίδα, θα παραμείνει μία κενή αρχική σελίδα.',
+        'Unable to open the page removal confirmation: {error}': 'Δεν ήταν δυνατό το άνοιγμα της επιβεβαίωσης αφαίρεσης σελίδας: {error}',
         'Page {page} · {kind}': 'Σελίδα {page} · {kind}',
         '{count} {images} on {pages} {pageWord}.': '{count} {images} σε {pages} {pageWord}.',
         'image': 'εικόνα',
@@ -954,6 +972,49 @@
           if (Object.prototype.hasOwnProperty.call(greek, original)) attributes.push({ element, attribute, original });
         }
       }
+
+      function confirmRemovePage(pageIndex) {
+        removePageDescription.textContent = t(
+          'Remove page {page}? Its images will also be removed. If it is the last page, a blank starter page will remain.',
+          { page: pageIndex + 1 }
+        );
+        removePageDialog.returnValue = '';
+        return new Promise(resolve => {
+          const onClose = () => resolve(removePageDialog.returnValue === 'confirm');
+          removePageDialog.addEventListener('close', onClose, { once: true });
+          try {
+            removePageDialog.showModal();
+          } catch (reason) {
+            removePageDialog.removeEventListener('close', onClose);
+            showError(error, () => t('Unable to open the page removal confirmation: {error}', { error: errorMessage(reason) }));
+            resolve(false);
+          }
+        });
+      }
+
+      function removePageAt(pageIndex) {
+        if (!Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= sheets.length) return;
+        const [removed] = sheets.splice(pageIndex, 1);
+        for (const card of removed.slots) {
+          if (!card) continue;
+          URL.revokeObjectURL(card.url);
+          if (card.back) URL.revokeObjectURL(card.back.url);
+        }
+        for (const back of removed.emptyBacks) if (back?.back) URL.revokeObjectURL(back.back.url);
+        for (const sheet of sheets) {
+          for (const card of sheet.slots) {
+            if (!card?.returnPath) continue;
+            card.returnPath = card.returnPath.filter(entry => entry.sheet !== removed);
+            if (!card.returnPath.length) delete card.returnPath;
+          }
+        }
+        if (!sheets.length) sheets.push(makeSheet(defaults.cards));
+        removeUnusedGroups();
+        activePage = null;
+        selectedSlot = null;
+        clearError(error);
+        render();
+      }
       const input = document.getElementById('images');
       const importControl = input.closest('.upload');
       const importLabel = document.getElementById('import-label');
@@ -998,6 +1059,8 @@
       const printPaperDialog = document.getElementById('print-paper-dialog');
       const printPaperChoice = document.getElementById('print-paper-choice');
       const printPaperStyle = document.getElementById('print-paper-style');
+      const removePageDialog = document.getElementById('remove-page-dialog');
+      const removePageDescription = document.getElementById('remove-page-description');
       const backPagesDialog = document.getElementById('back-pages-dialog');
       const backPagesDescription = document.getElementById('back-pages-description');
       const backPreviewStatus = document.getElementById('back-preview-status');
@@ -1836,6 +1899,8 @@
           const open = document.createElement('button');
           const caption = document.createElement('div');
           const rotate = document.createElement('button');
+          const actions = document.createElement('div');
+          const removePageButton = document.createElement('button');
           tile.className = 'sheet-tile';
           tile.dataset.paperSize = sheet.paperSize;
           sheetPreview.className = 'sheet-preview';
@@ -1865,8 +1930,19 @@
             render();
             preview.querySelectorAll('.rotate-page-images')[pageIndex].focus({ preventScroll: true });
           });
+          actions.className = 'sheet-actions';
+          removePageButton.type = 'button';
+          removePageButton.textContent = t('Remove page');
+          removePageButton.disabled = loading || templateDirty || printInProgress;
+          removePageButton.setAttribute('aria-label', t('Remove page {page}', { page: pageIndex + 1 }));
+          removePageButton.title = t('Remove page {page}', { page: pageIndex + 1 });
+          removePageButton.addEventListener('click', async () => {
+            if (loading || templateDirty || printInProgress) return;
+            if (await confirmRemovePage(pageIndex)) removePageAt(pageIndex);
+          });
+          actions.append(rotate, removePageButton);
           sheetPreview.append(createPage(pageIndex, false, side, previewSheet), open);
-          tile.append(sheetPreview, caption, rotate);
+          tile.append(sheetPreview, caption, actions);
           preview.appendChild(tile);
         });
 
