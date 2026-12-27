@@ -288,7 +288,7 @@
             <div class="brand-heading">
               <h1>Card Print Studio</h1>
               <!-- Increment the version whenever this file changes. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.3.0</span></span>
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.3.1</span></span>
               <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
             </div>
             <small>Cards, tokens and boards</small>
@@ -298,7 +298,7 @@
           <label class="upload"><span id="import-label">Add front images</span>
             <input id="images" type="file" accept="image/*" multiple>
           </label>
-          <button id="add-page" type="button" aria-label="Add a new first page for the next group of images" title="Add a new first page for the next group of images">Add new page</button>
+          <button id="add-page" type="button" aria-label="Add a new page with these component settings" title="Add a new page with these component settings">Add new page</button>
           <button id="print" type="button" aria-label="Print front pages" title="Print front pages" disabled>Print front pages</button>
           <button id="print-back" type="button" aria-label="Print back pages" title="Print back pages" disabled>Print back pages</button>
           <button id="clear" type="button" title="Remove all pages and images" disabled>Clear project</button>
@@ -328,13 +328,13 @@
           </div>
         </div>
       </div>
-      <p class="help">Choose or create a group, set its paper size, template and size, then add images. Groups with matching settings can share pages. <span class="print-settings">Print settings: match the paper size, use 100% scale and no margins.</span></p>
+      <p class="help">Choose or create components, set the paper size, template and size, then add images and name their group. <span class="print-settings">Print settings: match the paper size, use 100% scale and no margins.</span></p>
       <p id="status" role="status" aria-live="polite">No images selected.</p>
-      <div class="project-controls" role="group" aria-label="Image group">
-        <label>Group
-          <select id="work-group"><option value="">Choose a group</option></select>
+      <div class="project-controls" role="group" aria-label="Components">
+        <label>Components
+          <select id="work-group"><option value="">Choose components</option></select>
         </label>
-        <button id="new-group" type="button">New group</button>
+        <button id="new-group" type="button">New components</button>
         <span id="group-workflow-status" role="status"></span>
       </div>
       <div class="project-controls" role="group" aria-label="Project files">
@@ -405,8 +405,6 @@
         <button id="use-shared" type="button" hidden>Use group back for selected slot</button>
         <span id="selection">Select an image or empty slot.</span>
         <div class="template-controls">
-          <button id="back-group-setup" type="button" hidden>Previous setup step</button>
-          <button id="confirm-group-setup" type="button" hidden>Confirm group setup</button>
           <label>Paper size
             <select id="paper-size">
               <option value="A5">A5 (148 × 210 mm)</option>
@@ -485,14 +483,14 @@
         </ul>
         <h3>Add front images</h3>
         <ul>
-          <li>Create or choose a group. For a new group, confirm its paper size, template and object size before adding images.</li>
+          <li>Choose or create components, then set the paper size, template and object size. When adding images, name their group, such as Mission cards or Action cards.</li>
           <li>In the page overview, use Add more to this layout to add a new or existing group with the same settings.</li>
         </ul>
         <h3>Arrange and open pages</h3>
         <ul>
           <li>Images fill empty slots on the open page, or the last matching page in the overview. Extra pages are created when needed.</li>
           <li>Select a page to edit it. Use the arrows to navigate or Back to all pages to return.</li>
-          <li>Select Add new page to start adding images on a fresh page with the selected group's settings.</li>
+          <li>Select Add new page to start adding images on a fresh page with the selected component settings.</li>
           <li>Use Remove page below a page preview to delete that page and its images. If it is the last page, a blank starter page remains.</li>
           <li>Select a slot to choose or remove an image. In Back view, you can also restore its group back.</li>
           <li>Use ↻ 90° in the slot options to rotate only that image. Its other side stays unchanged.</li>
@@ -504,9 +502,9 @@
           <li>Choose A5, A4, A3 or A2 paper for the open page. Mixed paper sizes print in separate jobs.</li>
           <li>Open a page and choose Cards, Circular tokens, Boards or Custom shape under Template.</li>
           <li>For cards, choose a standard size or enter custom dimensions for the open page.</li>
-          <li>Boards start at the full printable size with 7 mm margins. Changing the number per page resizes the boards to fit while approximately keeping their proportions; select Apply template to confirm.</li>
+          <li>Boards start at the full printable size with 7 mm margins. Changing the number per page resizes the boards to fit while approximately keeping their proportions.</li>
           <li>When adding a board image, choose whether to fit it in its slot or split it across two pages. For splitting, use one full-page board, position the image and select Apply split.</li>
-          <li>For tokens and boards, enter the dimensions and number per page, then select Apply template. For custom shapes, set the size and number per page.</li>
+          <li>For tokens, boards and custom shapes, enter the dimensions and number per page.</li>
           <li>Use Fill template on an empty page to add as many positions as fit. The template may rotate to fit more.</li>
           <li>Use Rotate template on an empty page to rotate rectangular slots and fill the page again. Circular slots do not need rotation.</li>
         </ul>
@@ -766,11 +764,18 @@
         'Help': 'Βοήθεια',
         'Suggested next step': 'Προτεινόμενο επόμενο βήμα',
         'Language': 'Γλώσσα',
-        'Choose or create a group, set its paper size, template and size, then add images. Groups with matching settings can share pages.': 'Επίλεξε ή δημιούργησε μια ομάδα, όρισε μέγεθος χαρτιού, πρότυπο και διαστάσεις και πρόσθεσε εικόνες. Ομάδες με ίδιες ρυθμίσεις μπορούν να μοιράζονται σελίδες.',
-        'Create or choose a group. For a new group, confirm its paper size, template and object size before adding images.': 'Δημιούργησε ή επίλεξε ομάδα. Για νέα ομάδα, επιβεβαίωσε το μέγεθος χαρτιού, το πρότυπο και το μέγεθος αντικειμένου πριν προσθέσεις εικόνες.',
+        'Choose or create components, set the paper size, template and size, then add images and name their group.': 'Επίλεξε ή δημιούργησε components, όρισε μέγεθος χαρτιού, πρότυπο και διαστάσεις και πρόσθεσε εικόνες δίνοντας όνομα στην ομάδα τους.',
+        'Choose or create components, then set the paper size, template and object size. When adding images, name their group, such as Mission cards or Action cards.': 'Επίλεξε ή δημιούργησε components και όρισε μέγεθος χαρτιού, πρότυπο και διαστάσεις. Όταν προσθέτεις εικόνες, δώσε όνομα στην ομάδα τους, όπως κάρτες Mission ή Action.',
+        'Components': 'Components',
+        'New components': 'Νέα components',
+        'Choose components': 'Επίλεξε components',
+        'Choose or create components first.': 'Επίλεξε ή δημιούργησε πρώτα components.',
+        'Set the layout, then add images.': 'Όρισε τη διάταξη και πρόσθεσε εικόνες.',
+        'Finish setting up the components before adding images.': 'Ολοκλήρωσε τις ρυθμίσεις των components πριν προσθέσεις εικόνες.',
+        'Add a new page with these component settings': 'Πρόσθεσε νέα σελίδα με αυτές τις ρυθμίσεις component',
         'In the page overview, use Add more to this layout to add a new or existing group with the same settings.': 'Στην προβολή σελίδων, χρησιμοποίησε την προσθήκη στο ίδιο πρότυπο για νέα ή υπάρχουσα ομάδα με τις ίδιες ρυθμίσεις.',
         'Images fill empty slots on the open page, or the last matching page in the overview. Extra pages are created when needed.': 'Οι εικόνες γεμίζουν τις κενές θέσεις της ανοιχτής σελίδας ή της τελευταίας σελίδας με ίδιες ρυθμίσεις. Δημιουργούνται επιπλέον σελίδες όταν χρειάζεται.',
-        "Select Add new page to start adding images on a fresh page with the selected group's settings.": 'Επίλεξε «Νέα σελίδα» για προσθήκη εικόνων σε καθαρή σελίδα με τις ρυθμίσεις της επιλεγμένης ομάδας.',
+        'Select Add new page to start adding images on a fresh page with the selected component settings.': 'Επίλεξε «Νέα σελίδα» για προσθήκη εικόνων σε καθαρή σελίδα με τις επιλεγμένες ρυθμίσεις component.',
         'When adding a board image, choose whether to fit it in its slot or split it across two pages. For splitting, use one full-page board, position the image and select Apply split.': 'Όταν προσθέτεις εικόνα ταμπλό, επίλεξε αν θα χωρέσει στη θέση ή θα χωριστεί σε δύο σελίδες. Για διαχωρισμό, όρισε ένα ταμπλό πλήρους σελίδας, τοποθέτησε την εικόνα και επίλεξε «Εφαρμογή διαχωρισμού».',
         'In an open page, drag a corner arrow to resize matching pages while keeping proportions and quantity. For split boards, this resizes only that image across both pages.': 'Σε ανοιχτή σελίδα, σύρε ένα γωνιακό βέλος για αλλαγή μεγέθους στις σελίδες με ίδιες ρυθμίσεις, διατηρώντας αναλογίες και ποσότητα. Στα χωρισμένα ταμπλό αλλάζει μόνο η συγκεκριμένη εικόνα στις δύο σελίδες.',
         'Remove split boards before resizing the shared board layout.': 'Αφαίρεσε τα χωρισμένα ταμπλό πριν αλλάξεις το μέγεθος του κοινού προτύπου ταμπλό.',
@@ -847,8 +852,8 @@
         'Update checks are unavailable for local files.': 'Ο έλεγχος ενημερώσεων δεν είναι διαθέσιμος για τοπικά αρχεία.',
         'Update checks require an HTTP or HTTPS page.': 'Ο έλεγχος ενημερώσεων απαιτεί σελίδα HTTP ή HTTPS.',
         'Update checks are unavailable while a service worker controls this page.': 'Ο έλεγχος ενημερώσεων δεν είναι διαθέσιμος όσο η σελίδα ελέγχεται από service worker.',
-        'For tokens and boards, enter the dimensions and number per page, then select Apply template. For custom shapes, set the size and number per page.': 'Για μάρκες και ταμπλό, όρισε τις διαστάσεις και τον αριθμό ανά σελίδα και επίλεξε «Εφαρμογή προτύπου». Για προσαρμοσμένα σχήματα, όρισε το μέγεθος και τον αριθμό ανά σελίδα.',
-        'Boards start at the full printable size with 7 mm margins. Changing the number per page resizes the boards to fit while approximately keeping their proportions; select Apply template to confirm.': 'Τα ταμπλό ξεκινούν στο μέγιστο μέγεθος με περιθώρια 7 mm. Αλλάζοντας τον αριθμό ανά σελίδα, τα ταμπλό προσαρμόζονται ώστε να χωρούν, διατηρώντας κατά προσέγγιση τις αναλογίες τους· επίλεξε «Εφαρμογή προτύπου» για επιβεβαίωση.',
+        'For tokens, boards and custom shapes, enter the dimensions and number per page.': 'Για μάρκες, ταμπλό και προσαρμοσμένα σχήματα, όρισε τις διαστάσεις και τον αριθμό ανά σελίδα.',
+        'Boards start at the full printable size with 7 mm margins. Changing the number per page resizes the boards to fit while approximately keeping their proportions.': 'Τα ταμπλό ξεκινούν στο μέγιστο μέγεθος με περιθώρια 7 mm. Αλλάζοντας τον αριθμό ανά σελίδα, τα ταμπλό προσαρμόζονται ώστε να χωρούν, διατηρώντας κατά προσέγγιση τις αναλογίες τους.',
         'When adding a board image, choose whether to fit the whole image in its slot or split it across two pages. For splitting, use one board per page, drag the image into position and select Apply split. Use Position split board to adjust it later. Remove a split image before changing its paper size or template.': 'Όταν προσθέτεις εικόνα ταμπλό, επίλεξε αν θα χωρέσει ολόκληρη στη θέση της ή θα χωριστεί σε δύο σελίδες. Για διαχωρισμό, όρισε ένα ταμπλό ανά σελίδα, σύρε την εικόνα στη θέση της και επίλεξε «Εφαρμογή διαχωρισμού». Για αλλαγές αργότερα, χρησιμοποίησε τη «Θέση χωρισμένου ταμπλό». Αφαίρεσε μια χωρισμένη εικόνα πριν αλλάξεις το μέγεθος χαρτιού ή το πρότυπό της.',
         'Position split board': 'Θέση χωρισμένου ταμπλό',
         'Remove this split image to change its paper size or template.': 'Αφαίρεσε αυτή τη χωρισμένη εικόνα για να αλλάξεις το μέγεθος χαρτιού ή το πρότυπό της.',
@@ -1176,8 +1181,6 @@
       const workGroupSelect = document.getElementById('work-group');
       const newGroupButton = document.getElementById('new-group');
       const groupWorkflowStatus = document.getElementById('group-workflow-status');
-      const confirmGroupSetup = document.getElementById('confirm-group-setup');
-      const backGroupSetup = document.getElementById('back-group-setup');
       const backGroupControls = document.getElementById('back-group-controls');
       const groupBackControl = document.getElementById('group-back-control');
       const groupBackInput = document.getElementById('group-back');
@@ -1377,6 +1380,13 @@
           layout.rotationTurns, layout.columns, layout.rows]);
       }
 
+      function layoutLabel(sheet) {
+        return t('{paper} · {kind} · {width} × {height} mm · {count} per page', {
+          paper: sheet.paperSize, kind: t(names[sheet.template.kind]),
+          width: sheet.template.width, height: sheet.template.height, count: sheet.template.count
+        });
+      }
+
       function sheetForSetup(setup) {
         const sheet = makeSheet(setup.template, setup.paperSize);
         sheet.layoutTurns = setup.layoutTurns;
@@ -1410,8 +1420,9 @@
             activePage = sheets.length - 1;
           } else {
             activePage = sheets.indexOf(current);
+            setupDraftSheet = current;
           }
-          setupStage = 1;
+          setupStage = 3;
         } else {
           const key = layoutKey(group.setup);
           let index = -1;
@@ -1437,8 +1448,9 @@
         render();
       }
 
-      function chooseGroupName() {
-        groupSuggestions.replaceChildren(...groups.map(group => {
+      function chooseGroupName(setup) {
+        groupSuggestions.replaceChildren(...groups.filter(group => !group.setup
+          || layoutKey(group.setup) === layoutKey(setup)).map(group => {
           const option = document.createElement('option');
           option.value = group.name;
           return option;
@@ -1459,61 +1471,63 @@
         });
       }
 
-      newGroupButton.addEventListener('click', async () => {
-        const name = await chooseGroupName();
-        if (name) selectWorkGroup(getGroup(name));
+      newGroupButton.addEventListener('click', () => {
+        selectWorkGroup({ id: null, name: '', back: null, setup: null });
       });
 
       workGroupSelect.addEventListener('change', () => {
-        const group = groups.find(item => String(item.id) === workGroupSelect.value) || null;
+        const group = groups.find(item => item.setup && layoutKey(item.setup) === workGroupSelect.value) || null;
         selectWorkGroup(group);
       });
 
-      confirmGroupSetup.addEventListener('click', () => {
-        if (!workGroup || activePage === null || setupStage < 1 || setupStage > 3) return;
-        if (setupStage === 1) {
-          if (templateDirty) return;
-          setupStage = 2;
-        } else if (setupStage === 2) {
-          if (templateKind.value !== 'shapes' && templateDirty) {
-            applyTemplate(false, false, 0, templateKind.value === 'boards' ? null : undefined);
-            if (templateDirty) return;
-          }
-          setupStage = 3;
-        } else {
-          if (templateDirty) {
-            applyTemplate();
-            if (templateDirty) return;
-          }
-          workGroup.setup = sheetSetup(sheets[activePage]);
-          setupStage = 4;
-          if (setupDraftSheet) {
-            const key = layoutKey(workGroup.setup);
-            let target = null;
-            for (let index = sheets.length - 1; index >= 0; index--) {
-              const candidate = sheets[index];
-              if (candidate !== setupDraftSheet && layoutKey(candidate) === key && candidate.slots.includes(null)) {
-                target = candidate;
-                break;
-              }
-            }
-            if (target) {
-              const draftIndex = sheets.indexOf(setupDraftSheet);
-              if (draftIndex >= 0) sheets.splice(draftIndex, 1);
-              activePage = sheets.indexOf(target);
-              loadTemplateEditor();
-            }
-            setupDraftSheet = null;
+      function commitGroupSetup(group, setup, sheet = null, card = null) {
+        if (!group.setup) group.setup = setup;
+        if (group === workGroup && setupStage === 3) setupStage = 4;
+        if (sheet && card && sheet === setupDraftSheet && !card.boardTile) {
+          const target = [...sheets].reverse().find(candidate => candidate !== sheet
+            && layoutKey(candidate) === layoutKey(setup) && candidate.slots.includes(null));
+          if (target) {
+            const position = target.slots.indexOf(null);
+            if (target.emptyBacks[position]?.back) URL.revokeObjectURL(target.emptyBacks[position].back.url);
+            target.emptyBacks[position] = null;
+            target.slots[position] = card;
+            sheet.slots[sheet.slots.indexOf(card)] = null;
+            sheets.splice(sheets.indexOf(sheet), 1);
+            activePage = sheets.indexOf(target);
+            sheet = target;
+            loadTemplateEditor();
           }
         }
+        setupDraftSheet = null;
+        return sheet;
+      }
+
+      function groupMatchesSheet(group, sheet) {
+        return !!group && (setupStage === 3 && group === workGroup && sheet === sheets[activePage]
+          || !!group.setup && layoutKey(group.setup) === layoutKey(sheet));
+      }
+
+      async function groupForUpload(setup) {
+        const name = await chooseGroupName(setup);
+        if (!name) return null;
+        const existing = groups.find(group => group.name.toLowerCase() === name.toLowerCase());
+        if (existing?.setup && layoutKey(existing.setup) !== layoutKey(setup)) {
+          showError(error, () => t('The selected group uses different page settings.'));
+          return null;
+        }
+        return existing || getGroup(name);
+      }
+
+      function activatePage(index) {
+        activePage = index;
+        const key = layoutKey(sheets[index]);
+        workGroup = groups.find(group => group.setup && layoutKey(group.setup) === key) || null;
+        setupStage = workGroup ? 4 : 0;
+        setupDraftSheet = null;
+        selectedSlot = null;
+        loadTemplateEditor();
         render();
-      });
-      backGroupSetup.addEventListener('click', () => {
-        if (setupStage > 1 && setupStage < 4 && !templateDirty) {
-          setupStage--;
-          render();
-        }
-      });
+      }
 
       groupForm.addEventListener('submit', event => {
         if (!groupName.value.trim()) {
@@ -2285,7 +2299,7 @@
 
       function updateNextSteps() {
         const hints = [
-          [newGroupButton, newGroupButton], [workGroupSelect, workGroupSelect], [confirmGroupSetup, confirmGroupSetup],
+          [newGroupButton, newGroupButton], [workGroupSelect, workGroupSelect],
           [importControl, input], [frontViewButton, frontViewButton], [backViewButton, backViewButton],
           [groupSelectControl, groupSelect], [groupBackControl, groupBackInput],
           [printButton, printButton], [printBackButton, printBackButton],
@@ -2307,10 +2321,6 @@
         if (!workGroup) {
           suggest(newGroupButton, newGroupButton);
           if (groups.length) suggest(workGroupSelect, workGroupSelect);
-          return;
-        }
-        if (setupStage > 0 && setupStage < 4) {
-          suggest(confirmGroupSetup, confirmGroupSetup);
           return;
         }
         if (templateDirty) {
@@ -2419,27 +2429,17 @@
             const heading = document.createElement('div');
             heading.className = 'mothergroup-heading';
             const label = document.createElement('strong');
-            label.textContent = t('{paper} · {kind} · {width} × {height} mm · {count} per page', {
-              paper: sheet.paperSize, kind: t(names[sheet.template.kind]),
-              width: sheet.template.width, height: sheet.template.height, count: sheet.slots.length
-            });
+            label.textContent = layoutLabel(sheet);
             heading.appendChild(label);
             if (groups.some(group => group.setup && layoutKey(group.setup) === key)) {
               const add = document.createElement('button');
               add.type = 'button';
               add.textContent = t('Add more to this layout');
               add.disabled = loading || templateDirty;
-              add.addEventListener('click', async () => {
-                const name = await chooseGroupName();
-                if (!name) return;
-                const existing = groups.find(group => group.name.toLowerCase() === name.toLowerCase());
-                if (existing?.setup && layoutKey(existing.setup) !== key) {
-                  showError(error, () => t('The selected group uses different page settings.'));
-                  return;
-                }
-                const group = existing || getGroup(name);
-                if (!group.setup) group.setup = sheetSetup(sheet);
+              add.addEventListener('click', () => {
+                const group = groups.find(item => item.setup && layoutKey(item.setup) === key);
                 selectWorkGroup(group);
+                input.click();
               });
               heading.appendChild(add);
             }
@@ -2466,10 +2466,7 @@
           open.disabled = loading || (workGroup && setupStage > 0 && setupStage < 4);
           open.setAttribute('aria-label', t('Edit page {page}', { page: pageIndex + 1 }));
           open.addEventListener('click', () => {
-            activePage = pageIndex;
-            selectedSlot = null;
-            loadTemplateEditor();
-            render();
+            activatePage(pageIndex);
           });
           caption.className = 'sheet-caption';
           caption.textContent = t('Page {page} · {kind}', { page: pageIndex + 1, kind: t(names[sheet.template.kind]) });
@@ -2507,22 +2504,20 @@
 
         const count = sheets.reduce((total, sheet) => total + sheet.slots.filter(Boolean).length, 0);
         const backOnlyCount = sheets.reduce((total, sheet) => total + sheet.emptyBacks.filter(Boolean).length, 0);
-        workGroupSelect.replaceChildren(new Option(t('Choose a group'), ''));
-        for (const group of groups) workGroupSelect.add(new Option(group.name, String(group.id)));
-        workGroupSelect.value = workGroup ? String(workGroup.id) : '';
+        workGroupSelect.replaceChildren(new Option(t('Choose components'), ''));
+        const componentLayouts = new Map(groups.filter(group => group.setup)
+          .map(group => [layoutKey(group.setup), group.setup]));
+        if (workGroup && setupStage === 3 && activePage !== null) {
+          const draft = sheets[activePage];
+          componentLayouts.set(layoutKey(draft), sheetSetup(draft));
+        }
+        for (const [key, setup] of componentLayouts) workGroupSelect.add(new Option(layoutLabel(setup), key));
+        const currentSetup = workGroup && (setupStage === 3 && activePage !== null ? sheets[activePage] : workGroup.setup);
+        workGroupSelect.value = currentSetup ? layoutKey(currentSetup) : '';
         workGroupSelect.disabled = loading || templateDirty;
         newGroupButton.disabled = loading || templateDirty;
-        groupWorkflowStatus.textContent = !workGroup ? t('Choose or create a group first.')
-          : setupStage === 1 ? t('Choose paper size, then confirm.')
-          : setupStage === 2 ? t('Choose a template, then confirm.')
-          : setupStage === 3 ? t('Set the size and quantity, then confirm.')
-          : t('Group: {group}', { group: workGroup.name });
-        confirmGroupSetup.hidden = !workGroup || setupStage < 1 || setupStage > 3 || activePage === null;
-        confirmGroupSetup.textContent = t(setupStage === 1 ? 'Confirm paper size'
-          : setupStage === 2 ? 'Confirm template' : 'Confirm size');
-        confirmGroupSetup.disabled = loading || (setupStage === 1 && templateDirty);
-        backGroupSetup.hidden = !workGroup || setupStage < 2 || setupStage > 3 || activePage === null;
-        backGroupSetup.disabled = loading || templateDirty;
+        groupWorkflowStatus.textContent = !workGroup ? t('Choose or create components first.')
+          : setupStage === 3 ? t('Set the layout, then add images.') : '';
         status.textContent = loading ? t(loadingMessage) : count
           ? t('{count} {images} on {pages} {pageWord}.', { count, images: t(count === 1 ? 'image' : 'images'), pages: sheets.length, pageWord: t(sheets.length === 1 ? 'page' : 'pages') })
           : backOnlyCount ? t('No front images selected.')
@@ -2559,10 +2554,12 @@
         backGroupControls.inert = side !== 'back';
         backGroupControls.setAttribute('aria-hidden', String(side !== 'back'));
         const previousGroup = groupSelect.value;
+        const componentGroups = currentSetup
+          ? groups.filter(group => group.setup && layoutKey(group.setup) === layoutKey(currentSetup)) : [];
         groupSelect.replaceChildren(new Option(t('Choose a group'), ''));
-        for (const group of groups) groupSelect.add(new Option(group.name, String(group.id)));
-        groupSelect.value = groups.some(group => String(group.id) === previousGroup)
-          ? previousGroup : groups.length === 1 ? String(groups[0].id) : '';
+        for (const group of componentGroups) groupSelect.add(new Option(group.name, String(group.id)));
+        groupSelect.value = componentGroups.some(group => String(group.id) === previousGroup)
+          ? previousGroup : '';
         const selectedGroup = groups.find(group => String(group.id) === groupSelect.value);
         groupBackName.hidden = !showBackLayout || Boolean(selectedGroup?.back);
         groupBackName.textContent = !selectedGroup ? t('Choose a group to set its back.')
@@ -2576,14 +2573,14 @@
         removeButton.textContent = t(side === 'back' ? 'Remove selected back image' : 'Remove selected front image');
         importLabel.textContent = t('Add front images');
         input.setAttribute('aria-label', t(activePage === null ? 'Add front images to the last page' : 'Add front images to this page'));
-        const groupReady = !!workGroup?.setup && setupStage === 4;
+        const groupReady = !!workGroup && (setupStage === 3 || setupStage === 4);
         input.disabled = loading || templateDirty || side === 'back' || !groupReady;
-        addPageButton.disabled = loading || templateDirty || !groupReady;
+        addPageButton.disabled = loading || templateDirty || setupStage !== 4;
         refreshPrintButtons();
-        clearButton.disabled = loading || templateDirty || (count === 0 && backOnlyCount === 0 && sheets.length === 1 && !groups.length);
+        clearButton.disabled = loading || templateDirty || (count === 0 && backOnlyCount === 0 && sheets.length === 1 && !groups.length && !workGroup);
         frontViewButton.disabled = backViewButton.disabled = loading || templateDirty;
-        groupSelect.disabled = loading || templateDirty || !groups.length;
-        groupBackInput.disabled = loading || templateDirty || !selectedGroup?.setup;
+        groupSelect.disabled = loading || templateDirty || !componentGroups.length;
+        groupBackInput.disabled = loading || templateDirty || !workGroup;
         clearGroupBackButton.disabled = loading || templateDirty || !selectedGroup?.back;
         const setupInProgress = !!workGroup && setupStage > 0 && setupStage < 4;
         backButton.disabled = loading || templateDirty || setupInProgress;
@@ -2595,12 +2592,11 @@
         const hasBoardTile = activePage !== null && sheets[activePage].slots.some(card => card?.boardTile);
         boardSplitNote.hidden = !hasBoardTile;
         for (const field of [paperSizeInput, templateKind, cardSizePreset, diameter, boardWidth, boardHeight, templateCount, lockCardSize, shapeInput]) {
-          const stage = field === paperSizeInput ? 1 : field === templateKind ? 2 : 3;
-          field.disabled = loading || hasBoardTile || !workGroup || setupStage !== stage;
+          field.disabled = loading || hasBoardTile || !workGroup || setupStage !== 3;
         }
-        applyTemplateButton.hidden = activePage !== null
+        applyTemplateButton.hidden = setupStage === 3 || !templateDirty || (activePage !== null
           && (templateKind.value === 'cards' || templateKind.value === 'shapes')
-          && sheets[activePage].template.kind === templateKind.value;
+          && sheets[activePage].template.kind === templateKind.value);
         applyTemplateButton.disabled = loading || !templateDirty;
         cancelTemplateButton.disabled = loading || !templateDirty;
         if (rebuildPrintPages) {
@@ -3227,7 +3223,8 @@
           lockProportions: lockCardSize.checked, flip: 'long',
           rotateBacks: false, backRotationMode: 'automatic', allowBlankBacks: legacyAllowBlankBacks,
           selectedGroup: groupSelect.value ? Number(groupSelect.value) : null,
-          workGroup: workGroup?.id ?? null,
+          workGroup: setupStage === 3 ? null : workGroup?.id ?? null,
+          draftComponent: setupStage === 3,
           jpgPages: jpgPages.value, jpgSides: jpgSides.value, imageFormat: imageFormat.value
         };
         return {
@@ -3453,6 +3450,8 @@
           || !(settings.backRotationMode === undefined || settings.backRotationMode === 'automatic')
           || !(settings.selectedGroup === null || groupById.has(settings.selectedGroup))
           || (project.version >= 8 && !(settings.workGroup === null || groupById.has(settings.workGroup)))
+          || !(settings.draftComponent === undefined || typeof settings.draftComponent === 'boolean')
+          || (settings.draftComponent === true && (settings.activePage === null || settings.workGroup !== null))
           || !['all', 'current'].includes(settings.jpgPages)
           || !['all', 'current'].includes(settings.jpgSides)
           || !(settings.imageFormat === undefined || ['jpg', 'png'].includes(settings.imageFormat))
@@ -3523,10 +3522,12 @@
           activePage = settings.activePage;
           selectedSlot = settings.selectedSlot;
           side = settings.side;
-          workGroup = groups.find(group => group.id === settings.workGroup) || null;
-          setupStage = workGroup ? (workGroup.setup ? 4 : 1) : 0;
-          setupDraftSheet = null;
+          workGroup = settings.draftComponent
+            ? { id: null, name: '', back: null, setup: null }
+            : groups.find(group => group.id === settings.workGroup) || null;
+          setupStage = workGroup ? (workGroup.setup ? 4 : 3) : 0;
           if (workGroup && !workGroup.setup && activePage === null) activePage = 0;
+          setupDraftSheet = setupStage === 3 ? sheets[activePage] : null;
           lockCardSize.checked = settings.lockProportions;
           legacyAllowBlankBacks = settings.allowBlankBacks;
           groupSelect.replaceChildren(new Option('', ''));
@@ -3645,7 +3646,10 @@
         shapeMask = template.kind === 'shapes' ? template.mask : null;
         templateCount.value = template.kind === 'cards' ? defaults.tokens.count : template.count;
         showTemplateFields();
-        setTemplateDirty();
+        templateDirty = true;
+        moveOverflowButton.hidden = true;
+        if (templateKind.value === 'shapes' && !shapeMask) setTemplateDirty();
+        else applyTemplate(false, true, 0, templateKind.value === 'boards' ? null : undefined);
       });
       cardSizePreset.addEventListener('change', () => {
         const size = cardSizes[cardSizePreset.value];
@@ -3657,7 +3661,10 @@
         moveOverflowButton.hidden = true;
         applyTemplate(false, true);
       });
-      diameter.addEventListener('input', setTemplateDirty);
+      diameter.addEventListener('input', () => {
+        templateDirty = true;
+        applyTemplate(false, true);
+      });
       templateCount.addEventListener('input', () => {
         if (templateKind.value === 'shapes') {
           templateDirty = true;
@@ -3683,14 +3690,16 @@
             boardHeight.value = height;
             pendingBoardRatio = originalRatio;
             boardsAutoFit = true;
-            setTemplateDirty();
+            templateDirty = true;
+            applyTemplate(false, true);
           } catch (reason) {
             boardsAutoFit = false;
             setTemplateDirty();
             showError(templateError, reason);
           }
         } else {
-          setTemplateDirty();
+          templateDirty = true;
+          applyTemplate(false, true);
         }
       });
       for (const field of [boardWidth, boardHeight]) {
@@ -3700,7 +3709,8 @@
               boardRatios.delete(sheets[activePage]);
               pendingBoardRatio = null;
             }
-            setTemplateDirty();
+            templateDirty = true;
+            applyTemplate(false, true);
             return;
           }
           const value = field.valueAsNumber;
@@ -4138,13 +4148,17 @@
         const files = Array.from(input.files);
         input.value = '';
         if (!files.length) return;
-        if (!workGroup?.setup) {
-          showError(error, () => t('Finish setting up the group before adding images.'));
+        if (!workGroup || (setupStage === 3 && activePage === null)) {
+          showError(error, () => t('Finish setting up the components before adding images.'));
           return;
         }
+        const setup = setupStage === 3 ? sheetSetup(sheets[activePage]) : workGroup.setup;
+        const group = await groupForUpload(setup);
+        if (!group) return;
+        if (setupStage === 3) workGroup = group;
         let targetPage = activePage;
         if (targetPage === null) {
-          const key = layoutKey(workGroup.setup);
+          const key = layoutKey(setup);
           targetPage = -1;
           for (let index = sheets.length - 1; index >= 0; index--) {
             if (layoutKey(sheets[index]) === key && sheets[index].slots.includes(null)) {
@@ -4153,11 +4167,11 @@
             }
           }
           if (targetPage < 0) {
-            sheets.push(sheetForSetup(workGroup.setup));
+            sheets.push(sheetForSetup(setup));
             targetPage = sheets.length - 1;
           }
         }
-        if (layoutKey(sheets[targetPage]) !== layoutKey(workGroup.setup)) {
+        if (layoutKey(sheets[targetPage]) !== layoutKey(setup)) {
           showError(error, () => t('The selected group uses different page settings.'));
           return;
         }
@@ -4167,7 +4181,6 @@
         render();
         const results = await Promise.allSettled(files.map(loadImage));
         const failures = [];
-        const group = workGroup;
         for (const result of results) {
           if (result.status === 'rejected') {
             failures.push(result.reason);
@@ -4220,6 +4233,8 @@
           }
           if (accepted) {
             if (previousBack?.back) URL.revokeObjectURL(previousBack.back.url);
+            sheet = commitGroupSetup(group, setup, sheet, result.value);
+            targetPage = sheets.indexOf(sheet);
             if (result.value.boardTile) targetPage += result.value.boardTile.count - 1;
           } else {
             sheet.slots[position] = null;
@@ -4248,11 +4263,15 @@
           showError(error, localizedError('Remove the split board image before replacing it.'));
           return;
         }
-        if (!workGroup?.setup || layoutKey(sheet) !== layoutKey(workGroup.setup)
-          || (sheet.slots[slot] && sheet.slots[slot].group !== workGroup)) {
+        if (!workGroup || (setupStage === 4 && !groupMatchesSheet(workGroup, sheet))) {
           showError(error, () => t('The selected group uses different page settings.'));
           return;
         }
+        const setup = setupStage === 3 ? sheetSetup(sheet) : workGroup.setup;
+        const existing = sheet.slots[slot] || (side === 'back' ? sheet.emptyBacks[slot] : null);
+        const group = existing?.group || await groupForUpload(setup);
+        if (!group) return;
+        if (setupStage === 3) workGroup = group;
         let choice = null;
         if (side === 'front' && sheet.template.kind === 'boards') {
           try {
@@ -4281,7 +4300,7 @@
             } else {
               const prior = sheet.emptyBacks[slot];
               if (prior?.back) URL.revokeObjectURL(prior.back.url);
-              sheet.emptyBacks[slot] = { group: workGroup, back: card };
+              sheet.emptyBacks[slot] = { group, back: card };
               if (prior?.backImageTurns) sheet.emptyBacks[slot].backImageTurns = prior.backImageTurns;
               if (prior?.backImageCrop !== undefined) sheet.emptyBacks[slot].backImageCrop = prior.backImageCrop;
               removeUnusedGroups();
@@ -4296,7 +4315,7 @@
               card.backImageCrop = previous.backImageCrop;
               if (previous.returnPath) card.returnPath = previous.returnPath;
             } else {
-              card.group = workGroup;
+              card.group = group;
             }
             if (choice) card.boardFit = 'contain';
             const previousBack = sheet.emptyBacks[slot];
@@ -4324,6 +4343,7 @@
             if (previousBack?.back) URL.revokeObjectURL(previousBack.back.url);
             removeUnusedGroups();
           }
+          commitGroupSetup(group, setup);
         } catch (reason) {
           showError(error, reason);
         } finally {
@@ -4334,8 +4354,7 @@
 
       objectReplace.addEventListener('click', () => {
         const sheet = sheets[activePage];
-        const card = sheet.slots[selectedSlot];
-        if (!workGroup?.setup || layoutKey(sheet) !== layoutKey(workGroup.setup) || (card && card.group !== workGroup)) {
+        if (!groupMatchesSheet(workGroup, sheet)) {
           showError(error, () => t('The selected group uses different page settings.'));
           objectDialog.close();
           return;
@@ -4473,10 +4492,7 @@
       });
       for (const [button, direction] of [[previousButton, -1], [previousArrow, -1], [nextButton, 1], [nextArrow, 1]]) {
         button.addEventListener('click', () => {
-          activePage += direction;
-          selectedSlot = null;
-          loadTemplateEditor();
-          render();
+          activatePage(activePage + direction);
         });
       }
       removeButton.addEventListener('click', () => {
@@ -4509,11 +4525,14 @@
         const file = groupBackInput.files[0];
         groupBackInput.value = '';
         if (!file) return;
-        const group = groups.find(item => String(item.id) === groupSelect.value);
-        if (!group?.setup) {
-          showError(error, () => t('Finish setting up the group before adding images.'));
+        if (!workGroup || (setupStage === 3 && activePage === null)) {
+          showError(error, () => t('Finish setting up the components before adding images.'));
           return;
         }
+        const setup = setupStage === 3 ? sheetSetup(sheets[activePage]) : workGroup.setup;
+        const group = groups.find(item => String(item.id) === groupSelect.value) || await groupForUpload(setup);
+        if (!group) return;
+        if (setupStage === 3) workGroup = group;
         loadingMessage = 'Loading images…';
         loading = true;
         clearError(error);
@@ -4522,6 +4541,7 @@
           const image = await loadImage(file);
           if (group.back) URL.revokeObjectURL(group.back.url);
           group.back = image;
+          commitGroupSetup(group, setup);
         } catch (reason) {
           showError(error, reason);
         } finally {
