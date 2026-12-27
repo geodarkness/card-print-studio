@@ -1954,7 +1954,8 @@
         } else {
           const paper = paperSizes[sheets[activePage].paperSize];
           const count = preview.querySelectorAll('.editor-sheet').length || 1;
-          scale = Math.min(1, Math.max(1, width - (count - 1) * 8) / (count * paper.width * 96 / 25.4));
+          const heightScale = count === 1 ? window.innerHeight * .7 / (paper.height * 96 / 25.4) : 1;
+          scale = Math.min(1, heightScale, Math.max(1, width - (count - 1) * 8) / (count * paper.width * 96 / 25.4));
         }
         preview.style.setProperty('--columns', columns);
         preview.style.setProperty('--preview-zoom', Math.max(.001, scale));
