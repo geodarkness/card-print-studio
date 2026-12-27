@@ -288,7 +288,7 @@
             <div class="brand-heading">
               <h1>Card Print Studio</h1>
               <!-- Increment the version whenever this file changes. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.3.2</span></span>
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.3.3</span></span>
               <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
             </div>
             <small>Cards, tokens and boards</small>
@@ -527,6 +527,7 @@
         <h3>Use a custom shape</h3>
         <ul>
           <li>Choose Custom shape and upload a PNG with a transparent background. Opaque areas reveal each front and back image.</li>
+          <li>Adding one front image fills the empty shapes on that page without replacing existing front or back-only images. Add multiple images to place them individually, or select a slot to change one.</li>
           <li>Cutting guides align with the outer bounds of the visible shape, ignoring transparent areas.</li>
         </ul>
         <h3>Add back images</h3>
@@ -903,6 +904,7 @@
         'Remove back-only images from excess slots before reducing the number per page.': 'Αφαίρεσε τις πίσω εικόνες χωρίς μπροστινή όψη από τις επιπλέον θέσεις πριν μειώσεις τον αριθμό ανά σελίδα.',
         'Use a custom shape': 'Χρήση προσαρμοσμένου σχήματος',
         'Choose Custom shape and upload a PNG with a transparent background. Opaque areas reveal each front and back image.': 'Επίλεξε «Προσαρμοσμένο σχήμα» και ανέβασε ένα PNG με διαφανές φόντο. Οι αδιαφανείς περιοχές εμφανίζουν την μπροστινή και την πίσω εικόνα.',
+        'Adding one front image fills the empty shapes on that page without replacing existing front or back-only images. Add multiple images to place them individually, or select a slot to change one.': 'Η προσθήκη μίας μπροστινής εικόνας γεμίζει τα κενά σχήματα της σελίδας χωρίς να αντικαθιστά υπάρχουσες μπροστινές ή μεμονωμένες πίσω εικόνες. Πρόσθεσε πολλές εικόνες για να τοποθετηθούν ξεχωριστά ή επίλεξε μια θέση για να αλλάξεις μία εικόνα.',
         'Cutting guides align with the outer bounds of the visible shape, ignoring transparent areas.': 'Οι οδηγοί κοπής ευθυγραμμίζονται με τα εξωτερικά όρια του ορατού σχήματος, αγνοώντας τις διαφανείς περιοχές.',
         'Add back images': 'Προσθήκη πίσω εικόνων',
         'In Back view, select a group and choose its back image. It applies to that group across pages.': 'Στην πίσω όψη, επίλεξε μια ομάδα και όρισε την πίσω εικόνα της. Εφαρμόζεται στην ομάδα ακόμη και σε διαφορετικές σελίδες.',
@@ -1004,7 +1006,7 @@
         'This size would create more than 1000 cards per page. Increase the card dimensions.': 'Αυτό το μέγεθος θα δημιουργούσε περισσότερες από 1000 κάρτες ανά σελίδα. Αύξησε τις διαστάσεις.',
         'Enter a whole number of items greater than zero.': 'Εισήγαγε ακέραιο αριθμό στοιχείων μεγαλύτερο από το μηδέν.',
         'Those dimensions and quantity do not fit within the {margin} mm margins with 1 px gaps. Maximum: {maximum}.': 'Οι διαστάσεις και η ποσότητα δεν χωρούν στα περιθώρια των {margin} mm με κενά 1 px. Μέγιστο: {maximum}.',
-        'Shape: {name} · transparent areas are hidden': 'Σχήμα: {name} · οι διαφανείς περιοχές αποκρύπτονται',
+        'Shape: {name}': 'Σχήμα: {name}',
         'Use a PNG with a transparent background; opaque areas reveal the images.': 'Χρησιμοποίησε PNG με διαφανές φόντο· οι αδιαφανείς περιοχές εμφανίζουν τις εικόνες.',
         'no back image': 'χωρίς πίσω εικόνα',
         'empty': 'κενή',
@@ -1482,14 +1484,16 @@
         selectWorkGroup(group);
       });
 
-      function commitGroupSetup(group, setup, sheet = null, card = null) {
+      function commitGroupSetup(group, setup, sheet = null, card = null, preserveBackOnly = false) {
         if (!group.setup) group.setup = setup;
         if (group === workGroup && setupStage === 3) setupStage = 4;
         if (sheet && card && sheet === setupDraftSheet && !card.boardTile) {
+          const freePosition = candidate => candidate.slots.findIndex((slot, index) =>
+            slot === null && (!preserveBackOnly || !candidate.emptyBacks[index]));
           const target = [...sheets].reverse().find(candidate => candidate !== sheet
-            && layoutKey(candidate) === layoutKey(setup) && candidate.slots.includes(null));
+            && layoutKey(candidate) === layoutKey(setup) && freePosition(candidate) !== -1);
           if (target) {
-            const position = target.slots.indexOf(null);
+            const position = freePosition(target);
             if (target.emptyBacks[position]?.back) URL.revokeObjectURL(target.emptyBacks[position].back.url);
             target.emptyBacks[position] = null;
             target.slots[position] = card;
@@ -1860,7 +1864,7 @@
         sizeLockField.hidden = kind !== 'cards' && kind !== 'shapes';
         countField.hidden = kind === 'cards';
         shapeField.hidden = shapeName.hidden = kind !== 'shapes';
-        shapeName.textContent = shapeMask ? t('Shape: {name} · transparent areas are hidden', { name: shapeMask.name }) : t('Use a PNG with a transparent background; opaque areas reveal the images.');
+        shapeName.textContent = shapeMask ? t('Shape: {name}', { name: shapeMask.name }) : t('Use a PNG with a transparent background; opaque areas reveal the images.');
       }
 
       function updateCardSizePreset() {
@@ -4219,6 +4223,9 @@
           return;
         }
         const setup = setupStage === 3 ? sheetSetup(sheets[activePage]) : workGroup.setup;
+        const fillShapePage = setup.template.kind === 'shapes' && files.length === 1;
+        const freePosition = sheet => sheet.slots.findIndex((slot, index) =>
+          slot === null && (!fillShapePage || !sheet.emptyBacks[index]));
         const group = await groupForUpload(setup);
         if (!group) return;
         if (setupStage === 3) workGroup = group;
@@ -4227,7 +4234,7 @@
           const key = layoutKey(setup);
           targetPage = -1;
           for (let index = sheets.length - 1; index >= 0; index--) {
-            if (layoutKey(sheets[index]) === key && sheets[index].slots.includes(null)) {
+            if (layoutKey(sheets[index]) === key && freePosition(sheets[index]) !== -1) {
               targetPage = index;
               break;
             }
@@ -4273,7 +4280,7 @@
               continue;
             }
           }
-          const created = !sheet.slots.includes(null);
+          const created = freePosition(sheet) === -1;
           if (created) {
             sheet = makeSheet(sheet.template, sheet.paperSize, sheet);
             sheets.push(sheet);
@@ -4281,7 +4288,7 @@
           }
           result.value.group = group;
           if (choice) result.value.boardFit = 'contain';
-          const position = sheet.slots.indexOf(null);
+          const position = freePosition(sheet);
           const previousBack = sheet.emptyBacks[position];
           sheet.emptyBacks[position] = null;
           sheet.slots[position] = result.value;
@@ -4299,8 +4306,17 @@
           }
           if (accepted) {
             if (previousBack?.back) URL.revokeObjectURL(previousBack.back.url);
-            sheet = commitGroupSetup(group, setup, sheet, result.value);
+            sheet = commitGroupSetup(group, setup, sheet, result.value, fillShapePage);
             targetPage = sheets.indexOf(sheet);
+            if (fillShapePage) {
+              sheet.slots.forEach((card, index) => {
+                if (card || sheet.emptyBacks[index]) return;
+                sheet.slots[index] = {
+                  name: result.value.name, file: result.value.file,
+                  url: URL.createObjectURL(result.value.file), group
+                };
+              });
+            }
             if (result.value.boardTile) targetPage += result.value.boardTile.count - 1;
           } else {
             sheet.slots[position] = null;
