@@ -288,7 +288,7 @@
             <div class="brand-heading">
               <h1>Card Print Studio</h1>
               <!-- Increment the version whenever this file changes. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.3.1</span></span>
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.3.2</span></span>
               <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
             </div>
             <small>Cards, tokens and boards</small>
@@ -527,6 +527,7 @@
         <h3>Use a custom shape</h3>
         <ul>
           <li>Choose Custom shape and upload a PNG with a transparent background. Opaque areas reveal each front and back image.</li>
+          <li>Cutting guides align with the outer bounds of the visible shape, ignoring transparent areas.</li>
         </ul>
         <h3>Add back images</h3>
         <ul>
@@ -902,6 +903,7 @@
         'Remove back-only images from excess slots before reducing the number per page.': 'Αφαίρεσε τις πίσω εικόνες χωρίς μπροστινή όψη από τις επιπλέον θέσεις πριν μειώσεις τον αριθμό ανά σελίδα.',
         'Use a custom shape': 'Χρήση προσαρμοσμένου σχήματος',
         'Choose Custom shape and upload a PNG with a transparent background. Opaque areas reveal each front and back image.': 'Επίλεξε «Προσαρμοσμένο σχήμα» και ανέβασε ένα PNG με διαφανές φόντο. Οι αδιαφανείς περιοχές εμφανίζουν την μπροστινή και την πίσω εικόνα.',
+        'Cutting guides align with the outer bounds of the visible shape, ignoring transparent areas.': 'Οι οδηγοί κοπής ευθυγραμμίζονται με τα εξωτερικά όρια του ορατού σχήματος, αγνοώντας τις διαφανείς περιοχές.',
         'Add back images': 'Προσθήκη πίσω εικόνων',
         'In Back view, select a group and choose its back image. It applies to that group across pages.': 'Στην πίσω όψη, επίλεξε μια ομάδα και όρισε την πίσω εικόνα της. Εφαρμόζεται στην ομάδα ακόμη και σε διαφορετικές σελίδες.',
         'To change one card, open its page, select its slot and choose a different back.': 'Για να αλλάξεις μία κάρτα, άνοιξε τη σελίδα της, επίλεξε τη θέση της και όρισε διαφορετική πίσω εικόνα.',
@@ -2068,7 +2070,42 @@
         svg.appendChild(element);
       }
 
-      function addGuides(svg, layout) {
+      function shapeGuideMatrix(layout, position, mask, pageSide) {
+        const { column, row } = slotPosition(layout, position, pageSide);
+        const width = layout.rotated ? layout.height : layout.width;
+        const height = layout.rotated ? layout.width : layout.height;
+        return new DOMMatrix()
+          .translate(layout.left + column * (layout.width + gapMm) + layout.width / 2,
+            layout.top + row * (layout.height + gapMm) + layout.height / 2)
+          .rotate(imageRotation(layout, pageSide))
+          .scale((pageSide === 'back' ? -1 : 1) * width / mask.guideWidth, height / mask.guideHeight)
+          .translate(-mask.guideWidth / 2, -mask.guideHeight / 2);
+      }
+
+      function addGuides(svg, layout, sheet, pageSide) {
+        if (sheet.template.kind === 'shapes') {
+          const mask = sheet.template.mask;
+          if (!mask.guideBounds) return;
+          const xGuides = new Set();
+          const yGuides = new Set();
+          sheet.slots.forEach((_, position) => {
+            const matrix = shapeGuideMatrix(layout, position, mask, pageSide);
+            const bounds = mask.guideBounds;
+            const corners = [
+              new DOMPoint(bounds.left, bounds.top), new DOMPoint(bounds.right, bounds.top),
+              new DOMPoint(bounds.left, bounds.bottom), new DOMPoint(bounds.right, bounds.bottom)
+            ].map(point => point.matrixTransform(matrix));
+            const xs = corners.map(point => point.x);
+            const ys = corners.map(point => point.y);
+            xGuides.add(Math.min(...xs).toFixed(6));
+            xGuides.add(Math.max(...xs).toFixed(6));
+            yGuides.add(Math.min(...ys).toFixed(6));
+            yGuides.add(Math.max(...ys).toFixed(6));
+          });
+          for (const x of xGuides) line(svg, x, 0, x, layout.paperHeight);
+          for (const y of yGuides) line(svg, 0, y, layout.paperWidth, y);
+          return;
+        }
         line(svg, layout.left, 0, layout.left, layout.paperHeight);
         for (let column = 1; column < layout.columns; column++) {
           const x = layout.left + column * layout.width + (column - .5) * gapMm;
@@ -2270,7 +2307,7 @@
           }
           grid.appendChild(slot);
         });
-        addGuides(svg, layout);
+        addGuides(svg, layout, sheet, pageSide);
         page.append(grid, svg);
         if (editable) addResizeHandles(page, sheet, layout, pageSide);
         return page;
@@ -2640,7 +2677,36 @@
         const image = new Image();
         image.src = url;
         await image.decode();
-        return { name: file.name, url, width: image.naturalWidth, height: image.naturalHeight };
+        const guideWidth = image.naturalWidth;
+        const guideHeight = image.naturalHeight;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.min(guideWidth, 2048);
+        canvas.height = Math.min(guideHeight, 2048);
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        if (!context) throw localizedError('Your browser could not create the image canvas.');
+        const guideBounds = { left: guideWidth, top: guideHeight, right: 0, bottom: 0 };
+        for (let top = 0; top < guideHeight; top += canvas.height) {
+          for (let left = 0; left < guideWidth; left += canvas.width) {
+            const width = Math.min(canvas.width, guideWidth - left);
+            const height = Math.min(canvas.height, guideHeight - top);
+            context.clearRect(0, 0, width, height);
+            context.drawImage(image, left, top, width, height, 0, 0, width, height);
+            const rgba = context.getImageData(0, 0, width, height).data;
+            for (let y = 0; y < height; y++) {
+              for (let x = 0; x < width; x++) {
+                if (rgba[(y * width + x) * 4 + 3] === 0) continue;
+                guideBounds.left = Math.min(guideBounds.left, left + x);
+                guideBounds.top = Math.min(guideBounds.top, top + y);
+                guideBounds.right = Math.max(guideBounds.right, left + x + 1);
+                guideBounds.bottom = Math.max(guideBounds.bottom, top + y + 1);
+              }
+            }
+          }
+        }
+        return {
+          name: file.name, url, width: image.naturalWidth, height: image.naturalHeight,
+          guideWidth, guideHeight, guideBounds: guideBounds.right ? guideBounds : null
+        };
       }
 
       function confirmMissingBacks(indices) {
@@ -3025,7 +3091,7 @@
           context.restore();
         }
         const guides = document.createElementNS(svgNamespace, 'svg');
-        addGuides(guides, layout);
+        addGuides(guides, layout, sheet, pageSide);
         context.strokeStyle = '#777';
         context.lineWidth = .12;
         for (const guide of guides.children) {
