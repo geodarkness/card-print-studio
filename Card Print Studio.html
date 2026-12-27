@@ -293,7 +293,7 @@
             <div class="brand-heading">
               <h1>Card Print Studio</h1>
               <!-- Increment the version whenever this file changes. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.3.6</span></span>
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.3.7</span></span>
               <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
             </div>
             <small>Cards, tokens and boards</small>
@@ -580,6 +580,11 @@
           <li>Projects containing backs without fronts require this version or newer to open.</li>
           <li>Projects saved with group settings may not open in older releases.</li>
           <li>Projects are not saved automatically.</li>
+        </ul>
+        <h3>App updates</h3>
+        <ul>
+          <li>On the official GitHub Pages site, the update check compares version numbers in your open page, the served page and the GitHub default branch. GitHub Pages may temporarily serve a cached version.</li>
+          <li>Increase the version number whenever the app changes. Matching version numbers do not prove the files are identical. If GitHub cannot be reached or limits requests, the check reports an error.</li>
         </ul>
         <h3>Start over</h3>
         <ul>
@@ -874,9 +879,19 @@
         'Rotate back images on page {page} 90°': 'Περιστροφή πίσω εικόνων της σελίδας {page} κατά 90°',
         'Version': 'Έκδοση',
         'Checking for updates…': 'Έλεγχος για ενημερώσεις…',
-        'Version matches the server (checked at {time}).': 'Η έκδοση συμφωνεί με τον διακομιστή (έλεγχος στις {time}).',
         'Update available — save your project and reload.': 'Υπάρχει ενημέρωση — αποθήκευσε το έργο σου και ανανέωσε.',
         'The server version is older than this page.': 'Η έκδοση στον διακομιστή είναι παλαιότερη από αυτήν τη σελίδα.',
+        'Matches the version currently served; the server may be cached.': 'Συμφωνεί με την έκδοση που σερβίρεται τώρα· ο διακομιστής μπορεί να χρησιμοποιεί προσωρινή μνήμη.',
+        'You have the latest version.': 'Έχεις την πιο πρόσφατη έκδοση.',
+        'An update is being published — please wait.': 'Μια ενημέρωση δημοσιεύεται — περίμενε λίγο.',
+        'Update available — save your project and reload. A newer update is still being published.': 'Υπάρχει ενημέρωση — αποθήκευσε το έργο σου και ανανέωσε. Μια νεότερη ενημέρωση δημοσιεύεται ακόμη.',
+        'Published version differs from GitHub.': 'Η δημοσιευμένη έκδοση διαφέρει από το GitHub.',
+        'This page is newer than the published version.': 'Αυτή η σελίδα είναι νεότερη από τη δημοσιευμένη έκδοση.',
+        'Unable to verify the GitHub repository and GitHub Pages.': 'Δεν ήταν δυνατή η επαλήθευση του αποθετηρίου GitHub και του GitHub Pages.',
+        'GitHub did not return a valid app version.': 'Το GitHub δεν επέστρεψε έγκυρη έκδοση της εφαρμογής.',
+        'App updates': 'Ενημερώσεις εφαρμογής',
+        'On the official GitHub Pages site, the update check compares version numbers in your open page, the served page and the GitHub default branch. GitHub Pages may temporarily serve a cached version.': 'Στον επίσημο ιστότοπο GitHub Pages, ο έλεγχος συγκρίνει τους αριθμούς έκδοσης της ανοιχτής σελίδας, της σελίδας που σερβίρεται και του προεπιλεγμένου κλάδου του GitHub. Το GitHub Pages μπορεί προσωρινά να σερβίρει αποθηκευμένη έκδοση.',
+        'Increase the version number whenever the app changes. Matching version numbers do not prove the files are identical. If GitHub cannot be reached or limits requests, the check reports an error.': 'Αύξανε τον αριθμό έκδοσης κάθε φορά που αλλάζει η εφαρμογή. Ίδιοι αριθμοί έκδοσης δεν αποδεικνύουν ότι τα αρχεία είναι ίδια. Αν το GitHub δεν είναι προσβάσιμο ή περιορίσει τα αιτήματα, εμφανίζεται σφάλμα.',
         'Unable to check for updates.': 'Δεν ήταν δυνατός ο έλεγχος ενημερώσεων.',
         'Update check failed: {error}': 'Ο έλεγχος ενημερώσεων απέτυχε: {error}',
         'The server did not return a valid app version.': 'Ο διακομιστής δεν επέστρεψε έγκυρη έκδοση της εφαρμογής.',
@@ -1971,26 +1986,38 @@
       const updateStatus = document.getElementById('update-status');
       let updateMessage = 'Checking for updates…';
       let updateError = null;
-      let updateCheckedAt = null;
       let updateCheckRunning = false;
+      let nextUpdateCheck = 0;
+      const officialUpdateSite = location.hostname.toLowerCase() === 'geodarkness.github.io'
+        && location.pathname.toLowerCase() === '/card-print-studio/card%20print%20studio.html';
 
       function renderUpdateStatus() {
-        const time = updateCheckedAt?.toLocaleTimeString(language === 'el' ? 'el-GR' : 'en-GB', {
-          hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
-        });
-        updateStatus.textContent = t(updateMessage, { time });
+        updateStatus.textContent = t(updateMessage);
         updateStatus.title = updateError ? t('Update check failed: {error}', { error: errorMessage(updateError) }) : '';
       }
 
       function parseAppVersion(text) {
-        const match = /^(0|[1-9]\d*)(?:\.(0|[1-9]\d*)\.([0-9]))?$/.exec(text);
+        const match = /^(0|[1-9]\d*)(?:\.(0|[1-9]\d*)\.(0|[1-9]\d*))?$/.exec(text);
         if (!match) return null;
         const parts = [Number(match[1]), Number(match[2] || 0), Number(match[3] || 0)];
         return parts.every(Number.isSafeInteger) ? parts : null;
       }
 
+      function versionFromSource(source, errorText) {
+        const document = new DOMParser().parseFromString(source, 'text/html');
+        const nodes = document.querySelectorAll('#app-version-number');
+        const text = nodes.length === 1 ? nodes[0].textContent.trim() : '';
+        const version = parseAppVersion(text);
+        if (!version || !document.querySelector('script')) throw localizedError(errorText);
+        return { text, version };
+      }
+
+      function compareAppVersions(first, second) {
+        return first[0] - second[0] || first[1] - second[1] || first[2] - second[2];
+      }
+
       async function checkForUpdates() {
-        if (updateCheckRunning) return;
+        if (updateCheckRunning || Date.now() < nextUpdateCheck) return;
         if (location.protocol !== 'http:' && location.protocol !== 'https:') {
           updateMessage = location.protocol === 'file:' ? 'Update checks are unavailable for local files.'
             : 'Update checks require an HTTP or HTTPS page.';
@@ -2005,8 +2032,9 @@
           return;
         }
         updateCheckRunning = true;
+        nextUpdateCheck = Date.now() + 60000;
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 10000);
+        const timeout = setTimeout(() => controller.abort(), 15000);
         try {
           const checkUrl = new URL(location.href);
           checkUrl.searchParams.set('_cps_update_check', String(Date.now()));
@@ -2018,25 +2046,50 @@
             updateError = null;
             return;
           }
-          const serverDocument = new DOMParser().parseFromString(serverSource, 'text/html');
-          const serverVersionNode = serverDocument.querySelector('#app-version-number');
           const currentText = document.getElementById('app-version-number').textContent.trim();
-          const serverText = serverVersionNode?.textContent.trim() || '';
           const currentVersion = parseAppVersion(currentText);
-          const serverVersion = parseAppVersion(serverText);
-          if (!currentVersion || !serverVersion
-            || serverDocument.querySelectorAll('#app-version-number').length !== 1 || !serverDocument.querySelector('script')) {
-            throw localizedError('The server did not return a valid app version.');
+          if (!currentVersion) throw localizedError('The server did not return a valid app version.');
+          const server = versionFromSource(serverSource, 'The server did not return a valid app version.');
+          const serverDifference = compareAppVersions(server.version, currentVersion);
+          if (officialUpdateSite) {
+            const githubResponse = await fetch('https://api.github.com/repos/geodarkness/card-print-studio/contents/Card%20Print%20Studio.html', {
+              cache: 'no-store', redirect: 'error', signal: controller.signal
+            });
+            if (!githubResponse.ok) throw new Error(`GitHub HTTP ${githubResponse.status}`);
+            const file = await githubResponse.json();
+            if (file.encoding !== 'base64' || typeof file.content !== 'string' || !file.content.trim()) {
+              throw localizedError('GitHub did not return a valid app version.');
+            }
+            const bytes = Uint8Array.from(atob(file.content.replace(/\s/g, '')), character => character.charCodeAt(0));
+            const github = versionFromSource(new TextDecoder('utf-8', { fatal: true }).decode(bytes),
+              'GitHub did not return a valid app version.');
+            if (navigator.serviceWorker?.controller) {
+              updateMessage = 'Update checks are unavailable while a service worker controls this page.';
+              updateError = null;
+              return;
+            }
+            const githubDifference = compareAppVersions(github.version, server.version);
+            updateMessage = githubDifference > 0
+              ? serverDifference > 0
+                ? 'Update available — save your project and reload. A newer update is still being published.'
+                : 'An update is being published — please wait.'
+              : githubDifference < 0
+                ? 'Published version differs from GitHub.'
+                : serverDifference > 0
+                  ? 'Update available — save your project and reload.'
+                  : serverDifference < 0
+                    ? 'This page is newer than the published version.'
+                    : 'You have the latest version.';
+            nextUpdateCheck = Date.now() + 300000;
+          } else {
+            updateMessage = serverDifference > 0 ? 'Update available — save your project and reload.'
+              : serverDifference < 0 ? 'The server version is older than this page.'
+              : 'Matches the version currently served; the server may be cached.';
           }
-          const versionDifference = serverVersion[0] - currentVersion[0]
-            || serverVersion[1] - currentVersion[1] || serverVersion[2] - currentVersion[2];
-          updateMessage = versionDifference > 0 ? 'Update available — save your project and reload.'
-            : versionDifference < 0 ? 'The server version is older than this page.'
-            : 'Version matches the server (checked at {time}).';
-          updateCheckedAt = new Date();
           updateError = null;
         } catch (reason) {
-          updateMessage = 'Unable to check for updates.';
+          updateMessage = officialUpdateSite ? 'Unable to verify the GitHub repository and GitHub Pages.'
+            : 'Unable to check for updates.';
           updateError = reason instanceof Error ? reason : new Error(String(reason));
         } finally {
           clearTimeout(timeout);
@@ -2071,12 +2124,9 @@
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) checkForUpdates();
       });
-      setTimeout(() => {
+      setInterval(() => {
         if (!document.hidden) checkForUpdates();
-        setInterval(() => {
-          if (!document.hidden) checkForUpdates();
-        }, 60000);
-      }, 5000);
+      }, 60000);
       jpgOptionsButton.addEventListener('click', () => {
         jpgOptions.hidden = !jpgOptions.hidden;
         jpgOptionsButton.setAttribute('aria-expanded', String(!jpgOptions.hidden));
