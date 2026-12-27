@@ -295,7 +295,7 @@
             <div class="brand-heading">
               <h1>Card Print Studio</h1>
               <!-- Increment the version whenever this file changes. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.4.0</span></span>
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.4.1</span></span>
               <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
             </div>
             <small>Cards, tokens and boards</small>
@@ -868,7 +868,6 @@
         'Arrange and open pages': 'Διάταξη και άνοιγμα σελίδων',
         'Select a page to edit it. Use the arrows to navigate or Back to all pages to return.': 'Επίλεξε μια σελίδα για επεξεργασία. Χρησιμοποίησε τα βέλη για πλοήγηση ή την «Επιστροφή σε όλες τις σελίδες» για να επιστρέψεις.',
         'Select Add new page before adding a new image group to make its images start on a fresh page. The new page becomes active.': 'Επίλεξε «Νέα σελίδα» πριν προσθέσεις μια νέα ομάδα εικόνων, ώστε οι εικόνες της να ξεκινήσουν σε καθαρή σελίδα. Η νέα σελίδα γίνεται ενεργή.',
-        'Use Remove page below a page preview to delete that page and its images. If it is the last page, a blank starter page remains.': 'Χρησιμοποίησε την «Αφαίρεση σελίδας» κάτω από την προεπισκόπηση για να διαγράψεις τη σελίδα και τις εικόνες της. Αν είναι η τελευταία σελίδα, θα παραμείνει μία κενή αρχική σελίδα.',
         'Select a slot to choose or remove an image. In Back view, you can also restore its group back.': 'Επίλεξε μια θέση για να ορίσεις ή να αφαιρέσεις μια εικόνα. Στην πίσω όψη μπορείς επίσης να επαναφέρεις την πίσω εικόνα της ομάδας.',
         'Use ↻ 90° in the slot options to rotate only that image. Its other side stays unchanged.': 'Χρησιμοποίησε το ↻ 90° στις επιλογές της θέσης για να περιστρέψεις μόνο αυτή την εικόνα. Η άλλη όψη της παραμένει αμετάβλητη.',
         'Drag the slot options from anywhere without a button, or use the arrow keys on the heading, to see the page behind them.': 'Σύρε τις επιλογές θέσης από οποιοδήποτε σημείο χωρίς κουμπί ή χρησιμοποίησε τα βελάκια στην επικεφαλίδα, για να δεις τη σελίδα από πίσω.',
@@ -1062,7 +1061,7 @@
         'Remove page': 'Αφαίρεση σελίδας',
         'Remove page?': 'Αφαίρεση σελίδας;',
         'Remove page {page}': 'Αφαίρεση σελίδας {page}',
-        'Remove page {page}? Its images will also be removed. If it is the last page, a blank starter page will remain.': 'Να αφαιρεθεί η σελίδα {page}; Οι εικόνες της θα αφαιρεθούν επίσης. Αν είναι η τελευταία σελίδα, θα παραμείνει μία κενή αρχική σελίδα.',
+        'Remove page {page}? Its images will also be removed.': 'Να αφαιρεθεί η σελίδα {page}; Οι εικόνες της θα αφαιρεθούν επίσης.',
         'Unable to open the page removal confirmation: {error}': 'Δεν ήταν δυνατό το άνοιγμα της επιβεβαίωσης αφαίρεσης σελίδας: {error}',
         'Page {page} · {kind}': 'Σελίδα {page} · {kind}',
         '{count} {images} on {pages} {pageWord}.': '{count} {images} σε {pages} {pageWord}.',
@@ -1155,7 +1154,7 @@
 
       function confirmRemovePage(pageIndex) {
         removePageDescription.textContent = t(
-          'Remove page {page}? Its images will also be removed. If it is the last page, a blank starter page will remain.',
+          'Remove page {page}? Its images will also be removed.',
           { page: pageIndex + 1 }
         );
         removePageDialog.returnValue = '';
@@ -1188,7 +1187,6 @@
             if (!card.returnPath.length) delete card.returnPath;
           }
         }
-        if (!sheets.length) sheets.push(makeSheet(defaults.cards));
         removeUnusedGroups();
         activePage = null;
         selectedSlot = null;
@@ -1346,7 +1344,7 @@
           layoutTurns: source ? source.layoutTurns : 0
         };
       };
-      const sheets = [makeSheet(defaults.cards)];
+      const sheets = [];
       const groups = [];
       let nextGroupId = 1;
       let workGroup = null;
@@ -1451,7 +1449,7 @@
         if (setupDraftSheet && setupStage > 0 && setupStage < 4
           && !setupDraftSheet.slots.some(Boolean) && !setupDraftSheet.emptyBacks.some(Boolean)) {
           const index = sheets.indexOf(setupDraftSheet);
-          if (index >= 0 && sheets.length > 1) {
+          if (index >= 0) {
             sheets.splice(index, 1);
             activePage = null;
           }
@@ -1468,7 +1466,7 @@
         }
         if (!group.setup) {
           const current = activePage === null ? sheets[sheets.length - 1] : sheets[activePage];
-          if (current.slots.some(Boolean) || current.emptyBacks.some(Boolean)) {
+          if (!current || current.slots.some(Boolean) || current.emptyBacks.some(Boolean)) {
             setupDraftSheet = makeSheet(defaults.cards);
             sheets.push(setupDraftSheet);
             activePage = sheets.length - 1;
@@ -1961,7 +1959,7 @@
         if (activePage === null) {
           const fittingColumns = Math.floor((width + 8) / 198);
           const minimumColumns = width >= 208 ? 2 : 1;
-          columns = Math.min(sheets.length, Math.max(minimumColumns, fittingColumns));
+          columns = Math.max(1, Math.min(sheets.length, Math.max(minimumColumns, fittingColumns)));
           const tileWidth = Math.min(190, (width - (columns - 1) * 8) / columns);
           preview.style.setProperty('--tile-width', `${tileWidth}px`);
           for (const tile of preview.querySelectorAll('.sheet-tile')) {
@@ -2519,11 +2517,11 @@
           button.disabled = blocked || !sheet || (side === 'front' && sheet.slots.some(card => card?.boardTile))
             || !(sheet.slots.some(Boolean) || (side === 'back' && sheet.emptyBacks.some(Boolean)));
         });
-        printButton.disabled = blocked || !printReady.front;
+        printButton.disabled = blocked || !sheets.length || !printReady.front;
         printBackButton.disabled = blocked || !hasBacks || !printReady.back;
         printPageFrontButton.disabled = blocked || activePage === null || !printReady.front;
         printPageBackButton.disabled = blocked || !hasBacks || activePage === null || !printReady.back;
-        downloadJpgButton.disabled = blocked;
+        downloadJpgButton.disabled = blocked || !sheets.length;
         saveProjectButton.disabled = openProjectInput.disabled = blocked;
         jpgPages.disabled = jpgSides.disabled = imageFormat.disabled = loading || templateDirty || printInProgress;
         downloadJpgButton.textContent = t(imageFormat.value === 'png' ? 'Download PNG' : 'Download JPG');
@@ -2840,7 +2838,7 @@
         input.disabled = loading || templateDirty || side === 'back' || !groupReady;
         addPageButton.disabled = loading || templateDirty || setupStage !== 4;
         refreshPrintButtons();
-        clearButton.disabled = loading || templateDirty || (count === 0 && backOnlyCount === 0 && sheets.length === 1 && !groups.length && !workGroup);
+        clearButton.disabled = loading || templateDirty || (!sheets.length && !groups.length && !workGroup);
         frontViewButton.disabled = backViewButton.disabled = loading || templateDirty;
         groupSelect.disabled = loading || templateDirty || !componentGroups.length;
         groupBackInput.disabled = loading || templateDirty || !workGroup;
@@ -3538,7 +3536,7 @@
         const indexIn = (index, length) => Number.isSafeInteger(index) && index >= 0 && index < length;
         if (!object(project) || project.format !== 'card-print-studio-project' || ![1, 2, 3, 4, 5, 6, 7, 8].includes(project.version)
           || !Array.isArray(project.assets) || !Array.isArray(project.groups)
-          || !Array.isArray(project.sheets) || !project.sheets.length || !object(project.settings)) invalid();
+          || !Array.isArray(project.sheets) || !object(project.settings)) invalid();
         const files = project.assets.map(asset => {
           if (!object(asset) || typeof asset.name !== 'string' || typeof asset.data !== 'string') invalid();
           const match = /^data:([^;,]*);base64,([A-Za-z0-9+/]*={0,2})$/.exec(asset.data);
@@ -5040,7 +5038,7 @@
         setupStage = 0;
         setupDraftSheet = null;
         nextGroupId = 1;
-        sheets.splice(0, sheets.length, makeSheet(defaults.cards));
+        sheets.splice(0, sheets.length);
         activePage = null;
         selectedSlot = null;
         templateDirty = false;
