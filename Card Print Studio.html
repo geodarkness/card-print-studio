@@ -151,6 +151,15 @@
     @media (max-width: 360px) { #object-zoom-value { grid-column: 2; justify-self: center; } }
     #object-dialog .dialog-buttons { justify-content: center; }
     #object-dialog .dialog-buttons button { width: 100%; }
+    #board-split-dialog { width: min(940px, 95vw); max-width: 95vw; max-height: 90vh; overflow: auto; }
+    #board-split-preview { display: flex; gap: 12px; max-height: 65vh; overflow: auto; padding: 8px; }
+    #board-split-preview.vertical { flex-direction: column; align-items: flex-start; }
+    #board-split-preview.horizontal { flex-direction: row; }
+    .board-split-page { position: relative; flex: none; width: 220px; background: white; box-shadow: 0 1px 5px #0008; }
+    .board-split-window { position: absolute; overflow: hidden; outline: 1px dashed #7b8b9b; cursor: grab; touch-action: none; }
+    .board-split-window:active { cursor: grabbing; }
+    .board-split-window img { position: absolute; max-width: none; pointer-events: none; }
+    #board-split-preview:focus-visible { outline: 3px solid #ff7b78; }
     .project-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
     .download-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; padding: 8px; border: 1px solid #4b6884; border-radius: 9px; background: #1d3046; font-size: 12px; }
     .download-controls h2 { flex-basis: 100%; margin: 0; font-size: 13px; }
@@ -166,6 +175,7 @@
     .preview { display: grid; flex: 1; min-width: 0; justify-content: center; gap: 8px; }
     .preview.overview { grid-template-columns: repeat(var(--columns, 1), var(--tile-width, 190px)); justify-content: start; }
     .preview.editor { flex: 0 1 auto; grid-template-columns: max-content; }
+    .mothergroup-heading { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .sheet-tile { position: relative; text-align: center; }
     .sheet-preview { position: relative; }
     .sheet-tile .open-page {
@@ -211,6 +221,24 @@
       object-fit: cover;
       object-position: center;
     }
+    .resize-handle {
+      position: absolute;
+      z-index: 3;
+      width: calc(20px / var(--preview-zoom, 1));
+      height: calc(20px / var(--preview-zoom, 1));
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #285fab;
+      color: white;
+      font-size: calc(15px / var(--preview-zoom, 1));
+      line-height: 1;
+      opacity: 0;
+      touch-action: none;
+    }
+    .resize-handle:hover, .resize-handle:focus-visible { opacity: 1; background: #285fab; }
+    .resize-handle.diagonal-nwse { cursor: nwse-resize; }
+    .resize-handle.diagonal-nesw { cursor: nesw-resize; }
     .shape-mask, .shape-content { display: block; width: 100%; height: 100%; }
     .shape-content { position: relative; }
     .shape-mask { position: absolute; left: 50%; top: 50%; mask-image: var(--shape-mask); mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-image: var(--shape-mask); -webkit-mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; }
@@ -259,8 +287,8 @@
           <div>
             <div class="brand-heading">
               <h1>Card Print Studio</h1>
-              <!-- Increment the version whenever this file changes; after 0.2.9 use 0.3.0. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.2.9</span></span>
+              <!-- Increment the version whenever this file changes. -->
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.3.0</span></span>
               <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
             </div>
             <small>Cards, tokens and boards</small>
@@ -300,8 +328,15 @@
           </div>
         </div>
       </div>
-      <p class="help">Add front images and name their group. In Back view, choose the group and upload its back. To start the next image group on a fresh page, select Add new page before adding its images. <span class="print-settings">Print settings: match the paper size, use 100% scale and no margins.</span></p>
+      <p class="help">Choose or create a group, set its paper size, template and size, then add images. Groups with matching settings can share pages. <span class="print-settings">Print settings: match the paper size, use 100% scale and no margins.</span></p>
       <p id="status" role="status" aria-live="polite">No images selected.</p>
+      <div class="project-controls" role="group" aria-label="Image group">
+        <label>Group
+          <select id="work-group"><option value="">Choose a group</option></select>
+        </label>
+        <button id="new-group" type="button">New group</button>
+        <span id="group-workflow-status" role="status"></span>
+      </div>
       <div class="project-controls" role="group" aria-label="Project files">
         <button id="save-project" type="button">Save project</button>
         <label class="upload">Open project
@@ -370,6 +405,8 @@
         <button id="use-shared" type="button" hidden>Use group back for selected slot</button>
         <span id="selection">Select an image or empty slot.</span>
         <div class="template-controls">
+          <button id="back-group-setup" type="button" hidden>Previous setup step</button>
+          <button id="confirm-group-setup" type="button" hidden>Confirm group setup</button>
           <label>Paper size
             <select id="paper-size">
               <option value="A5">A5 (148 × 210 mm)</option>
@@ -414,6 +451,8 @@
           </label>
           <button id="fill-template" type="button">Fill template</button>
           <button id="rotate-template" type="button">Rotate template ↻ 90°</button>
+          <button id="split-board" type="button" hidden>Position split board</button>
+          <span id="split-board-note" class="template-notice" hidden>Remove this split image to change its paper size or template.</span>
           <span id="template-rotation-status" role="status"></span>
           <button id="apply-template" type="button" disabled>Apply template</button>
           <button id="cancel-template" type="button" disabled>Cancel template changes</button>
@@ -446,14 +485,14 @@
         </ul>
         <h3>Add front images</h3>
         <ul>
-          <li>Select Add front images, choose front images and enter a group name.</li>
-          <li>Use the same group name to add more images to that group.</li>
+          <li>Create or choose a group. For a new group, confirm its paper size, template and object size before adding images.</li>
+          <li>In the page overview, use Add more to this layout to add a new or existing group with the same settings.</li>
         </ul>
         <h3>Arrange and open pages</h3>
         <ul>
-          <li>Images fill empty slots on the open page, or on the last page in the overview. Extra pages are created when needed.</li>
+          <li>Images fill empty slots on the open page, or the last matching page in the overview. Extra pages are created when needed.</li>
           <li>Select a page to edit it. Use the arrows to navigate or Back to all pages to return.</li>
-          <li>Select Add new page before adding a new image group to make its images start on a fresh page. The new page becomes active.</li>
+          <li>Select Add new page to start adding images on a fresh page with the selected group's settings.</li>
           <li>Use Remove page below a page preview to delete that page and its images. If it is the last page, a blank starter page remains.</li>
           <li>Select a slot to choose or remove an image. In Back view, you can also restore its group back.</li>
           <li>Use ↻ 90° in the slot options to rotate only that image. Its other side stays unchanged.</li>
@@ -466,6 +505,7 @@
           <li>Open a page and choose Cards, Circular tokens, Boards or Custom shape under Template.</li>
           <li>For cards, choose a standard size or enter custom dimensions for the open page.</li>
           <li>Boards start at the full printable size with 7 mm margins. Changing the number per page resizes the boards to fit while approximately keeping their proportions; select Apply template to confirm.</li>
+          <li>When adding a board image, choose whether to fit it in its slot or split it across two pages. For splitting, use one full-page board, position the image and select Apply split.</li>
           <li>For tokens and boards, enter the dimensions and number per page, then select Apply template. For custom shapes, set the size and number per page.</li>
           <li>Use Fill template on an empty page to add as many positions as fit. The template may rotate to fit more.</li>
           <li>Use Rotate template on an empty page to rotate rectangular slots and fill the page again. Circular slots do not need rotation.</li>
@@ -474,6 +514,8 @@
         <ul>
           <li>Enter dimensions in millimetres.</li>
           <li>For cards and custom shapes, Keep proportions links width and height. Uncheck it to change them independently.</li>
+          <li>In an open page, drag a corner arrow to resize matching pages while keeping proportions and quantity. For split boards, this resizes only that image across both pages.</li>
+          <li>Remove split boards before resizing the shared board layout.</li>
           <li>Cards automatically use the orientation that fits the most cards. Boards rotate when needed to fit, and custom shapes may also rotate.</li>
           <li>Images fill their slots and may be cropped if their proportions differ from the slot.</li>
         </ul>
@@ -526,12 +568,33 @@
           <li>Save project downloads a file containing your images, pages, backs and settings.</li>
           <li>Use Open project to restore it later or on another computer. Opening a project replaces the current one.</li>
           <li>Projects containing backs without fronts require this version or newer to open.</li>
+          <li>Projects saved with group settings may not open in older releases.</li>
           <li>Projects are not saved automatically.</li>
         </ul>
         <h3>Start over</h3>
         <ul>
           <li>Clear project removes the pages and images from this project, not the original files on your computer.</li>
         </ul>
+      </div>
+    </dialog>
+    <dialog id="board-choice-dialog" class="group-dialog" aria-labelledby="board-choice-title">
+      <strong id="board-choice-title">How should this board image fit?</strong>
+      <p>Keep the whole image on one page, or split it across pages.</p>
+      <p id="board-choice-note" class="template-notice" hidden>Choose one full-page board before splitting an image.</p>
+      <div class="dialog-buttons">
+        <button id="board-choice-cancel" type="button">Cancel</button>
+        <button id="board-choice-fit" type="button">Fit on one page</button>
+        <button id="board-choice-split" type="button">Split across pages</button>
+      </div>
+    </dialog>
+    <dialog id="board-split-dialog" class="group-dialog" aria-labelledby="board-split-title">
+      <strong id="board-split-title">Position board across pages</strong>
+      <p>Drag the image or use the arrow keys to position it. Trim the margins before joining the pages.</p>
+      <div id="board-split-preview" tabindex="0" role="group" aria-label="Board pages"></div>
+      <p id="board-split-error" class="error" role="alert"></p>
+      <div class="dialog-buttons">
+        <button id="board-split-cancel" type="button">Cancel</button>
+        <button id="board-split-apply" type="button">Apply split</button>
       </div>
     </dialog>
     <dialog id="missing-backs-dialog" class="group-dialog" aria-labelledby="missing-backs-title" aria-describedby="missing-backs-description">
@@ -595,8 +658,8 @@
     </dialog>
     <dialog id="group-dialog" class="group-dialog" aria-labelledby="group-dialog-title">
       <form method="dialog" id="group-form">
-        <strong id="group-dialog-title">Name this group of cards</strong>
-        <p>Use an existing group name to add more cards to it.</p>
+        <strong id="group-dialog-title">Choose or name a group</strong>
+        <p>Use an existing group name to add more images to it.</p>
         <label>Group name
           <input id="group-name" type="text" list="group-suggestions" maxlength="80" required autofocus>
         </label>
@@ -703,6 +766,35 @@
         'Help': 'Βοήθεια',
         'Suggested next step': 'Προτεινόμενο επόμενο βήμα',
         'Language': 'Γλώσσα',
+        'Choose or create a group, set its paper size, template and size, then add images. Groups with matching settings can share pages.': 'Επίλεξε ή δημιούργησε μια ομάδα, όρισε μέγεθος χαρτιού, πρότυπο και διαστάσεις και πρόσθεσε εικόνες. Ομάδες με ίδιες ρυθμίσεις μπορούν να μοιράζονται σελίδες.',
+        'Create or choose a group. For a new group, confirm its paper size, template and object size before adding images.': 'Δημιούργησε ή επίλεξε ομάδα. Για νέα ομάδα, επιβεβαίωσε το μέγεθος χαρτιού, το πρότυπο και το μέγεθος αντικειμένου πριν προσθέσεις εικόνες.',
+        'In the page overview, use Add more to this layout to add a new or existing group with the same settings.': 'Στην προβολή σελίδων, χρησιμοποίησε την προσθήκη στο ίδιο πρότυπο για νέα ή υπάρχουσα ομάδα με τις ίδιες ρυθμίσεις.',
+        'Images fill empty slots on the open page, or the last matching page in the overview. Extra pages are created when needed.': 'Οι εικόνες γεμίζουν τις κενές θέσεις της ανοιχτής σελίδας ή της τελευταίας σελίδας με ίδιες ρυθμίσεις. Δημιουργούνται επιπλέον σελίδες όταν χρειάζεται.',
+        "Select Add new page to start adding images on a fresh page with the selected group's settings.": 'Επίλεξε «Νέα σελίδα» για προσθήκη εικόνων σε καθαρή σελίδα με τις ρυθμίσεις της επιλεγμένης ομάδας.',
+        'When adding a board image, choose whether to fit it in its slot or split it across two pages. For splitting, use one full-page board, position the image and select Apply split.': 'Όταν προσθέτεις εικόνα ταμπλό, επίλεξε αν θα χωρέσει στη θέση ή θα χωριστεί σε δύο σελίδες. Για διαχωρισμό, όρισε ένα ταμπλό πλήρους σελίδας, τοποθέτησε την εικόνα και επίλεξε «Εφαρμογή διαχωρισμού».',
+        'In an open page, drag a corner arrow to resize matching pages while keeping proportions and quantity. For split boards, this resizes only that image across both pages.': 'Σε ανοιχτή σελίδα, σύρε ένα γωνιακό βέλος για αλλαγή μεγέθους στις σελίδες με ίδιες ρυθμίσεις, διατηρώντας αναλογίες και ποσότητα. Στα χωρισμένα ταμπλό αλλάζει μόνο η συγκεκριμένη εικόνα στις δύο σελίδες.',
+        'Remove split boards before resizing the shared board layout.': 'Αφαίρεσε τα χωρισμένα ταμπλό πριν αλλάξεις το μέγεθος του κοινού προτύπου ταμπλό.',
+        'Projects saved with group settings may not open in older releases.': 'Τα έργα που αποθηκεύονται με ρυθμίσεις ομάδων ενδέχεται να μην ανοίγουν σε παλαιότερες εκδόσεις.',
+        'Image group': 'Ομάδα εικόνων',
+        'Choose or name a group': 'Επίλεξε ή ονόμασε ομάδα',
+        'Use an existing group name to add more images to it.': 'Χρησιμοποίησε το όνομα υπάρχουσας ομάδας για να προσθέσεις εικόνες σε αυτήν.',
+        'New group': 'Νέα ομάδα',
+        'Confirm group setup': 'Επιβεβαίωση ρυθμίσεων ομάδας',
+        'Previous setup step': 'Προηγούμενο βήμα ρυθμίσεων',
+        'Confirm paper size': 'Επιβεβαίωση μεγέθους χαρτιού',
+        'Confirm template': 'Επιβεβαίωση προτύπου',
+        'Confirm size': 'Επιβεβαίωση μεγέθους',
+        'Choose or create a group first.': 'Επίλεξε ή δημιούργησε πρώτα μια ομάδα.',
+        'Choose paper size, then confirm.': 'Επίλεξε μέγεθος χαρτιού και επιβεβαίωσε.',
+        'Choose a template, then confirm.': 'Επίλεξε πρότυπο και επιβεβαίωσε.',
+        'Set the size and quantity, then confirm.': 'Όρισε το μέγεθος και την ποσότητα και επιβεβαίωσε.',
+        'Group: {group}': 'Ομάδα: {group}',
+        'Add more to this layout': 'Προσθήκη στο ίδιο πρότυπο',
+        'The selected group uses different page settings.': 'Η επιλεγμένη ομάδα χρησιμοποιεί διαφορετικές ρυθμίσεις σελίδας.',
+        '{paper} · {kind} · {width} × {height} mm · {count} per page': '{paper} · {kind} · {width} × {height} mm · {count} ανά σελίδα',
+        'Select the group before adding images.': 'Επίλεξε την ομάδα πριν προσθέσεις εικόνες.',
+        'Finish setting up the group before adding images.': 'Ολοκλήρωσε τις ρυθμίσεις της ομάδας πριν προσθέσεις εικόνες.',
+        'Remove split boards before resizing this layout.': 'Αφαίρεσε τα χωρισμένα ταμπλό πριν αλλάξεις το μέγεθος αυτού του προτύπου.',
         'Format': 'Μορφή',
         'Pages': 'Σελίδες',
         'All pages': 'Όλες οι σελίδες',
@@ -757,6 +849,23 @@
         'Update checks are unavailable while a service worker controls this page.': 'Ο έλεγχος ενημερώσεων δεν είναι διαθέσιμος όσο η σελίδα ελέγχεται από service worker.',
         'For tokens and boards, enter the dimensions and number per page, then select Apply template. For custom shapes, set the size and number per page.': 'Για μάρκες και ταμπλό, όρισε τις διαστάσεις και τον αριθμό ανά σελίδα και επίλεξε «Εφαρμογή προτύπου». Για προσαρμοσμένα σχήματα, όρισε το μέγεθος και τον αριθμό ανά σελίδα.',
         'Boards start at the full printable size with 7 mm margins. Changing the number per page resizes the boards to fit while approximately keeping their proportions; select Apply template to confirm.': 'Τα ταμπλό ξεκινούν στο μέγιστο μέγεθος με περιθώρια 7 mm. Αλλάζοντας τον αριθμό ανά σελίδα, τα ταμπλό προσαρμόζονται ώστε να χωρούν, διατηρώντας κατά προσέγγιση τις αναλογίες τους· επίλεξε «Εφαρμογή προτύπου» για επιβεβαίωση.',
+        'When adding a board image, choose whether to fit the whole image in its slot or split it across two pages. For splitting, use one board per page, drag the image into position and select Apply split. Use Position split board to adjust it later. Remove a split image before changing its paper size or template.': 'Όταν προσθέτεις εικόνα ταμπλό, επίλεξε αν θα χωρέσει ολόκληρη στη θέση της ή θα χωριστεί σε δύο σελίδες. Για διαχωρισμό, όρισε ένα ταμπλό ανά σελίδα, σύρε την εικόνα στη θέση της και επίλεξε «Εφαρμογή διαχωρισμού». Για αλλαγές αργότερα, χρησιμοποίησε τη «Θέση χωρισμένου ταμπλό». Αφαίρεσε μια χωρισμένη εικόνα πριν αλλάξεις το μέγεθος χαρτιού ή το πρότυπό της.',
+        'Position split board': 'Θέση χωρισμένου ταμπλό',
+        'Remove this split image to change its paper size or template.': 'Αφαίρεσε αυτή τη χωρισμένη εικόνα για να αλλάξεις το μέγεθος χαρτιού ή το πρότυπό της.',
+        'How should this board image fit?': 'Πώς θέλεις να χωρέσει η εικόνα του ταμπλό;',
+        'Keep the whole image on one page, or split it across pages.': 'Χώρεσε ολόκληρη την εικόνα σε μία σελίδα ή χώρισέ την σε σελίδες.',
+        'Fit on one page': 'Προσαρμογή σε μία σελίδα',
+        'Split across pages': 'Διαχωρισμός σε σελίδες',
+        'Position board across pages': 'Τοποθέτηση ταμπλό στις σελίδες',
+        'Drag the image or use the arrow keys to position it. Trim the margins before joining the pages.': 'Σύρε την εικόνα ή χρησιμοποίησε τα βελάκια για να την τοποθετήσεις. Κόψε τα περιθώρια πριν ενώσεις τις σελίδες.',
+        'Board pages': 'Σελίδες ταμπλό',
+        'Apply split': 'Εφαρμογή διαχωρισμού',
+        'Choose one board per page before splitting an image.': 'Επίλεξε ένα ταμπλό ανά σελίδα πριν χωρίσεις την εικόνα.',
+        'Choose one full-page board before splitting an image.': 'Επίλεξε ένα ταμπλό πλήρους σελίδας πριν χωρίσεις την εικόνα.',
+        'Rotate the page and image back before splitting the board.': 'Επανάφερε την περιστροφή της σελίδας και της εικόνας πριν χωρίσεις το ταμπλό.',
+        'The split board has missing or changed pages. Restore them before adjusting its position.': 'Λείπουν ή έχουν αλλάξει σελίδες του χωρισμένου ταμπλό. Επανάφερέ τες πριν αλλάξεις τη θέση του.',
+        'Unable to position the board: {error}': 'Δεν ήταν δυνατή η τοποθέτηση του ταμπλό: {error}',
+        'Remove the split board image before replacing it.': 'Αφαίρεσε την εικόνα του χωρισμένου ταμπλό πριν την αντικαταστήσεις.',
         'Choose between 1 and 1000 boards per page.': 'Επίλεξε από 1 έως 1000 ταμπλό ανά σελίδα.',
         'Boards are too small for whole millimetres. Reduce the quantity or adjust the proportions.': 'Τα ταμπλό είναι πολύ μικρά για ακέραια χιλιοστά. Μείωσε την ποσότητα ή άλλαξε τις αναλογίες.',
         'Enter board dimensions as whole millimetres.': 'Εισήγαγε τις διαστάσεις των ταμπλό σε ακέραια χιλιοστά.',
@@ -772,6 +881,13 @@
         'Adjust size and fit': 'Προσαρμογή μεγέθους και διάταξης',
         'Enter dimensions in millimetres.': 'Εισήγαγε τις διαστάσεις σε χιλιοστά.',
         'For cards and custom shapes, Keep proportions links width and height. Uncheck it to change them independently.': 'Για κάρτες και προσαρμοσμένα σχήματα, η «Διατήρηση αναλογιών» συνδέει το πλάτος με το ύψος. Κατάργησε την επιλογή για ανεξάρτητη αλλαγή.',
+        'In an open page, drag a corner arrow to resize all objects while keeping their proportions and quantity. For split boards, this resizes the whole image across both pages.': 'Σε μια ανοιχτή σελίδα, σύρε ένα βέλος στη γωνία για να αλλάξεις το μέγεθος όλων των αντικειμένων διατηρώντας τις αναλογίες και τον αριθμό τους. Για χωρισμένα ταμπλό, αλλάζει το μέγεθος ολόκληρης της εικόνας και στις δύο σελίδες.',
+        'Resize objects from corner {corner}': 'Αλλαγή μεγέθους αντικειμένων από τη γωνία {corner}',
+        'Use arrow keys to resize.': 'Χρησιμοποίησε τα βελάκια για αλλαγή μεγέθους.',
+        'top left': 'πάνω αριστερά',
+        'top right': 'πάνω δεξιά',
+        'bottom left': 'κάτω αριστερά',
+        'bottom right': 'κάτω δεξιά',
         'Cards automatically use the orientation that fits the most cards. Boards rotate when needed to fit, and custom shapes may also rotate.': 'Οι κάρτες τοποθετούνται αυτόματα στον προσανατολισμό που χωρά τις περισσότερες. Τα ταμπλό περιστρέφονται όταν χρειάζεται για να χωρέσουν, ενώ και τα προσαρμοσμένα σχήματα μπορεί να περιστραφούν.',
         'Images fill their slots and may be cropped if their proportions differ from the slot.': 'Οι εικόνες γεμίζουν τις θέσεις τους και μπορεί να περικοπούν αν οι αναλογίες τους διαφέρουν από αυτές της θέσης.',
         'Handle images that no longer fit': 'Εικόνες που δεν χωρούν πλέον',
@@ -809,6 +925,7 @@
         'Use Open project to restore it later or on another computer. Opening a project replaces the current one.': 'Χρησιμοποίησε το «Άνοιγμα έργου» για να το επαναφέρεις αργότερα ή σε άλλον υπολογιστή. Το άνοιγμα αντικαθιστά το τρέχον έργο.',
         'Projects are not saved automatically.': 'Τα έργα δεν αποθηκεύονται αυτόματα.',
         'Projects containing backs without fronts require this version or newer to open.': 'Τα έργα με πίσω εικόνες χωρίς μπροστινή όψη απαιτούν αυτή την έκδοση ή νεότερη για να ανοίξουν.',
+        'Projects with fitted or split boards or manually resized cards may not open in older releases.': 'Τα έργα με προσαρμοσμένα ή χωρισμένα ταμπλό ή κάρτες με χειροκίνητα αλλαγμένο μέγεθος ενδέχεται να μην ανοίγουν σε παλαιότερες εκδόσεις.',
         'Start over': 'Νέα αρχή',
         'Clear project removes the pages and images from this project, not the original files on your computer.': 'Η «Εκκαθάριση έργου» αφαιρεί τις σελίδες και τις εικόνες από το έργο, όχι τα πρωτότυπα αρχεία από τον υπολογιστή σου.',
         'Front view': 'Μπροστινή όψη',
@@ -1029,6 +1146,13 @@
       const useSharedButton = document.getElementById('use-shared');
       const groupDialog = document.getElementById('group-dialog');
       const objectDialog = document.getElementById('object-dialog');
+      const boardChoiceDialog = document.getElementById('board-choice-dialog');
+      const boardSplitDialog = document.getElementById('board-split-dialog');
+      const boardSplitPreview = document.getElementById('board-split-preview');
+      const boardSplitError = document.getElementById('board-split-error');
+      const boardSplitButton = document.getElementById('split-board');
+      const boardSplitNote = document.getElementById('split-board-note');
+      const boardSplitApply = document.getElementById('board-split-apply');
       const objectDialogHandle = document.getElementById('object-dialog-handle');
       const objectCardName = document.getElementById('object-card-name');
       const objectReplace = document.getElementById('object-replace');
@@ -1049,6 +1173,11 @@
       const groupSuggestions = document.getElementById('group-suggestions');
       const groupSelectControl = document.getElementById('group-select-control');
       const groupSelect = document.getElementById('group-select');
+      const workGroupSelect = document.getElementById('work-group');
+      const newGroupButton = document.getElementById('new-group');
+      const groupWorkflowStatus = document.getElementById('group-workflow-status');
+      const confirmGroupSetup = document.getElementById('confirm-group-setup');
+      const backGroupSetup = document.getElementById('back-group-setup');
       const backGroupControls = document.getElementById('back-group-controls');
       const groupBackControl = document.getElementById('group-back-control');
       const groupBackInput = document.getElementById('group-back');
@@ -1163,6 +1292,9 @@
       const sheets = [makeSheet(defaults.cards)];
       const groups = [];
       let nextGroupId = 1;
+      let workGroup = null;
+      let setupStage = 0;
+      let setupDraftSheet = null;
       const svgNamespace = 'http://www.w3.org/2000/svg';
       let loading = false;
       let loadingMessage = 'Loading images…';
@@ -1179,6 +1311,7 @@
       let sizeAspectRatio = defaults.cards.width / defaults.cards.height;
       let shapeMask = null;
       let printInProgress = false;
+      let resizeState = null;
       let printRevision = 0;
       const printReady = { front: false, back: false };
       function backImage(card) {
@@ -1217,7 +1350,7 @@
       function getGroup(name) {
         let group = groups.find(item => item.name.toLowerCase() === name.toLowerCase());
         if (!group) {
-          group = { id: nextGroupId++, name, back: null };
+          group = { id: nextGroupId++, name, back: null, setup: null };
           groups.push(group);
         }
         return group;
@@ -1226,10 +1359,82 @@
       function removeUnusedGroups() {
         const used = new Set(sheets.flatMap(sheet => [...sheet.slots, ...sheet.emptyBacks]).filter(Boolean).map(card => card.group));
         for (let index = groups.length - 1; index >= 0; index--) {
-          if (used.has(groups[index])) continue;
+          if (used.has(groups[index]) || groups[index].setup || groups[index] === workGroup) continue;
           if (groups[index].back) URL.revokeObjectURL(groups[index].back.url);
           groups.splice(index, 1);
         }
+      }
+
+      function sheetSetup(sheet) {
+        return { paperSize: sheet.paperSize, template: { ...sheet.template }, layoutTurns: sheet.layoutTurns };
+      }
+
+      function layoutKey(sheet) {
+        const layout = getSheetLayout(sheet);
+        const template = sheet.template;
+        return JSON.stringify([sheet.paperSize, template.kind, template.width, template.height,
+          template.count, template.mask?.url || null, sheet.layoutTurns,
+          layout.rotationTurns, layout.columns, layout.rows]);
+      }
+
+      function sheetForSetup(setup) {
+        const sheet = makeSheet(setup.template, setup.paperSize);
+        sheet.layoutTurns = setup.layoutTurns;
+        return sheet;
+      }
+
+      function selectWorkGroup(group) {
+        if (setupDraftSheet && setupStage > 0 && setupStage < 4
+          && !setupDraftSheet.slots.some(Boolean) && !setupDraftSheet.emptyBacks.some(Boolean)) {
+          const index = sheets.indexOf(setupDraftSheet);
+          if (index >= 0 && sheets.length > 1) {
+            sheets.splice(index, 1);
+            activePage = null;
+          }
+        }
+        setupDraftSheet = null;
+        workGroup = group;
+        selectedSlot = null;
+        side = 'front';
+        clearError(error);
+        if (!group) {
+          setupStage = 0;
+          render();
+          return;
+        }
+        if (!group.setup) {
+          const current = activePage === null ? sheets[sheets.length - 1] : sheets[activePage];
+          if (current.slots.some(Boolean) || current.emptyBacks.some(Boolean)) {
+            setupDraftSheet = makeSheet(defaults.cards);
+            sheets.push(setupDraftSheet);
+            activePage = sheets.length - 1;
+          } else {
+            activePage = sheets.indexOf(current);
+          }
+          setupStage = 1;
+        } else {
+          const key = layoutKey(group.setup);
+          let index = -1;
+          let lastMatching = -1;
+          for (let i = sheets.length - 1; i >= 0; i--) {
+            if (layoutKey(sheets[i]) === key) {
+              if (lastMatching < 0) lastMatching = i;
+              if (sheets[i].slots.includes(null)) {
+                index = i;
+                break;
+              }
+            }
+          }
+          if (index < 0) index = lastMatching;
+          if (index < 0) {
+            sheets.push(sheetForSetup(group.setup));
+            index = sheets.length - 1;
+          }
+          activePage = index;
+          setupStage = 4;
+        }
+        loadTemplateEditor();
+        render();
       }
 
       function chooseGroupName() {
@@ -1254,6 +1459,62 @@
         });
       }
 
+      newGroupButton.addEventListener('click', async () => {
+        const name = await chooseGroupName();
+        if (name) selectWorkGroup(getGroup(name));
+      });
+
+      workGroupSelect.addEventListener('change', () => {
+        const group = groups.find(item => String(item.id) === workGroupSelect.value) || null;
+        selectWorkGroup(group);
+      });
+
+      confirmGroupSetup.addEventListener('click', () => {
+        if (!workGroup || activePage === null || setupStage < 1 || setupStage > 3) return;
+        if (setupStage === 1) {
+          if (templateDirty) return;
+          setupStage = 2;
+        } else if (setupStage === 2) {
+          if (templateKind.value !== 'shapes' && templateDirty) {
+            applyTemplate(false, false, 0, templateKind.value === 'boards' ? null : undefined);
+            if (templateDirty) return;
+          }
+          setupStage = 3;
+        } else {
+          if (templateDirty) {
+            applyTemplate();
+            if (templateDirty) return;
+          }
+          workGroup.setup = sheetSetup(sheets[activePage]);
+          setupStage = 4;
+          if (setupDraftSheet) {
+            const key = layoutKey(workGroup.setup);
+            let target = null;
+            for (let index = sheets.length - 1; index >= 0; index--) {
+              const candidate = sheets[index];
+              if (candidate !== setupDraftSheet && layoutKey(candidate) === key && candidate.slots.includes(null)) {
+                target = candidate;
+                break;
+              }
+            }
+            if (target) {
+              const draftIndex = sheets.indexOf(setupDraftSheet);
+              if (draftIndex >= 0) sheets.splice(draftIndex, 1);
+              activePage = sheets.indexOf(target);
+              loadTemplateEditor();
+            }
+            setupDraftSheet = null;
+          }
+        }
+        render();
+      });
+      backGroupSetup.addEventListener('click', () => {
+        if (setupStage > 1 && setupStage < 4 && !templateDirty) {
+          setupStage--;
+          render();
+        }
+      });
+
       groupForm.addEventListener('submit', event => {
         if (!groupName.value.trim()) {
           event.preventDefault();
@@ -1274,7 +1535,7 @@
         };
       }
 
-      function fitBoardsToPaper(count, ratio, paperSize) {
+      function fitBoardsToPaper(count, ratio, paperSize, requireRotatedFit = false) {
         if (!Number.isSafeInteger(count) || count < 1 || count > 1000) {
           throw localizedError('Choose between 1 and 1000 boards per page.');
         }
@@ -1282,8 +1543,8 @@
           throw localizedError('Enter positive dimensions in millimetres.');
         }
         const paper = paperSizes[paperSize];
-        const availableWidth = paper.width - 2 * marginMm;
-        const availableHeight = paper.height - 2 * marginMm;
+        const availableWidth = (requireRotatedFit ? Math.min(paper.width, paper.height) : paper.width) - 2 * marginMm;
+        const availableHeight = (requireRotatedFit ? Math.min(paper.width, paper.height) : paper.height) - 2 * marginMm;
         let best = null;
         for (let columns = 1; columns <= count; columns++) {
           const rows = Math.ceil(count / columns);
@@ -1297,13 +1558,13 @@
         return best;
       }
 
-      function getLayout(template, paperSize = 'A4') {
+      function getLayout(template, paperSize = 'A4', turns = 0) {
         const { width, height, count } = template;
         const { width: paperWidth, height: paperHeight } = paperSizes[paperSize];
         if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
           throw localizedError('Enter positive dimensions in millimetres.');
         }
-        if (template.kind === 'cards') {
+        if (template.kind === 'cards' && !template.fixedCount) {
           const fit = (slotWidth, slotHeight, rotated) => {
             const { columns, rows } = gridLimits(slotWidth, slotHeight, paperWidth, paperHeight);
             return { columns, rows, width: slotWidth, height: slotHeight, rotated, count: columns * rows };
@@ -1335,6 +1596,8 @@
             if (rows > maxRows) continue;
             const gridWidth = columns * slotWidth + (columns - 1) * gapMm;
             const gridHeight = rows * slotHeight + (rows - 1) * gapMm;
+            if (turns % 2 && (gridHeight > paperWidth - 2 * marginMm + 1e-9
+              || gridWidth > paperHeight - 2 * marginMm + 1e-9)) continue;
             const score = (columns * rows - count) * .25 + Math.abs(Math.log((gridWidth / gridHeight) / (paperWidth / paperHeight)));
             if (!best || score < best.score) {
               best = { columns, rows, width: slotWidth, height: slotHeight, rotated, left: (paperWidth - gridWidth) / 2, top: (paperHeight - gridHeight) / 2, score, paperWidth, paperHeight };
@@ -1343,7 +1606,7 @@
           return { best, capacity: maxColumns * maxRows };
         };
         const upright = fit(width, height, false);
-        const sideways = template.kind === 'shapes' || template.kind === 'boards' ? fit(height, width, true) : null;
+        const sideways = template.kind === 'shapes' || template.kind === 'boards' || template.kind === 'cards' ? fit(height, width, true) : null;
         const best = template.orientation === undefined
           ? (sideways && sideways.best && (!upright.best || (template.kind === 'shapes' && sideways.best.score < upright.best.score))
             ? sideways.best : upright.best)
@@ -1353,11 +1616,11 @@
             : template.orientation % 2 ? (sideways ? sideways.capacity : 0) : upright.capacity;
           throw localizedError('Those dimensions and quantity do not fit within the {margin} mm margins with 1 px gaps. Maximum: {maximum}.', { margin: marginMm, maximum });
         }
-        return best;
+        return template.kind === 'cards' ? { ...best, count } : best;
       }
 
       function getSheetLayout(sheet, turns = sheet.layoutTurns) {
-        const base = getLayout(sheet.template, sheet.paperSize);
+        const base = getLayout(sheet.template, sheet.paperSize, turns);
         const sideways = turns % 2 === 1;
         const columns = sideways ? base.rows : base.columns;
         const rows = sideways ? base.columns : base.rows;
@@ -1398,6 +1661,180 @@
         }
         return { column: pageSide === 'back' ? layout.columns - 1 - x : x, row: y };
       }
+
+      const resizeCorners = [
+        { name: 'top left', x: -1, y: -1, symbol: '↖' },
+        { name: 'top right', x: 1, y: -1, symbol: '↗' },
+        { name: 'bottom left', x: -1, y: 1, symbol: '↙' },
+        { name: 'bottom right', x: 1, y: 1, symbol: '↘' }
+      ];
+
+      function startResize(sheet, layout, position, corner, page) {
+        const card = sheet.slots[position];
+        const tile = side === 'front' ? card?.boardTile : null;
+        if (tile) {
+          const parts = boardTileParts(sheet, card);
+          const gridWidth = layout.width * (tile.axis === 'horizontal' ? tile.count : 1);
+          const gridHeight = layout.height * (tile.axis === 'vertical' ? tile.count : 1);
+          const anchorX = tile.x + (corner.x < 0 ? tile.width : 0);
+          const anchorY = tile.y + (corner.y < 0 ? tile.height : 0);
+          return {
+            sheet, position, corner, parts, tile: { ...tile }, width: tile.width, height: tile.height, anchorX, anchorY,
+            maxScale: Math.min((corner.x < 0 ? anchorX : gridWidth - anchorX) / tile.width,
+              (corner.y < 0 ? anchorY : gridHeight - anchorY) / tile.height),
+            pixelsPerMm: page.getBoundingClientRect().width / layout.paperWidth
+          };
+        }
+        const key = layoutKey(sheet);
+        const linkedSheets = setupStage === 4 ? sheets.filter(item => layoutKey(item) === key) : [sheet];
+        const linkedGroups = setupStage === 4 ? groups.filter(group => group.setup && layoutKey(group.setup) === key) : [];
+        if (linkedSheets.some(item => item.slots.some(card => card?.boardTile))) {
+          throw localizedError('Remove split boards before resizing this layout.');
+        }
+        const savedRatio = sheet.template.kind === 'boards' ? boardRatios.get(sheet) : null;
+        const ratio = savedRatio ? (layout.rotationTurns % 2 ? 1 / savedRatio : savedRatio) : layout.width / layout.height;
+        const max = layout.turns % 2
+          ? fitBoardsToPaper(sheet.slots.length, 1 / ratio, sheet.paperSize, true)
+          : fitBoardsToPaper(sheet.slots.length, ratio, sheet.paperSize);
+        return {
+          sheet, position, corner, layout, linkedSheets, linkedGroups, width: layout.width, height: layout.height, ratio,
+          maxScale: (layout.turns % 2 ? max.width : max.height) / layout.height,
+          pixelsPerMm: page.getBoundingClientRect().width / layout.paperWidth
+        };
+      }
+
+      function applyResize(state, requestedScale) {
+        const { sheet, corner } = state;
+        const increment = sheet.template.kind === 'boards' && !state.tile ? 1 : .01;
+        const minimumSide = Math.min(1, state.width, state.height);
+        const minScale = Math.min(state.maxScale, Math.max(minimumSide / state.width, minimumSide / state.height));
+        const scale = Math.max(minScale, Math.min(state.maxScale, requestedScale));
+        if (state.tile) {
+          const width = state.width * scale;
+          const height = state.height * scale;
+          const x = state.anchorX - (corner.x < 0 ? width : 0);
+          const y = state.anchorY - (corner.y < 0 ? height : 0);
+          for (const { card } of state.parts) {
+            card.boardTile = { ...card.boardTile, x: Math.max(0, x), y: Math.max(0, y), width, height };
+          }
+        } else {
+          const roundDown = value => Number(Math.max(increment, Math.floor(value / increment + 1e-8) * increment).toFixed(increment === 1 ? 0 : 2));
+          const physicalWidth = roundDown((sheet.template.kind === 'boards' ? state.height * state.ratio : state.width) * scale);
+          const physicalHeight = roundDown(state.height * scale);
+          const sideways = state.layout.rotationTurns % 2;
+          const template = {
+            ...sheet.template,
+            width: sideways ? physicalHeight : physicalWidth,
+            height: sideways ? physicalWidth : physicalHeight,
+            count: sheet.slots.length
+          };
+          if (template.kind === 'tokens') delete template.orientation;
+          else template.orientation = (state.layout.rotationTurns - state.layout.turns + 4) % 4;
+          if (template.kind === 'cards') template.fixedCount = true;
+          if (!layoutFits(getSheetLayout({ ...sheet, template }))) {
+            throw localizedError('Cancel template changes and rotate the template back, or adjust the dimensions or quantity.');
+          }
+          for (const target of state.linkedSheets) {
+            target.template = { ...template };
+            if (template.kind === 'boards') {
+              boardRatios.set(target, sideways ? 1 / state.ratio : state.ratio);
+            }
+          }
+          for (const group of state.linkedGroups) group.setup = sheetSetup(sheet);
+          loadTemplateEditor();
+        }
+        render(true);
+      }
+
+      function addResizeHandles(page, sheet, layout, pageSide) {
+        if (loading || templateDirty || printInProgress || !workGroup || setupStage < 3) return;
+        sheet.slots.forEach((card, position) => {
+          if (pageSide === 'back' && card?.boardTile) return;
+          const { column, row } = slotPosition(layout, position, pageSide);
+          const left = layout.left + column * (layout.width + gapMm);
+          const top = layout.top + row * (layout.height + gapMm);
+          for (const corner of resizeCorners) {
+            let x = corner.x < 0 ? 0 : layout.width;
+            let y = corner.y < 0 ? 0 : layout.height;
+            if (pageSide === 'front' && card?.boardTile) {
+              const tile = card.boardTile;
+              x = tile.x + (corner.x < 0 ? 0 : tile.width) - (tile.axis === 'horizontal' ? tile.index * layout.width : 0);
+              y = tile.y + (corner.y < 0 ? 0 : tile.height) - (tile.axis === 'vertical' ? tile.index * layout.height : 0);
+              if (x < -1e-7 || y < -1e-7 || x > layout.width + 1e-7 || y > layout.height + 1e-7) continue;
+            }
+            const handle = document.createElement('button');
+            handle.type = 'button';
+            handle.className = `resize-handle ${corner.x === corner.y ? 'diagonal-nwse' : 'diagonal-nesw'}`;
+            handle.textContent = corner.symbol;
+            handle.style.left = `${left + x}mm`;
+            handle.style.top = `${top + y}mm`;
+            handle.style.transform = `translate(${corner.x < 0 ? '0' : '-100%'}, ${corner.y < 0 ? '0' : '-100%'})`;
+            handle.style.width = `min(calc(20px / var(--preview-zoom, 1)), ${layout.width / 3}mm, ${layout.height / 3}mm)`;
+            handle.style.height = handle.style.width;
+            handle.style.fontSize = `min(calc(15px / var(--preview-zoom, 1)), ${layout.width / 3}mm, ${layout.height / 3}mm)`;
+            handle.dataset.resizeSlot = String(position);
+            handle.dataset.resizeCorner = corner.name;
+            handle.setAttribute('aria-label', t('Resize objects from corner {corner}', { corner: t(corner.name) }));
+            handle.title = t('Use arrow keys to resize.');
+            handle.addEventListener('pointerdown', event => {
+              if (!event.isPrimary || event.button !== 0 || resizeState) return;
+              event.preventDefault();
+              event.stopPropagation();
+              try {
+                resizeState = startResize(sheet, layout, position, corner, page);
+                resizeState.pointerId = event.pointerId;
+                resizeState.startX = event.clientX;
+                resizeState.startY = event.clientY;
+                preview.setPointerCapture(event.pointerId);
+                refreshPrintButtons();
+              } catch (reason) {
+                resizeState = null;
+                showError(templateError, reason);
+              }
+            });
+            handle.addEventListener('keydown', event => {
+              if (!['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].includes(event.key)) return;
+              event.preventDefault();
+              try {
+                const state = startResize(sheet, layout, position, corner, page);
+                const direction = event.key === 'ArrowUp' || event.key === 'ArrowRight' ? 1 : -1;
+                const stepBasis = sheet.template.kind === 'boards' && !state.tile ? state.height : Math.max(state.width, state.height);
+                applyResize(state, 1 + direction / stepBasis);
+                render();
+                preview.querySelector(`[data-resize-slot="${position}"][data-resize-corner="${corner.name}"]`)?.focus();
+              } catch (reason) {
+                showError(templateError, reason);
+              }
+            });
+            page.appendChild(handle);
+          }
+        });
+      }
+
+      preview.addEventListener('pointermove', event => {
+        if (!resizeState || event.pointerId !== resizeState.pointerId) return;
+        const state = resizeState;
+        const dx = state.corner.x * (event.clientX - state.startX) / state.pixelsPerMm;
+        const dy = state.corner.y * (event.clientY - state.startY) / state.pixelsPerMm;
+        const scale = ((state.width + dx) * state.width + (state.height + dy) * state.height)
+          / (state.width * state.width + state.height * state.height);
+        try {
+          applyResize(state, scale);
+        } catch (reason) {
+          resizeState = null;
+          if (preview.hasPointerCapture(event.pointerId)) preview.releasePointerCapture(event.pointerId);
+          render();
+          showError(templateError, reason);
+        }
+      });
+      function finishResize(event) {
+        if (!resizeState || event.pointerId !== resizeState.pointerId) return;
+        resizeState = null;
+        render();
+      }
+      preview.addEventListener('pointerup', finishResize);
+      preview.addEventListener('pointercancel', finishResize);
+      preview.addEventListener('lostpointercapture', finishResize);
 
       function showTemplateFields() {
         const kind = templateKind.value;
@@ -1685,7 +2122,7 @@
         objectGroupZoom.checked = false;
         objectReplace.disabled = replaceInput.disabled;
         objectRemove.disabled = removeButton.disabled;
-        objectRotate.disabled = loading || templateDirty || printInProgress || !imageData;
+        objectRotate.disabled = loading || templateDirty || printInProgress || !imageData || (side === 'front' && !!card?.boardTile);
         objectCardName.hidden = sheet.template.kind !== 'cards' || !imageData;
         objectCardName.textContent = imageData?.name || '';
         updateObjectZoom(displayed, imageData);
@@ -1694,7 +2131,7 @@
         objectUseDefault.disabled = useSharedButton.disabled;
         objectBackGroupControl.hidden = side !== 'back' || !!card;
         if (!objectBackGroupControl.hidden) {
-          const available = groups.filter(group => group.back);
+          const available = groups.filter(group => group.back && group.setup && layoutKey(group.setup) === layoutKey(sheet));
           const placeholder = new Option(t(available.length ? 'Choose a group' : 'No group backs available'), '');
           placeholder.disabled = true;
           objectBackGroup.replaceChildren(placeholder, ...available.map(group => new Option(group.name, String(group.id))));
@@ -1776,6 +2213,16 @@
             const image = document.createElement('img');
             image.src = imageData.url;
             image.alt = editable ? '' : imageData.name;
+            if (pageSide === 'front' && card.boardTile) {
+              const tile = card.boardTile;
+              image.style.left = `${tile.x - (tile.axis === 'horizontal' ? tile.index * layout.width : 0)}mm`;
+              image.style.top = `${tile.y - (tile.axis === 'vertical' ? tile.index * layout.height : 0)}mm`;
+              image.style.width = `${tile.width}mm`;
+              image.style.height = `${tile.height}mm`;
+              slot.appendChild(image);
+              grid.appendChild(slot);
+              return;
+            }
             const shape = template.kind === 'shapes';
             const width = shape && layout.rotated ? layout.height : layout.width;
             const height = shape && layout.rotated ? layout.width : layout.height;
@@ -1787,6 +2234,7 @@
             image.style.width = `calc(${sideways ? height : width}mm${crop})`;
             image.style.height = `calc(${sideways ? width : height}mm${crop})`;
             image.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+            if (pageSide === 'front' && card.boardFit === 'contain') image.style.objectFit = 'contain';
             if (template.kind === 'shapes') {
               const { mask, flip } = createShapeMask(layout, pageSide);
               const content = document.createElement('span');
@@ -1810,22 +2258,24 @@
         });
         addGuides(svg, layout);
         page.append(grid, svg);
+        if (editable) addResizeHandles(page, sheet, layout, pageSide);
         return page;
       }
 
       function refreshPrintButtons() {
-        const blocked = loading || templateDirty || printInProgress;
+        const blocked = loading || templateDirty || printInProgress || !!resizeState;
         const hasBacks = hasUploadedBack();
-        preview.querySelectorAll('.rotate-page-images').forEach((button, index) => {
-          const sheet = sheets[index];
-          button.disabled = blocked || !sheet || !(sheet.slots.some(Boolean) || (side === 'back' && sheet.emptyBacks.some(Boolean)));
+        preview.querySelectorAll('.rotate-page-images').forEach(button => {
+          const sheet = sheets[Number(button.dataset.pageIndex)];
+          button.disabled = blocked || !sheet || (side === 'front' && sheet.slots.some(card => card?.boardTile))
+            || !(sheet.slots.some(Boolean) || (side === 'back' && sheet.emptyBacks.some(Boolean)));
         });
         printButton.disabled = blocked || !printReady.front;
         printBackButton.disabled = blocked || !hasBacks || !printReady.back;
         printPageFrontButton.disabled = blocked || activePage === null || !printReady.front;
         printPageBackButton.disabled = blocked || !hasBacks || activePage === null || !printReady.back;
         downloadJpgButton.disabled = blocked;
-        saveProjectButton.disabled = openProjectInput.disabled = loading || templateDirty || printInProgress;
+        saveProjectButton.disabled = openProjectInput.disabled = blocked;
         jpgPages.disabled = jpgSides.disabled = imageFormat.disabled = loading || templateDirty || printInProgress;
         downloadJpgButton.textContent = t(imageFormat.value === 'png' ? 'Download PNG' : 'Download JPG');
         cropLessButton.disabled = loading || templateDirty || printInProgress || cropSteps[side] === 0;
@@ -1835,6 +2285,7 @@
 
       function updateNextSteps() {
         const hints = [
+          [newGroupButton, newGroupButton], [workGroupSelect, workGroupSelect], [confirmGroupSetup, confirmGroupSetup],
           [importControl, input], [frontViewButton, frontViewButton], [backViewButton, backViewButton],
           [groupSelectControl, groupSelect], [groupBackControl, groupBackInput],
           [printButton, printButton], [printBackButton, printBackButton],
@@ -1853,6 +2304,15 @@
           control.setAttribute('aria-describedby', 'next-step-description');
         }
         if (loading || printInProgress) return;
+        if (!workGroup) {
+          suggest(newGroupButton, newGroupButton);
+          if (groups.length) suggest(workGroupSelect, workGroupSelect);
+          return;
+        }
+        if (setupStage > 0 && setupStage < 4) {
+          suggest(confirmGroupSetup, confirmGroupSetup);
+          return;
+        }
         if (templateDirty) {
           suggest(applyTemplateButton, applyTemplateButton);
           suggest(cancelTemplateButton, cancelTemplateButton);
@@ -1937,12 +2397,54 @@
         if (activePage === null && jpgPages.value === 'current') jpgPages.value = 'all';
         previousArrow.hidden = nextArrow.hidden = activePage === null;
 
-        sheets.forEach((sheet, pageIndex) => {
-          if (rebuildPrintPages) {
+        if (rebuildPrintPages) {
+          sheets.forEach((sheet, pageIndex) => {
             printFrontPages.appendChild(createPage(pageIndex, false, 'front'));
             printBackPages.appendChild(createPage(pageIndex, false, 'back'));
+          });
+        }
+        const layouts = new Map();
+        sheets.forEach((sheet, pageIndex) => {
+          const key = layoutKey(sheet);
+          if (!layouts.has(key)) layouts.set(key, []);
+          layouts.get(key).push(pageIndex);
+        });
+        const order = activePage === null ? [...layouts.values()].flat() : [activePage];
+        const displayedLayouts = new Set();
+        order.forEach(pageIndex => {
+          const sheet = sheets[pageIndex];
+          const key = layoutKey(sheet);
+          if (activePage === null && !displayedLayouts.has(key)) {
+            displayedLayouts.add(key);
+            const heading = document.createElement('div');
+            heading.className = 'mothergroup-heading';
+            const label = document.createElement('strong');
+            label.textContent = t('{paper} · {kind} · {width} × {height} mm · {count} per page', {
+              paper: sheet.paperSize, kind: t(names[sheet.template.kind]),
+              width: sheet.template.width, height: sheet.template.height, count: sheet.slots.length
+            });
+            heading.appendChild(label);
+            if (groups.some(group => group.setup && layoutKey(group.setup) === key)) {
+              const add = document.createElement('button');
+              add.type = 'button';
+              add.textContent = t('Add more to this layout');
+              add.disabled = loading || templateDirty;
+              add.addEventListener('click', async () => {
+                const name = await chooseGroupName();
+                if (!name) return;
+                const existing = groups.find(group => group.name.toLowerCase() === name.toLowerCase());
+                if (existing?.setup && layoutKey(existing.setup) !== key) {
+                  showError(error, () => t('The selected group uses different page settings.'));
+                  return;
+                }
+                const group = existing || getGroup(name);
+                if (!group.setup) group.setup = sheetSetup(sheet);
+                selectWorkGroup(group);
+              });
+              heading.appendChild(add);
+            }
+            preview.appendChild(heading);
           }
-          if (activePage !== null && activePage !== pageIndex) return;
           const previewSheet = backPrintPreview?.mode === 'slots' && backPrintPreview.indices.has(pageIndex)
             ? sheetWithSlotBacks(sheet, backPrintPreview.choices.get(pageIndex)) : sheet;
           if (activePage !== null) {
@@ -1961,7 +2463,7 @@
           sheetPreview.className = 'sheet-preview';
           open.className = 'open-page';
           open.type = 'button';
-          open.disabled = loading;
+          open.disabled = loading || (workGroup && setupStage > 0 && setupStage < 4);
           open.setAttribute('aria-label', t('Edit page {page}', { page: pageIndex + 1 }));
           open.addEventListener('click', () => {
             activePage = pageIndex;
@@ -1972,9 +2474,11 @@
           caption.className = 'sheet-caption';
           caption.textContent = t('Page {page} · {kind}', { page: pageIndex + 1, kind: t(names[sheet.template.kind]) });
           rotate.className = 'rotate-page-images';
+          rotate.dataset.pageIndex = String(pageIndex);
           rotate.type = 'button';
           rotate.textContent = '↻ 90°';
-          rotate.disabled = loading || templateDirty || printInProgress || !(sheet.slots.some(Boolean) || (side === 'back' && sheet.emptyBacks.some(Boolean)));
+          rotate.disabled = loading || templateDirty || printInProgress || (side === 'front' && sheet.slots.some(card => card?.boardTile))
+            || !(sheet.slots.some(Boolean) || (side === 'back' && sheet.emptyBacks.some(Boolean)));
           const rotationLabel = t(side === 'back' ? 'Rotate back images on page {page} 90°' : 'Rotate front images on page {page} 90°', { page: pageIndex + 1 });
           rotate.setAttribute('aria-label', rotationLabel);
           rotate.setAttribute('title', rotationLabel);
@@ -1983,7 +2487,7 @@
             const property = side === 'back' ? 'backTurns' : 'frontTurns';
             sheet[property] = (sheet[property] + 1) % 4;
             render();
-            preview.querySelectorAll('.rotate-page-images')[pageIndex].focus({ preventScroll: true });
+            preview.querySelector(`.rotate-page-images[data-page-index="${pageIndex}"]`)?.focus({ preventScroll: true });
           });
           actions.className = 'sheet-actions';
           removePageButton.type = 'button';
@@ -2003,6 +2507,22 @@
 
         const count = sheets.reduce((total, sheet) => total + sheet.slots.filter(Boolean).length, 0);
         const backOnlyCount = sheets.reduce((total, sheet) => total + sheet.emptyBacks.filter(Boolean).length, 0);
+        workGroupSelect.replaceChildren(new Option(t('Choose a group'), ''));
+        for (const group of groups) workGroupSelect.add(new Option(group.name, String(group.id)));
+        workGroupSelect.value = workGroup ? String(workGroup.id) : '';
+        workGroupSelect.disabled = loading || templateDirty;
+        newGroupButton.disabled = loading || templateDirty;
+        groupWorkflowStatus.textContent = !workGroup ? t('Choose or create a group first.')
+          : setupStage === 1 ? t('Choose paper size, then confirm.')
+          : setupStage === 2 ? t('Choose a template, then confirm.')
+          : setupStage === 3 ? t('Set the size and quantity, then confirm.')
+          : t('Group: {group}', { group: workGroup.name });
+        confirmGroupSetup.hidden = !workGroup || setupStage < 1 || setupStage > 3 || activePage === null;
+        confirmGroupSetup.textContent = t(setupStage === 1 ? 'Confirm paper size'
+          : setupStage === 2 ? 'Confirm template' : 'Confirm size');
+        confirmGroupSetup.disabled = loading || (setupStage === 1 && templateDirty);
+        backGroupSetup.hidden = !workGroup || setupStage < 2 || setupStage > 3 || activePage === null;
+        backGroupSetup.disabled = loading || templateDirty;
         status.textContent = loading ? t(loadingMessage) : count
           ? t('{count} {images} on {pages} {pageWord}.', { count, images: t(count === 1 ? 'image' : 'images'), pages: sheets.length, pageWord: t(sheets.length === 1 ? 'page' : 'pages') })
           : backOnlyCount ? t('No front images selected.')
@@ -2012,7 +2532,10 @@
           const layout = getSheetLayout(sheets[activePage]);
           templateNotice.hidden = layout.left >= 5 && layout.top >= 5;
           const hasImages = sheets[activePage].slots.some(Boolean) || sheets[activePage].emptyBacks.some(Boolean);
-          fillTemplateButton.disabled = loading || printInProgress || hasImages;
+          boardSplitButton.hidden = side !== 'front' || sheets[activePage].template.kind !== 'boards'
+            || sheets[activePage].slots.length !== 1 || !sheets[activePage].slots[0];
+          boardSplitButton.disabled = loading || templateDirty || printInProgress || !canSplitBoard(sheets[activePage]);
+          fillTemplateButton.disabled = loading || printInProgress || hasImages || setupStage !== 3;
           fillTemplateButton.title = hasImages ? t('Fill template is available only when the page has no images.') : '';
           cardLayoutSummary.textContent = !templateDirty && sheets[activePage].template.kind === 'cards'
             ? t('{count} {cards} per page · {rotation}', { count: layout.count, cards: t(layout.count === 1 ? 'card' : 'cards'), rotation: layout.rotationTurns ? t('rotated {angle}°', { angle: layout.rotationTurns * 90 }) : t('not rotated') })
@@ -2020,7 +2543,7 @@
           const rotatedLimits = gridLimits(layout.height, layout.width, layout.paperWidth, layout.paperHeight);
           const rotationFits = rotatedLimits.columns > 0 && rotatedLimits.rows > 0;
           rotateTemplate.hidden = templateKind.value === 'tokens';
-          rotateTemplate.disabled = loading || templateDirty || printInProgress || hasImages || !rotationFits;
+          rotateTemplate.disabled = loading || templateDirty || printInProgress || hasImages || !rotationFits || setupStage !== 3;
           rotateTemplate.title = hasImages ? t('Rotate template is available only when the page has no images.') : '';
           templateRotationStatus.textContent = !rotateTemplate.hidden && !templateDirty && !hasImages && !rotationFits
             ? t('Rotation unavailable: a rotated slot would not fit within the margins.') : '';
@@ -2053,21 +2576,28 @@
         removeButton.textContent = t(side === 'back' ? 'Remove selected back image' : 'Remove selected front image');
         importLabel.textContent = t('Add front images');
         input.setAttribute('aria-label', t(activePage === null ? 'Add front images to the last page' : 'Add front images to this page'));
-        input.disabled = loading || templateDirty || side === 'back';
-        addPageButton.disabled = loading || templateDirty;
+        const groupReady = !!workGroup?.setup && setupStage === 4;
+        input.disabled = loading || templateDirty || side === 'back' || !groupReady;
+        addPageButton.disabled = loading || templateDirty || !groupReady;
         refreshPrintButtons();
-        clearButton.disabled = loading || templateDirty || (count === 0 && backOnlyCount === 0 && sheets.length === 1);
+        clearButton.disabled = loading || templateDirty || (count === 0 && backOnlyCount === 0 && sheets.length === 1 && !groups.length);
         frontViewButton.disabled = backViewButton.disabled = loading || templateDirty;
         groupSelect.disabled = loading || templateDirty || !groups.length;
-        groupBackInput.disabled = loading || templateDirty || !selectedGroup;
+        groupBackInput.disabled = loading || templateDirty || !selectedGroup?.setup;
         clearGroupBackButton.disabled = loading || templateDirty || !selectedGroup?.back;
-        backButton.disabled = loading || templateDirty;
-        previousButton.disabled = previousArrow.disabled = loading || templateDirty || activePage === null || activePage === 0;
-        nextButton.disabled = nextArrow.disabled = loading || templateDirty || activePage === null || activePage === sheets.length - 1;
+        const setupInProgress = !!workGroup && setupStage > 0 && setupStage < 4;
+        backButton.disabled = loading || templateDirty || setupInProgress;
+        previousButton.disabled = previousArrow.disabled = loading || templateDirty || setupInProgress || activePage === null || activePage === 0;
+        nextButton.disabled = nextArrow.disabled = loading || templateDirty || setupInProgress || activePage === null || activePage === sheets.length - 1;
         replaceInput.disabled = loading || templateDirty || selectedSlot === null;
         removeButton.disabled = loading || templateDirty || selectedSlot === null || !(side === 'back' ? (selectedCard ? backImage(selectedCard) : selectedBack) : selectedCard);
         useSharedButton.disabled = loading || templateDirty || !selectedCard || selectedCard.back === undefined;
-        for (const field of [paperSizeInput, templateKind, cardSizePreset, diameter, boardWidth, boardHeight, templateCount, lockCardSize, shapeInput]) field.disabled = loading;
+        const hasBoardTile = activePage !== null && sheets[activePage].slots.some(card => card?.boardTile);
+        boardSplitNote.hidden = !hasBoardTile;
+        for (const field of [paperSizeInput, templateKind, cardSizePreset, diameter, boardWidth, boardHeight, templateCount, lockCardSize, shapeInput]) {
+          const stage = field === paperSizeInput ? 1 : field === templateKind ? 2 : 3;
+          field.disabled = loading || hasBoardTile || !workGroup || setupStage !== stage;
+        }
         applyTemplateButton.hidden = activePage !== null
           && (templateKind.value === 'cards' || templateKind.value === 'shapes')
           && sheets[activePage].template.kind === templateKind.value;
@@ -2391,6 +2921,13 @@
         context.drawImage(image, x + (width - drawnWidth) / 2, y + (height - drawnHeight) / 2, drawnWidth, drawnHeight);
       }
 
+      function drawContain(context, image, x, y, width, height) {
+        const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+        const drawnWidth = image.naturalWidth * scale;
+        const drawnHeight = image.naturalHeight * scale;
+        context.drawImage(image, x + (width - drawnWidth) / 2, y + (height - drawnHeight) / 2, drawnWidth, drawnHeight);
+      }
+
       function clipSlot(context, width, height, kind) {
         context.beginPath();
         if (kind === 'tokens') {
@@ -2444,7 +2981,13 @@
           context.save();
           context.translate(layout.left + column * (layout.width + gapMm), layout.top + row * (layout.height + gapMm));
           clipSlot(context, layout.width, layout.height, template.kind);
-          if (template.kind === 'shapes') {
+          if (pageSide === 'front' && card.boardTile) {
+            const tile = card.boardTile;
+            context.drawImage(image,
+              tile.x - (tile.axis === 'horizontal' ? tile.index * layout.width : 0),
+              tile.y - (tile.axis === 'vertical' ? tile.index * layout.height : 0),
+              tile.width, tile.height);
+          } else if (template.kind === 'shapes') {
             const width = layout.rotated ? layout.height : layout.width;
             const height = layout.rotated ? layout.width : layout.height;
             const shapeCanvas = document.createElement('canvas');
@@ -2480,7 +3023,8 @@
             const height = sideways ? layout.width : layout.height;
             context.translate(layout.width / 2, layout.height / 2);
             context.rotate(angle * Math.PI / 180);
-            drawCover(context, image, -width / 2 - crop, -height / 2 - crop, width + 2 * crop, height + 2 * crop);
+            const draw = pageSide === 'front' && card.boardFit === 'contain' ? drawContain : drawCover;
+            draw(context, image, -width / 2 - crop, -height / 2 - crop, width + 2 * crop, height + 2 * crop);
           }
           context.restore();
         }
@@ -2631,29 +3175,35 @@
           }
           return assetIds.get(key);
         }
-        const savedGroups = groups.map(group => ({ id: group.id, name: group.name, back: assetId(group.back) }));
-        const hasEmptyBacks = sheets.some(sheet => sheet.emptyBacks.some(Boolean));
-        const hasLayoutTurns = sheets.some(sheet => sheet.layoutTurns !== 0);
-        const hasOrientation = sheets.some(sheet => sheet.template.orientation !== undefined);
+        const savedTemplate = template => ({
+          kind: template.kind, width: template.width, height: template.height,
+          count: template.count, mask: assetId(template.mask),
+          ...(template.orientation !== undefined ? { orientation: template.orientation } : {}),
+          ...(template.fixedCount ? { fixedCount: true } : {})
+        });
+        const savedGroups = groups.map(group => ({
+          id: group.id, name: group.name, back: assetId(group.back),
+          setup: group.setup ? {
+            paperSize: group.setup.paperSize, layoutTurns: group.setup.layoutTurns,
+            template: savedTemplate(group.setup.template)
+          } : null
+        }));
         const savedSheets = sheets.map(sheet => ({
           paperSize: sheet.paperSize,
           frontTurns: sheet.frontTurns,
           backTurns: sheet.backTurns,
-          ...(hasLayoutTurns || hasOrientation ? { layoutTurns: sheet.layoutTurns } : {}),
-          template: {
-            kind: sheet.template.kind, width: sheet.template.width, height: sheet.template.height,
-            count: sheet.template.count, mask: assetId(sheet.template.mask),
-            ...(sheet.template.orientation !== undefined ? { orientation: sheet.template.orientation } : {})
-          },
+          layoutTurns: sheet.layoutTurns,
+          template: savedTemplate(sheet.template),
           pageBack: null,
           resizeOverflow: !!sheet.resizeOverflow,
-          ...(hasEmptyBacks || hasLayoutTurns || hasOrientation ? { emptyBacks: sheet.emptyBacks.map(back => {
+          emptyBacks: sheet.emptyBacks.map(back => {
             if (!back) return null;
-            const saved = back.group ? { group: back.group.id } : { back: assetId(back.back) };
+            const saved = back.group ? { group: back.group.id } : {};
+            if (back.back) saved.back = assetId(back.back);
             if (back.backImageTurns) saved.backImageTurns = back.backImageTurns;
             if (back.backImageCrop !== undefined) saved.backImageCrop = back.backImageCrop;
             return saved;
-          }) } : {}),
+          }),
           slots: sheet.slots.map(card => {
             if (!card) return null;
             const saved = { front: assetId(card), group: card.group.id };
@@ -2662,6 +3212,8 @@
             if (card.backImageTurns) saved.backImageTurns = card.backImageTurns;
             if (card.frontImageCrop !== undefined) saved.frontImageCrop = card.frontImageCrop;
             if (card.backImageCrop !== undefined) saved.backImageCrop = card.backImageCrop;
+            if (card.boardFit) saved.boardFit = card.boardFit;
+            if (card.boardTile) saved.boardTile = { ...card.boardTile };
             if (card.returnPath) {
               saved.returnPath = card.returnPath
                 .map(entry => ({ sheet: sheets.indexOf(entry.sheet), slot: entry.slot }))
@@ -2675,10 +3227,11 @@
           lockProportions: lockCardSize.checked, flip: 'long',
           rotateBacks: false, backRotationMode: 'automatic', allowBlankBacks: legacyAllowBlankBacks,
           selectedGroup: groupSelect.value ? Number(groupSelect.value) : null,
+          workGroup: workGroup?.id ?? null,
           jpgPages: jpgPages.value, jpgSides: jpgSides.value, imageFormat: imageFormat.value
         };
         return {
-          format: 'card-print-studio-project', version: hasOrientation ? 5 : hasLayoutTurns ? 3 : hasEmptyBacks ? 2 : 1,
+          format: 'card-print-studio-project', version: 8,
           assets: await Promise.all(assets), groups: savedGroups,
           sheets: savedSheets, projectBack: null, settings
         };
@@ -2694,7 +3247,7 @@
         }
         const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
         const indexIn = (index, length) => Number.isSafeInteger(index) && index >= 0 && index < length;
-        if (!object(project) || project.format !== 'card-print-studio-project' || ![1, 2, 3, 4, 5].includes(project.version)
+        if (!object(project) || project.format !== 'card-print-studio-project' || ![1, 2, 3, 4, 5, 6, 7, 8].includes(project.version)
           || !Array.isArray(project.assets) || !Array.isArray(project.groups)
           || !Array.isArray(project.sheets) || !project.sheets.length || !object(project.settings)) invalid();
         const files = project.assets.map(asset => {
@@ -2729,7 +3282,8 @@
             || group.id >= Number.MAX_SAFE_INTEGER || typeof group.name !== 'string'
             || !group.name.trim() || group.name.length > 80 || groupById.has(group.id)
             || groupNames.has(group.name.toLowerCase())) invalid();
-          const restored = { id: group.id, name: group.name, back: await imageAt(group.back) };
+          if (project.version >= 8 && !(group.setup === null || object(group.setup))) invalid();
+          const restored = { id: group.id, name: group.name, back: await imageAt(group.back), setup: null };
           restoredGroups.push(restored);
           groupById.set(restored.id, restored);
           groupNames.add(restored.name.toLowerCase());
@@ -2756,6 +3310,10 @@
             kind: savedTemplate.kind, width: savedTemplate.width,
             height: savedTemplate.height, count: savedTemplate.count
           };
+          if (Object.prototype.hasOwnProperty.call(savedTemplate, 'fixedCount')) {
+            if (project.version < 7 || template.kind !== 'cards' || savedTemplate.fixedCount !== true) invalid();
+            template.fixedCount = true;
+          }
           if (project.version >= 4 && Object.prototype.hasOwnProperty.call(savedTemplate, 'orientation')) {
             if (project.version === 4 && typeof savedTemplate.orientation !== 'boolean') invalid();
             const orientation = project.version === 4 ? Number(savedTemplate.orientation) : savedTemplate.orientation;
@@ -2786,9 +3344,10 @@
               if (!object(savedBack) || savedCard !== null) invalid();
               const hasGroup = Object.prototype.hasOwnProperty.call(savedBack, 'group');
               const hasBack = Object.prototype.hasOwnProperty.call(savedBack, 'back');
-              if (hasGroup === hasBack || (hasGroup && !groupById.has(savedBack.group))
+              if ((!hasGroup && !hasBack) || (project.version < 8 && hasGroup && hasBack) || (hasGroup && !groupById.has(savedBack.group))
                 || (hasBack && !indexIn(savedBack.back, files.length))) invalid();
               const back = hasGroup ? { group: groupById.get(savedBack.group) } : { back: await imageAt(savedBack.back) };
+              if (hasGroup && hasBack) back.back = await imageAt(savedBack.back);
               if (Object.prototype.hasOwnProperty.call(savedBack, 'backImageTurns')) {
                 if (!Number.isInteger(savedBack.backImageTurns) || savedBack.backImageTurns < 0 || savedBack.backImageTurns > 3) invalid();
                 back.backImageTurns = savedBack.backImageTurns;
@@ -2803,12 +3362,34 @@
             if (!object(savedCard) || !groupById.has(savedCard.group) || !indexIn(savedCard.front, files.length)) invalid();
             const card = await imageAt(savedCard.front);
             card.group = groupById.get(savedCard.group);
+            if (Object.prototype.hasOwnProperty.call(savedCard, 'boardFit')) {
+              if (project.version < 6 || restoredSheets[pageIndex].template.kind !== 'boards' || savedCard.boardFit !== 'contain') invalid();
+              card.boardFit = savedCard.boardFit;
+            }
+            if (Object.prototype.hasOwnProperty.call(savedCard, 'boardTile')) {
+              const tile = savedCard.boardTile;
+              const sheet = restoredSheets[pageIndex];
+              if (project.version < 6 || card.boardFit || sheet.template.kind !== 'boards' || sheet.slots.length !== 1
+                || !object(tile) || typeof tile.id !== 'string' || !tile.id || tile.id.length > 100
+                || !Number.isSafeInteger(tile.count) || tile.count < 2 || tile.count > 16
+                || !Number.isSafeInteger(tile.index) || tile.index < 0 || tile.index >= tile.count
+                || !['horizontal', 'vertical'].includes(tile.axis)
+                || ![tile.x, tile.y, tile.width, tile.height].every(Number.isFinite)
+                || tile.x < 0 || tile.y < 0 || tile.width <= 0 || tile.height <= 0
+                || sheet.template.width !== paperSizes[sheet.paperSize].width - 2 * marginMm
+                || sheet.template.height !== paperSizes[sheet.paperSize].height - 2 * marginMm
+                || tile.x + tile.width > sheet.template.width * (tile.axis === 'horizontal' ? tile.count : 1) + 1e-7
+                || tile.y + tile.height > sheet.template.height * (tile.axis === 'vertical' ? tile.count : 1) + 1e-7
+                || sheet.layoutTurns !== 0 || (sheet.template.orientation || 0) !== 0 || sheet.frontTurns !== 0) invalid();
+              card.boardTile = { ...tile };
+            }
             if (Object.prototype.hasOwnProperty.call(savedCard, 'back')) card.back = await imageAt(savedCard.back);
             for (const key of ['frontImageTurns', 'backImageTurns']) {
               if (!Object.prototype.hasOwnProperty.call(savedCard, key)) continue;
               if (!Number.isInteger(savedCard[key]) || savedCard[key] < 0 || savedCard[key] > 3) invalid();
               card[key] = savedCard[key];
             }
+            if (card.boardTile && card.frontImageTurns) invalid();
             for (const key of ['frontImageCrop', 'backImageCrop']) {
               if (!Object.prototype.hasOwnProperty.call(savedCard, key)) continue;
               if (!Number.isSafeInteger(savedCard[key]) || savedCard[key] < 0) invalid();
@@ -2825,6 +3406,39 @@
             restoredSheets[pageIndex].slots[slot] = card;
           }
         }
+        for (let index = 0; index < project.groups.length; index++) {
+          const savedSetup = project.groups[index].setup;
+          const group = restoredGroups[index];
+          if (project.version < 8) {
+            const sheet = restoredSheets.find(item => [...item.slots, ...item.emptyBacks].some(card => card?.group === group));
+            if (sheet) group.setup = sheetSetup(sheet);
+            continue;
+          }
+          if (savedSetup === null) continue;
+          if (!object(savedSetup.template) || !Object.prototype.hasOwnProperty.call(paperSizes, savedSetup.paperSize)
+            || !Number.isInteger(savedSetup.layoutTurns) || savedSetup.layoutTurns < 0 || savedSetup.layoutTurns > 3) invalid();
+          const saved = savedSetup.template;
+          if (!Object.prototype.hasOwnProperty.call(defaults, saved.kind)
+            || !Number.isSafeInteger(saved.count) || saved.count < 1 || saved.count > 1000) invalid();
+          const template = { kind: saved.kind, width: saved.width, height: saved.height, count: saved.count };
+          if (saved.fixedCount !== undefined) {
+            if (saved.kind !== 'cards' || saved.fixedCount !== true) invalid();
+            template.fixedCount = true;
+          }
+          if (saved.orientation !== undefined) {
+            if (saved.kind === 'tokens' || !Number.isInteger(saved.orientation) || saved.orientation < 0 || saved.orientation > 3) invalid();
+            template.orientation = saved.orientation;
+          }
+          if (saved.kind === 'shapes') {
+            fileAt(saved.mask);
+            if (!shapes.has(saved.mask)) shapes.set(saved.mask, await loadShape(fileAt(saved.mask)));
+            template.mask = shapes.get(saved.mask);
+          } else if (saved.mask !== null) invalid();
+          const setup = { paperSize: savedSetup.paperSize, layoutTurns: savedSetup.layoutTurns, template };
+          const layout = getSheetLayout(setup);
+          if (!layoutFits(layout) || (template.kind === 'cards' && layout.count !== template.count)) invalid();
+          group.setup = setup;
+        }
         const settings = project.settings;
         if (!(settings.activePage === null || indexIn(settings.activePage, restoredSheets.length))
           || !(settings.selectedSlot === null || (settings.activePage !== null
@@ -2838,6 +3452,7 @@
           || typeof settings.rotateBacks !== 'boolean' || typeof settings.allowBlankBacks !== 'boolean'
           || !(settings.backRotationMode === undefined || settings.backRotationMode === 'automatic')
           || !(settings.selectedGroup === null || groupById.has(settings.selectedGroup))
+          || (project.version >= 8 && !(settings.workGroup === null || groupById.has(settings.workGroup)))
           || !['all', 'current'].includes(settings.jpgPages)
           || !['all', 'current'].includes(settings.jpgSides)
           || !(settings.imageFormat === undefined || ['jpg', 'png'].includes(settings.imageFormat))
@@ -2908,6 +3523,10 @@
           activePage = settings.activePage;
           selectedSlot = settings.selectedSlot;
           side = settings.side;
+          workGroup = groups.find(group => group.id === settings.workGroup) || null;
+          setupStage = workGroup ? (workGroup.setup ? 4 : 1) : 0;
+          setupDraftSheet = null;
+          if (workGroup && !workGroup.setup && activePage === null) activePage = 0;
           lockCardSize.checked = settings.lockProportions;
           legacyAllowBlankBacks = settings.allowBlankBacks;
           groupSelect.replaceChildren(new Option('', ''));
@@ -3204,6 +3823,9 @@
           }
           sheet.slots = Array.from({ length: template.count }, (_, index) => sheet.slots[index] || null);
           sheet.emptyBacks = Array.from({ length: template.count }, (_, index) => sheet.emptyBacks[index] || null);
+          if (kind !== 'boards') {
+            for (const card of sheet.slots) if (card) delete card.boardFit;
+          }
           sheet.template = template;
           sheet.paperSize = paperSizeInput.value;
           sheet.layoutTurns = nextLayoutTurns;
@@ -3290,7 +3912,8 @@
         }
       });
       addPageButton.addEventListener('click', () => {
-        sheets.push(makeSheet(defaults.cards));
+        if (!workGroup?.setup) return;
+        sheets.push(sheetForSetup(workGroup.setup));
         activePage = sheets.length - 1;
         side = 'front';
         selectedSlot = null;
@@ -3299,37 +3922,315 @@
         render();
       });
 
+      function chooseBoardFit(allowSplit) {
+        boardChoiceDialog.returnValue = '';
+        document.getElementById('board-choice-split').disabled = !allowSplit;
+        document.getElementById('board-choice-note').hidden = allowSplit;
+        return new Promise((resolve, reject) => {
+          const onClose = () => resolve(boardChoiceDialog.returnValue || null);
+          boardChoiceDialog.addEventListener('close', onClose, { once: true });
+          try {
+            boardChoiceDialog.showModal();
+          } catch (reason) {
+            boardChoiceDialog.removeEventListener('close', onClose);
+            reject(reason);
+          }
+        });
+      }
+      function canSplitBoard(sheet) {
+        const paper = paperSizes[sheet.paperSize];
+        return sheet.template.kind === 'boards' && sheet.slots.length === 1
+          && sheet.template.width === paper.width - 2 * marginMm
+          && sheet.template.height === paper.height - 2 * marginMm
+          && !sheet.layoutTurns && !(sheet.template.orientation || 0) && !sheet.frontTurns;
+      }
+      for (const [id, value] of [['board-choice-cancel', ''], ['board-choice-fit', 'fit'], ['board-choice-split', 'split']]) {
+        document.getElementById(id).addEventListener('click', () => boardChoiceDialog.close(value));
+      }
+
+      let nextBoardSplitId = 1;
+      function boardTileParts(sheet, card) {
+        const tile = card.boardTile;
+        const paper = paperSizes[sheet.paperSize];
+        const usableWidth = paper.width - 2 * marginMm;
+        const usableHeight = paper.height - 2 * marginMm;
+        const parts = sheets.flatMap(current => current.slots.map(item => ({ sheet: current, card: item })))
+          .filter(entry => entry.card?.boardTile?.id === tile.id)
+          .sort((a, b) => a.card.boardTile.index - b.card.boardTile.index);
+        if (parts.length !== tile.count || parts.some((entry, index) => {
+          const part = entry.card.boardTile;
+          return part.index !== index || part.count !== tile.count || part.axis !== tile.axis
+            || part.x !== tile.x || part.y !== tile.y || part.width !== tile.width || part.height !== tile.height
+            || entry.card.file !== card.file || entry.sheet.paperSize !== sheet.paperSize
+            || entry.sheet.template.kind !== 'boards' || entry.sheet.slots.length !== 1
+            || entry.sheet.template.width !== usableWidth || entry.sheet.template.height !== usableHeight
+            || entry.sheet.frontTurns || entry.sheet.layoutTurns || (entry.sheet.template.orientation || 0)
+            || entry.card.frontImageTurns;
+        })) throw localizedError('The split board has missing or changed pages. Restore them before adjusting its position.');
+        return parts;
+      }
+
+      async function positionBoard(pageIndex, slotIndex) {
+        const sheet = sheets[pageIndex];
+        const card = sheet.slots[slotIndex];
+        if (!canSplitBoard(sheet)) {
+          throw localizedError('Choose one full-page board before splitting an image.');
+        }
+        if (sheet.template.kind !== 'boards' || sheet.slots.length !== 1 || slotIndex !== 0) {
+          throw localizedError('Choose one board per page before splitting an image.');
+        }
+        if (sheet.frontTurns || getSheetLayout(sheet).rotationTurns || card.frontImageTurns) {
+          throw localizedError('Rotate the page and image back before splitting the board.');
+        }
+        const paper = paperSizes[sheet.paperSize];
+        const usableWidth = paper.width - 2 * marginMm;
+        const usableHeight = paper.height - 2 * marginMm;
+        const image = new Image();
+        image.src = card.url;
+        await image.decode();
+        let tile = card.boardTile;
+        let existing = [];
+        if (tile) {
+          existing = boardTileParts(sheet, card);
+          tile = { ...tile };
+        } else {
+          const axis = image.naturalWidth / image.naturalHeight < usableWidth / usableHeight ? 'vertical' : 'horizontal';
+          const scale = axis === 'vertical'
+            ? Math.min(usableWidth / image.naturalWidth, 2 * usableHeight / image.naturalHeight)
+            : Math.min(usableHeight / image.naturalHeight, 2 * usableWidth / image.naturalWidth);
+          const width = image.naturalWidth * scale;
+          const height = image.naturalHeight * scale;
+          const count = 2;
+          let id;
+          do {
+            id = `board-${Date.now()}-${nextBoardSplitId++}`;
+          } while (sheets.some(current => current.slots.some(item => item?.boardTile?.id === id)));
+          tile = {
+            id, axis, count, index: 0, width, height,
+            x: ((axis === 'horizontal' ? count : 1) * usableWidth - width) / 2,
+            y: ((axis === 'vertical' ? count : 1) * usableHeight - height) / 2
+          };
+        }
+        const maxX = (tile.axis === 'horizontal' ? tile.count : 1) * usableWidth - tile.width;
+        const maxY = (tile.axis === 'vertical' ? tile.count : 1) * usableHeight - tile.height;
+        if (maxX < -1e-7 || maxY < -1e-7 || tile.x < -1e-7 || tile.y < -1e-7
+          || tile.x > maxX + 1e-7 || tile.y > maxY + 1e-7) {
+          throw localizedError('The split board has missing or changed pages. Restore them before adjusting its position.');
+        }
+        boardSplitPreview.className = tile.axis;
+        boardSplitPreview.replaceChildren();
+        const previews = [];
+        for (let index = 0; index < tile.count; index++) {
+          const page = document.createElement('div');
+          const viewport = document.createElement('div');
+          const art = document.createElement('img');
+          page.className = 'board-split-page';
+          page.style.aspectRatio = `${paper.width} / ${paper.height}`;
+          viewport.className = 'board-split-window';
+          viewport.style.left = `${100 * marginMm / paper.width}%`;
+          viewport.style.top = `${100 * marginMm / paper.height}%`;
+          viewport.style.width = `${100 * usableWidth / paper.width}%`;
+          viewport.style.height = `${100 * usableHeight / paper.height}%`;
+          art.src = card.url;
+          art.alt = '';
+          viewport.appendChild(art);
+          page.appendChild(viewport);
+          boardSplitPreview.appendChild(page);
+          previews.push({ viewport, art });
+        }
+        const update = () => previews.forEach(({ art }, index) => {
+          art.style.width = `${100 * tile.width / usableWidth}%`;
+          art.style.height = `${100 * tile.height / usableHeight}%`;
+          art.style.left = `${100 * (tile.x - (tile.axis === 'horizontal' ? index * usableWidth : 0)) / usableWidth}%`;
+          art.style.top = `${100 * (tile.y - (tile.axis === 'vertical' ? index * usableHeight : 0)) / usableHeight}%`;
+        });
+        const move = (x, y) => {
+          tile.x = Math.max(0, Math.min(Math.max(0, maxX), x));
+          tile.y = Math.max(0, Math.min(Math.max(0, maxY), y));
+          update();
+        };
+        let drag = null;
+        const onDown = event => {
+          if (!event.isPrimary || event.button !== 0 || !event.target.closest('.board-split-window')) return;
+          const viewport = previews[0].viewport.getBoundingClientRect();
+          drag = { id: event.pointerId, x: event.clientX, y: event.clientY, tileX: tile.x, tileY: tile.y,
+            pixelsPerMm: viewport.width / usableWidth };
+          boardSplitPreview.setPointerCapture(event.pointerId);
+          event.preventDefault();
+        };
+        const onMove = event => {
+          if (drag && event.pointerId === drag.id) {
+            move(drag.tileX + (event.clientX - drag.x) / drag.pixelsPerMm,
+              drag.tileY + (event.clientY - drag.y) / drag.pixelsPerMm);
+          }
+        };
+        const onEnd = () => { drag = null; };
+        const onKey = event => {
+          const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+          if (!directions[event.key]) return;
+          event.preventDefault();
+          move(tile.x + directions[event.key][0], tile.y + directions[event.key][1]);
+        };
+        boardSplitPreview.addEventListener('pointerdown', onDown);
+        boardSplitPreview.addEventListener('pointermove', onMove);
+        boardSplitPreview.addEventListener('lostpointercapture', onEnd);
+        boardSplitPreview.addEventListener('keydown', onKey);
+        update();
+        clearError(boardSplitError);
+        boardSplitDialog.returnValue = '';
+        let accepted;
+        try {
+          accepted = await new Promise((resolve, reject) => {
+            const onClose = () => resolve(boardSplitDialog.returnValue === 'apply');
+            boardSplitDialog.addEventListener('close', onClose, { once: true });
+            try {
+              boardSplitDialog.showModal();
+              boardSplitPreview.focus();
+            } catch (reason) {
+              boardSplitDialog.removeEventListener('close', onClose);
+              reject(reason);
+            }
+          });
+        } finally {
+          boardSplitPreview.removeEventListener('pointerdown', onDown);
+          boardSplitPreview.removeEventListener('pointermove', onMove);
+          boardSplitPreview.removeEventListener('lostpointercapture', onEnd);
+          boardSplitPreview.removeEventListener('keydown', onKey);
+        }
+        if (!accepted) return false;
+        if (existing.length) {
+          existing.forEach(({ card: part }, index) => { part.boardTile = { ...tile, index }; });
+        } else {
+          const template = { kind: 'boards', width: usableWidth, height: usableHeight, count: 1, orientation: 0 };
+          const newSheets = [];
+          for (let index = 1; index < tile.count; index++) {
+            const part = { name: card.name, file: card.file, url: URL.createObjectURL(card.file), group: card.group,
+              boardTile: { ...tile, index } };
+            const next = makeSheet(template, sheet.paperSize, sheet);
+            next.slots[0] = part;
+            newSheets.push(next);
+          }
+          sheet.template = template;
+          sheet.layoutTurns = 0;
+          card.boardTile = { ...tile, index: 0 };
+          delete card.boardFit;
+          boardRatios.delete(sheet);
+          sheets.splice(pageIndex + 1, 0, ...newSheets);
+        }
+        if (activePage === pageIndex) {
+          selectedSlot = null;
+          loadTemplateEditor();
+        }
+        render();
+        return true;
+      }
+      document.getElementById('board-split-cancel').addEventListener('click', () => boardSplitDialog.close('cancel'));
+      boardSplitApply.addEventListener('click', () => boardSplitDialog.close('apply'));
+      boardSplitButton.addEventListener('click', async () => {
+        try {
+          await positionBoard(activePage, 0);
+        } catch (reason) {
+          showError(templateError, () => t('Unable to position the board: {error}', { error: errorMessage(reason) }));
+        }
+      });
+
       input.addEventListener('change', async () => {
         const files = Array.from(input.files);
         input.value = '';
         if (!files.length) return;
-        const name = await chooseGroupName();
-        if (name === null) return;
-        let targetPage = activePage === null ? sheets.length - 1 : activePage;
+        if (!workGroup?.setup) {
+          showError(error, () => t('Finish setting up the group before adding images.'));
+          return;
+        }
+        let targetPage = activePage;
+        if (targetPage === null) {
+          const key = layoutKey(workGroup.setup);
+          targetPage = -1;
+          for (let index = sheets.length - 1; index >= 0; index--) {
+            if (layoutKey(sheets[index]) === key && sheets[index].slots.includes(null)) {
+              targetPage = index;
+              break;
+            }
+          }
+          if (targetPage < 0) {
+            sheets.push(sheetForSetup(workGroup.setup));
+            targetPage = sheets.length - 1;
+          }
+        }
+        if (layoutKey(sheets[targetPage]) !== layoutKey(workGroup.setup)) {
+          showError(error, () => t('The selected group uses different page settings.'));
+          return;
+        }
         loadingMessage = 'Loading images…';
         loading = true;
         clearError(error);
         render();
         const results = await Promise.allSettled(files.map(loadImage));
         const failures = [];
-        let group;
-        results.forEach(result => {
+        const group = workGroup;
+        for (const result of results) {
           if (result.status === 'rejected') {
             failures.push(result.reason);
-            return;
+            continue;
           }
           let sheet = sheets[targetPage];
-          if (!sheet.slots.includes(null)) {
+          let choice = null;
+          if (sheet.template.kind === 'boards') {
+            loading = false;
+            render();
+            try {
+              choice = await chooseBoardFit(canSplitBoard(sheet));
+            } catch (reason) {
+              failures.push(reason);
+            }
+            loading = true;
+            if (!choice) {
+              URL.revokeObjectURL(result.value.url);
+              continue;
+            }
+            if (choice === 'split' && sheet.template.count !== 1) {
+              failures.push(localizedError('Choose one board per page before splitting an image.'));
+              URL.revokeObjectURL(result.value.url);
+              continue;
+            }
+          }
+          const created = !sheet.slots.includes(null);
+          if (created) {
             sheet = makeSheet(sheet.template, sheet.paperSize, sheet);
             sheets.push(sheet);
             targetPage = sheets.length - 1;
           }
-          if (!group) group = getGroup(name);
           result.value.group = group;
+          if (choice) result.value.boardFit = 'contain';
           const position = sheet.slots.indexOf(null);
-          clearEmptyBack(sheet, position);
+          const previousBack = sheet.emptyBacks[position];
+          sheet.emptyBacks[position] = null;
           sheet.slots[position] = result.value;
-        });
+          let accepted = true;
+          if (choice === 'split') {
+            loading = false;
+            render();
+            try {
+              accepted = await positionBoard(targetPage, position);
+            } catch (reason) {
+              failures.push(reason);
+              accepted = false;
+            }
+            loading = true;
+          }
+          if (accepted) {
+            if (previousBack?.back) URL.revokeObjectURL(previousBack.back.url);
+            if (result.value.boardTile) targetPage += result.value.boardTile.count - 1;
+          } else {
+            sheet.slots[position] = null;
+            sheet.emptyBacks[position] = previousBack;
+            URL.revokeObjectURL(result.value.url);
+            if (created) {
+              sheets.splice(targetPage, 1);
+              targetPage = sheets.length - 1;
+            }
+          }
+        }
         removeUnusedGroups();
         loading = false;
         if (failures.length) showError(error, () => failures.map(errorMessage).join('\n'));
@@ -3342,10 +4243,29 @@
         if (!file || activePage === null || selectedSlot === null) return;
         const pageIndex = activePage;
         const slot = selectedSlot;
-        let name = null;
-        if (side === 'front' && !sheets[pageIndex].slots[slot]) {
-          name = await chooseGroupName();
-          if (name === null) return;
+        const sheet = sheets[pageIndex];
+        if (side === 'front' && sheet.slots[slot]?.boardTile) {
+          showError(error, localizedError('Remove the split board image before replacing it.'));
+          return;
+        }
+        if (!workGroup?.setup || layoutKey(sheet) !== layoutKey(workGroup.setup)
+          || (sheet.slots[slot] && sheet.slots[slot].group !== workGroup)) {
+          showError(error, () => t('The selected group uses different page settings.'));
+          return;
+        }
+        let choice = null;
+        if (side === 'front' && sheet.template.kind === 'boards') {
+          try {
+            choice = await chooseBoardFit(canSplitBoard(sheet));
+          } catch (reason) {
+            showError(error, reason);
+            return;
+          }
+          if (!choice) return;
+          if (choice === 'split' && sheet.slots.length !== 1) {
+            showError(error, localizedError('Choose one board per page before splitting an image.'));
+            return;
+          }
         }
         loadingMessage = 'Loading images…';
         loading = true;
@@ -3353,7 +4273,6 @@
         render();
         try {
           const card = await loadImage(file);
-          const sheet = sheets[pageIndex];
           const previous = sheet.slots[slot];
           if (side === 'back') {
             if (previous) {
@@ -3362,14 +4281,13 @@
             } else {
               const prior = sheet.emptyBacks[slot];
               if (prior?.back) URL.revokeObjectURL(prior.back.url);
-              sheet.emptyBacks[slot] = { back: card };
+              sheet.emptyBacks[slot] = { group: workGroup, back: card };
               if (prior?.backImageTurns) sheet.emptyBacks[slot].backImageTurns = prior.backImageTurns;
               if (prior?.backImageCrop !== undefined) sheet.emptyBacks[slot].backImageCrop = prior.backImageCrop;
               removeUnusedGroups();
             }
           } else {
             if (previous) {
-              URL.revokeObjectURL(previous.url);
               card.back = previous.back;
               card.group = previous.group;
               card.frontImageTurns = previous.frontImageTurns;
@@ -3378,10 +4296,32 @@
               card.backImageCrop = previous.backImageCrop;
               if (previous.returnPath) card.returnPath = previous.returnPath;
             } else {
-              clearEmptyBack(sheet, slot);
-              card.group = getGroup(name);
+              card.group = workGroup;
             }
+            if (choice) card.boardFit = 'contain';
+            const previousBack = sheet.emptyBacks[slot];
+            sheet.emptyBacks[slot] = null;
             sheet.slots[slot] = card;
+            if (choice === 'split') {
+              loading = false;
+              render();
+              let accepted = false;
+              try {
+                accepted = await positionBoard(pageIndex, slot);
+              } catch (reason) {
+                showError(error, reason);
+              }
+              loading = true;
+              if (!accepted) {
+                sheet.slots[slot] = previous;
+                sheet.emptyBacks[slot] = previousBack;
+                URL.revokeObjectURL(card.url);
+                removeUnusedGroups();
+                return;
+              }
+            }
+            if (previous) URL.revokeObjectURL(previous.url);
+            if (previousBack?.back) URL.revokeObjectURL(previousBack.back.url);
             removeUnusedGroups();
           }
         } catch (reason) {
@@ -3393,6 +4333,13 @@
       });
 
       objectReplace.addEventListener('click', () => {
+        const sheet = sheets[activePage];
+        const card = sheet.slots[selectedSlot];
+        if (!workGroup?.setup || layoutKey(sheet) !== layoutKey(workGroup.setup) || (card && card.group !== workGroup)) {
+          showError(error, () => t('The selected group uses different page settings.'));
+          objectDialog.close();
+          return;
+        }
         objectDialog.close();
         replaceInput.click();
       });
@@ -3563,8 +4510,8 @@
         groupBackInput.value = '';
         if (!file) return;
         const group = groups.find(item => String(item.id) === groupSelect.value);
-        if (!group) {
-          showError(error, () => t('Choose a group before uploading its back image.'));
+        if (!group?.setup) {
+          showError(error, () => t('Finish setting up the group before adding images.'));
           return;
         }
         loadingMessage = 'Loading images…';
@@ -3605,6 +4552,9 @@
       clearButton.addEventListener('click', () => {
         releaseCurrentProject();
         groups.splice(0, groups.length);
+        workGroup = null;
+        setupStage = 0;
+        setupDraftSheet = null;
         nextGroupId = 1;
         sheets.splice(0, sheets.length, makeSheet(defaults.cards));
         activePage = null;
