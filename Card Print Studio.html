@@ -2617,7 +2617,7 @@
         workGroupSelect.disabled = loading || templateDirty;
         newGroupButton.disabled = loading || templateDirty;
         groupWorkflowStatus.textContent = !workGroup ? t('Choose or create components first.')
-          : setupStage === 3 ? t('Set the layout, then add images.') : '';
+          : setupStage === 3 ? t('Set the layout below, then add images.') : '';
         status.textContent = loading ? t(loadingMessage) : count
           ? t('{count} {images} on {pages} {pageWord}.', { count, images: t(count === 1 ? 'image' : 'images'), pages: sheets.length, pageWord: t(sheets.length === 1 ? 'page' : 'pages') })
           : backOnlyCount ? t('No front images selected.')
