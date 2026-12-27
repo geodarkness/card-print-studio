@@ -71,10 +71,12 @@
     .print-settings { color: #ff8e8d; }
     .help-dialog { width: min(720px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: 85vh; padding: 0; border: 1px solid #4b6884; border-radius: 10px; color: #edf5ff; background: #1d3046; box-shadow: 0 12px 40px #0008; }
     .help-dialog::backdrop { background: #000a; }
-    .help-dialog-header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #4b6884; background: #1d3046; }
+    .help-dialog-header { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #4b6884; background: #1d3046; }
     .help-dialog h2 { margin: 0; font-size: 17px; }
+    .help-search { display: flex; flex: 1 0 100%; flex-direction: column; gap: 4px; }
+    .help-search input { width: 100%; min-height: 36px; padding: 6px 8px; border: 1px solid #4b6884; border-radius: 6px; font: inherit; }
     .help-dialog-body { padding: 12px 22px 18px; line-height: 1.5; }
-    .help-dialog-body > p { color: #bdd0e2; }
+    .help-dialog-body > p, #help-intro { color: #bdd0e2; }
     .help-dialog ul { margin: 4px 0 14px; padding-left: 22px; color: #bdd0e2; }
     .help-dialog li { padding-left: 4px; margin-bottom: 4px; }
     .help-dialog li::marker { color: #56c5f6; font-weight: 700; }
@@ -293,7 +295,7 @@
             <div class="brand-heading">
               <h1>Card Print Studio</h1>
               <!-- Increment the version whenever this file changes. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.3.7</span></span>
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.3.8</span></span>
               <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
             </div>
             <small>Cards, tokens and boards</small>
@@ -483,108 +485,76 @@
       <div class="help-dialog-header">
         <h2 id="help-title">Step-by-step guide</h2>
         <form method="dialog"><button type="submit">Close</button></form>
+        <label class="help-search">Search help
+          <input id="help-search" type="search" autocomplete="off" aria-controls="help-content">
+        </label>
       </div>
       <div class="help-dialog-body">
-        <p id="help-intro">Create and print cards, tokens, boards or custom shapes on paper sheets.</p>
+        <p id="help-search-empty" role="status" hidden>No matching instructions found.</p>
+        <div id="help-content">
+        <p id="help-intro" data-topics="board">Create and print cards, tokens, boards or custom shapes on paper sheets.</p>
         <ul>
-          <li>Coral dots mark suggested next steps. You can still use the other controls at any time.</li>
+          <li>The red dot marks a suggested next step.</li>
           <li>If an update is available, save your project before reloading.</li>
         </ul>
-        <h3>Add front images</h3>
+        <h3>How do I start?</h3>
         <ul>
-          <li>Choose or create components, then set the paper size, template and object size. When adding images, name their group, such as Mission cards or Action cards.</li>
-          <li>In the page overview, use Add more to this layout to add a new or existing group with the same settings.</li>
+          <li data-topics="board resize">Select New components. Choose the paper and, under Template, what you want to make: cards, tokens, a board or a custom shape. Set the size before adding images.</li>
+          <li data-topics="board">Set how many tokens, boards or custom shapes you want per page using Number per page before adding images. For cards, the number is calculated automatically.</li>
+          <li>To use different paper or template settings, select New components again.</li>
+          <li>For a custom shape, select Custom shape and upload a PNG shape with a transparent background.</li>
         </ul>
-        <h3>Arrange and open pages</h3>
+        <h3 data-search="ανεβάσω ανέβασμα ανεβάζω βάζω βάλω upload">How do I add images?</h3>
         <ul>
-          <li>Images fill empty slots on the open page, or the last matching page in the overview. Extra pages are created when needed.</li>
-          <li>Select a page to edit it. Use the arrows to navigate or Back to all pages to return.</li>
-          <li>Select Add new page to start adding images on a fresh page with the selected component settings.</li>
-          <li>Use Remove page below a page preview to delete that page and its images. If it is the last page, a blank starter page remains.</li>
-          <li>Select a slot to choose or remove an image. In Back view, you can also restore its group back.</li>
-          <li>Use ↻ 90° in the slot options to rotate only that image. Its other side stays unchanged.</li>
-          <li>In the all-pages view, use ↻ 90° below a page to rotate all images on the current side. Backs follow the front rotation and can also be adjusted separately.</li>
-          <li>Drag the slot options from anywhere without a button, or use the arrow keys on the heading, to see the page behind them.</li>
+          <li>Select Add front images and choose your images. When asked, enter a group name, such as Animals or Symbols. Images in the same group can share a back image.</li>
+          <li>To add images to an existing group, use the same group name and page settings.</li>
+          <li>One image fills the available positions on a page. When you select several images, each goes in a separate position. Existing front images are not replaced.</li>
+          <li>If there is not enough room, more pages are added automatically.</li>
+          <li>To add images with the same settings, select Back to all pages if a page is open. Then select Add more to this layout above the pages.</li>
+          <li>Select Add new page to start with an empty page using the current settings.</li>
         </ul>
-        <h3>Choose a template</h3>
+        <h3>How do I open and edit pages?</h3>
         <ul>
-          <li>Choose A5, A4, A3 or A2 paper for the open page. Mixed paper sizes print in separate jobs.</li>
-          <li>Open a page and choose Cards, Circular tokens, Boards or Custom shape under Template.</li>
-          <li>For cards, choose a standard size or enter custom dimensions for the open page.</li>
-          <li>Boards start at the full printable size with 7 mm margins. Changing the number per page resizes the boards to fit while approximately keeping their proportions.</li>
-          <li>Board print dimensions come from image resolution metadata; enter them if it is missing. If the board is larger than the paper, choose whether to fit it or split it. For splitting, use one full-page board, position the image and select Apply split.</li>
-          <li>For tokens, boards and custom shapes, enter the dimensions and number per page.</li>
-          <li>Adding one front image fills empty positions on that page without replacing existing front or back-only images. Add multiple images to place them individually, or select a slot to change one.</li>
-          <li>Use Fill template on an empty page to add as many positions as fit. The template may rotate to fit more.</li>
-          <li>Use Rotate template on an empty page to rotate rectangular slots and fill the page again. Circular slots do not need rotation.</li>
+          <li>When you can see all pages, select a page to open it. Use Previous page and Next page to move between pages, or Back to all pages to return.</li>
+          <li>Select a position on an open page to add, replace, remove or rotate its image.</li>
+          <li>When you can see all pages, use ↻ 90° below a page to rotate all its images on the selected side. Use Remove page to delete that page and its images.</li>
+          <li data-topics="board" data-search="πόσες μάρκες κάρτες χωράνε χωράει πόσα tokens cards fit">On an empty page, Fill template adds as many positions as fit. Rotate template turns rectangular positions.</li>
+          <li data-topics="board resize" data-search="αυξήσω μειώσω αλλαγή μεγέθους κάρτας μάρκας enlarge resize">Open a page and drag one of the arrows at the corners to change the size. Pages with the same settings also change. For a split board, only that board changes. The sizes are shown above the page.</li>
+          <li data-topics="resize">Images may be cropped to fill their positions. For cards, use Card zoom or select a card to adjust its image.</li>
         </ul>
-        <h3>Adjust size and fit</h3>
+        <h3 data-topics="board split">How do I split a board?</h3>
         <ul>
-          <li>Enter dimensions in millimetres.</li>
-          <li>For cards and custom shapes, Keep proportions links width and height. Uncheck it to change them independently.</li>
-          <li>In an open page, drag a corner arrow to resize matching pages while keeping proportions and quantity. For split boards, this resizes only that image across both pages.</li>
-          <li>The page editor shows the paper and object dimensions. Split boards show both sheets together; the highlighted sheet is the current page.</li>
-          <li>Remove split boards before resizing the shared board layout.</li>
-          <li>Cards automatically use the orientation that fits the most cards. Boards rotate when needed to fit, and custom shapes may also rotate.</li>
-          <li>Images fill their slots and may be cropped if their proportions differ from the slot.</li>
+          <li data-topics="resize">Before adding an image, choose Boards under Template. Leave Number per page at 1 and keep the width and height filled in automatically. Do not rotate the template or page.</li>
+          <li data-topics="resize">If asked, enter how wide and tall you want the board image to be when printed.</li>
+          <li data-topics="resize">If the image is larger than the paper, choose Fit on one page or Split across pages. To split it, position the image and select Apply split.</li>
+          <li>Both sheets are shown when editing a split board. Use Position split board to adjust it later. Trim the margins before joining the printed sheets.</li>
         </ul>
-        <h3>Handle images that no longer fit</h3>
+        <h3 data-search="ανεβάσω ανέβασμα ανεβάζω βάζω βάλω upload">How do I add back images?</h3>
         <ul>
-          <li>If larger cards leave images without space, choose Move images to new pages or cancel the change.</li>
-          <li>When cards become smaller, moved images return if there is room.</li>
-          <li>For other templates, remove images from excess slots before reducing the number per page.</li>
-          <li>Remove back-only images from excess slots before reducing the number per page.</li>
+          <li>Select Back view, choose a group if needed, then select Choose back for group. The image is used for that group on all pages.</li>
+          <li>To change one back, open its page, select its position and choose another image. Select Use group back to return to the group's image.</li>
+          <li>You can also add a back to an empty position. Adding a front image there later replaces that back with the new front's group back.</li>
         </ul>
-        <h3>Use a custom shape</h3>
+        <h3 data-search="τυπώσω τύπωμα εκτύπωση κάρτες μάρκες cards tokens">How do I print or download pages?</h3>
         <ul>
-          <li>Choose Custom shape and upload a PNG with a transparent background. Opaque areas reveal each front and back image.</li>
-          <li>Cutting guides align with the outer bounds of the visible shape, ignoring transparent areas.</li>
+          <li>Use Print front pages or Print back pages to print all pages. To print one page, open it and use its print buttons. Fronts and backs print separately.</li>
+          <li>In the print window, choose the matching paper size, 100% scale and no margins. You can also choose Save as PDF.</li>
+          <li>If your project uses more than one paper size, print each size separately.</li>
+          <li>For double-sided printing, use long-edge flipping. Print a test sheet first to check alignment and paper orientation.</li>
+          <li>When printing backs, you can choose back images for empty positions without changing your project.</li>
+          <li data-topics="board download">Select JPG / PNG Download to save pages as images. Choose the format, pages and sides, then select Download. Multiple images are saved in a ZIP file.</li>
         </ul>
-        <h3>Add back images</h3>
+        <h3>How do I save or open a project?</h3>
         <ul>
-          <li>In Back view, select a group and choose its back image. It applies to that group across pages.</li>
-          <li>To change one card, open its page, select its slot and choose a different back.</li>
-          <li>To add a back without a front, select an empty slot in Back view and choose a group back or upload an image. Adding a front later replaces that slot's back with the new front's group back.</li>
-          <li>When opening an older project, page-default backs in use become individual backs. Use the group-back option on a card to restore its group image.</li>
+          <li data-topics="download">Projects are not saved automatically. Select Save project to download a file with your images, pages and settings.</li>
+          <li>Select Open project to continue a saved project. This replaces your current work, so save it first if you want to keep it.</li>
+          <li>A project saved in a newer version may not open in an older version.</li>
         </ul>
-        <h3>Align the backs</h3>
+        <h3>How do I start over?</h3>
         <ul>
-          <li>Back pages mirror the fronts left to right. For double-sided printing, use long-edge flipping. Print a test sheet to check alignment, paper feed and orientation.</li>
-          <li>If assigned backs are missing, you will be warned before printing or downloading; you can continue with those backs blank.</li>
+          <li>Select Clear project to remove the pages and images from your work. The original files on your computer are not deleted.</li>
         </ul>
-        <h3>Adjust image zoom</h3>
-        <ul>
-          <li>Use Card zoom minus and plus to adjust all cards on the current side, including individually zoomed cards. Front and back zoom are independent. This does not affect tokens, boards or custom shapes.</li>
-          <li>To adjust one card, select its slot and use its zoom controls. Check Apply zoom changes to all cards in this group on this side to adjust the whole group.</li>
-        </ul>
-        <h3>Print or save a PDF</h3>
-        <ul>
-          <li>Use the top print buttons for all pages, or open a page to print it individually. Fronts and backs print separately.</li>
-          <li>You can print an empty front page as a template. Back printing becomes available after a back image is uploaded.</li>
-          <li>When printing or downloading multiple back pages, the app shows one of each different page for confirmation.</li>
-          <li>When printing backs, choose group images for individual slots without a front or back, or leave them empty. Existing backs and the project remain unchanged.</li>
-          <li>The background previews the listed backs or your slot choices while the print dialog is open.</li>
-          <li>In the print dialog, select the matching paper size, 100% scale and no margins. Choose Save as PDF if preferred.</li>
-          <li>Items stay at least 7 mm from the paper edge; cutting guides extend to the edge.</li>
-        </ul>
-        <h3>Download JPGs or PNGs</h3>
-        <ul>
-          <li>Select JPG / PNG Download, choose the format, pages and sides, then select Download.</li>
-          <li>Empty templates download with cutting guides, just like empty printed pages.</li>
-          <li>Images are 300 DPI and named by group, page number, and side. Back pages omit the page number unless the front page has multiple groups; then both sides use Combined-page-side names. Multiple images download as one ZIP file.</li>
-        </ul>
-        <h3>Save and open a project</h3>
-        <ul>
-          <li>Save project downloads a file containing your images, pages, backs and settings.</li>
-          <li>Use Open project to restore it later or on another computer. Opening a project replaces the current one.</li>
-          <li>Projects containing backs without fronts require this version or newer to open.</li>
-          <li>Projects saved with group settings may not open in older releases.</li>
-          <li>Projects are not saved automatically.</li>
-        </ul>
-        <h3>Start over</h3>
-        <ul>
-          <li>Clear project removes the pages and images from this project, not the original files on your computer.</li>
-        </ul>
+        </div>
       </div>
     </dialog>
     <dialog id="board-size-dialog" class="group-dialog" aria-labelledby="board-size-title">
@@ -602,7 +572,7 @@
     <dialog id="board-choice-dialog" class="group-dialog" aria-labelledby="board-choice-title">
       <strong id="board-choice-title">How should this board image fit?</strong>
       <p>Keep the whole image on one page, or split it across pages.</p>
-      <p id="board-choice-note" class="template-notice" hidden>Choose one full-page board before splitting an image.</p>
+      <p id="board-choice-note" class="template-notice" hidden>To split the image, start new components, choose Boards and leave the number and dimensions as they first appear.</p>
       <div class="dialog-buttons">
         <button id="board-choice-cancel" type="button">Cancel</button>
         <button id="board-choice-fit" type="button">Fit on one page</button>
@@ -790,7 +760,6 @@
         'Suggested next step': 'Προτεινόμενο επόμενο βήμα',
         'Language': 'Γλώσσα',
         'Choose or create components, set the paper size, template and size, then add images and name their group.': 'Επίλεξε ή δημιούργησε components, όρισε μέγεθος χαρτιού, πρότυπο και διαστάσεις και πρόσθεσε εικόνες δίνοντας όνομα στην ομάδα τους.',
-        'Choose or create components, then set the paper size, template and object size. When adding images, name their group, such as Mission cards or Action cards.': 'Επίλεξε ή δημιούργησε components και όρισε μέγεθος χαρτιού, πρότυπο και διαστάσεις. Όταν προσθέτεις εικόνες, δώσε όνομα στην ομάδα τους, όπως κάρτες Mission ή Action.',
         'Components': 'Components',
         'New components': 'Νέα components',
         'Choose components': 'Επίλεξε components',
@@ -798,10 +767,7 @@
         'Set the layout below, then add images.': 'Όρισε τη διάταξη παρακάτω και πρόσθεσε εικόνες.',
         'Finish setting up the components before adding images.': 'Ολοκλήρωσε τις ρυθμίσεις των components πριν προσθέσεις εικόνες.',
         'Add a new page with these component settings': 'Πρόσθεσε νέα σελίδα με αυτές τις ρυθμίσεις component',
-        'In the page overview, use Add more to this layout to add a new or existing group with the same settings.': 'Στην προβολή σελίδων, χρησιμοποίησε την προσθήκη στο ίδιο πρότυπο για νέα ή υπάρχουσα ομάδα με τις ίδιες ρυθμίσεις.',
-        'Images fill empty slots on the open page, or the last matching page in the overview. Extra pages are created when needed.': 'Οι εικόνες γεμίζουν τις κενές θέσεις της ανοιχτής σελίδας ή της τελευταίας σελίδας με ίδιες ρυθμίσεις. Δημιουργούνται επιπλέον σελίδες όταν χρειάζεται.',
         'Select Add new page to start adding images on a fresh page with the selected component settings.': 'Επίλεξε «Νέα σελίδα» για προσθήκη εικόνων σε καθαρή σελίδα με τις επιλεγμένες ρυθμίσεις component.',
-        'Board print dimensions come from image resolution metadata; enter them if it is missing. If the board is larger than the paper, choose whether to fit it or split it. For splitting, use one full-page board, position the image and select Apply split.': 'Οι διαστάσεις εκτύπωσης του ταμπλό προκύπτουν από τα μεταδεδομένα ανάλυσης της εικόνας· αν λείπουν, εισήγαγέ τες. Αν το ταμπλό είναι μεγαλύτερο από το χαρτί, επίλεξε προσαρμογή ή διαχωρισμό. Για διαχωρισμό, όρισε ένα ταμπλό πλήρους σελίδας, τοποθέτησε την εικόνα και επίλεξε «Εφαρμογή διαχωρισμού».',
         'Board print dimensions': 'Διαστάσεις εκτύπωσης ταμπλό',
         'This image has no usable print-resolution metadata. Enter its intended printed dimensions.': 'Η εικόνα δεν έχει χρησιμοποιήσιμα μεταδεδομένα ανάλυσης εκτύπωσης. Εισήγαγε τις επιθυμητές διαστάσεις εκτύπωσης.',
         'In an open page, drag a corner arrow to resize matching pages while keeping proportions and quantity. For split boards, this resizes only that image across both pages.': 'Σε ανοιχτή σελίδα, σύρε ένα γωνιακό βέλος για αλλαγή μεγέθους στις σελίδες με ίδιες ρυθμίσεις, διατηρώντας αναλογίες και ποσότητα. Στα χωρισμένα ταμπλό αλλάζει μόνο η συγκεκριμένη εικόνα στις δύο σελίδες.',
@@ -845,6 +811,54 @@
         'Add a new first page for the next group of images': 'Πρόσθεσε μια νέα πρώτη σελίδα για την επόμενη ομάδα εικόνων',
         'Print settings: match the paper size, use 100% scale and no margins.': 'Ρυθμίσεις εκτύπωσης: επίλεξε το αντίστοιχο μέγεθος χαρτιού, κλίμακα 100% και χωρίς περιθώρια.',
         'Step-by-step guide': 'Οδηγός βήμα προς βήμα',
+        'Search help': 'Αναζήτηση στη βοήθεια',
+        'No matching instructions found.': 'Δεν βρέθηκαν σχετικές οδηγίες.',
+        'The red dot marks a suggested next step.': 'Η κόκκινη κουκκίδα δείχνει ένα προτεινόμενο επόμενο βήμα.',
+        'How do I start?': 'Πώς ξεκινώ;',
+        'How do I add images?': 'Πώς προσθέτω εικόνες;',
+        'How do I open and edit pages?': 'Πώς ανοίγω και επεξεργάζομαι σελίδες;',
+        'How do I split a board?': 'Πώς χωρίζω ένα ταμπλό;',
+        'How do I add back images?': 'Πώς προσθέτω πίσω εικόνες;',
+        'How do I print or download pages?': 'Πώς εκτυπώνω ή κατεβάζω σελίδες;',
+        'How do I save or open a project?': 'Πώς αποθηκεύω ή ανοίγω ένα έργο;',
+        'How do I start over?': 'Πώς ξεκινώ από την αρχή;',
+        'Before adding an image, choose Boards under Template. Leave Number per page at 1 and keep the width and height filled in automatically. Do not rotate the template or page.': 'Πριν βάλεις την εικόνα, επίλεξε «Ταμπλό» στο «Πρότυπο». Άφησε τον «Αριθμό ανά σελίδα» στο 1 και μην αλλάξεις το πλάτος και το ύψος που εμφανίζονται. Μην περιστρέψεις το πρότυπο ή τη σελίδα.',
+        'If the image is larger than the paper, choose Fit on one page or Split across pages. To split it, position the image and select Apply split.': 'Αν η εικόνα είναι μεγαλύτερη από το χαρτί, επίλεξε «Προσαρμογή σε μία σελίδα» ή «Διαχωρισμός σε σελίδες». Για να τη χωρίσεις, τοποθέτησε την εικόνα και επίλεξε «Εφαρμογή διαχωρισμού».',
+        'Select New components. Choose the paper and, under Template, what you want to make: cards, tokens, a board or a custom shape. Set the size before adding images.': 'Επίλεξε «Νέα components». Διάλεξε το χαρτί και, στο «Πρότυπο», τι θέλεις να φτιάξεις: κάρτες, μάρκες, ταμπλό ή δικό σου σχήμα. Όρισε το μέγεθος πριν βάλεις εικόνες.',
+        'Set how many tokens, boards or custom shapes you want per page using Number per page before adding images. For cards, the number is calculated automatically.': 'Όρισε πόσες μάρκες, ταμπλό ή προσαρμοσμένα σχήματα θέλεις ανά σελίδα στο πεδίο «Αριθμός ανά σελίδα» πριν προσθέσεις εικόνες. Για τις κάρτες, ο αριθμός υπολογίζεται αυτόματα.',
+        'To use different paper or template settings, select New components again.': 'Για να χρησιμοποιήσεις διαφορετικό χαρτί ή διαφορετικές ρυθμίσεις προτύπου, επίλεξε ξανά «Νέα components».',
+        'For a custom shape, select Custom shape and upload a PNG shape with a transparent background.': 'Για δικό σου σχήμα, επίλεξε «Προσαρμοσμένο σχήμα» και ανέβασε ένα σχήμα PNG με διαφανές φόντο.',
+        'Add images': 'Προσθήκη εικόνων',
+        'Select Add front images and choose your images. When asked, enter a group name, such as Animals or Symbols. Images in the same group can share a back image.': 'Επίλεξε «Προσθήκη εικόνων μπροστινής όψης» και διάλεξε τις εικόνες σου. Όταν σου ζητηθεί, δώσε ένα όνομα ομάδας, όπως «Ζώα» ή «Σύμβολα». Οι εικόνες της ίδιας ομάδας μπορούν να έχουν κοινή πίσω εικόνα.',
+        'To add images to an existing group, use the same group name and page settings.': 'Για να προσθέσεις εικόνες σε μια υπάρχουσα ομάδα, χρησιμοποίησε το ίδιο όνομα ομάδας και τις ίδιες ρυθμίσεις σελίδας.',
+        'One image fills the available positions on a page. When you select several images, each goes in a separate position. Existing front images are not replaced.': 'Μία εικόνα γεμίζει τις διαθέσιμες θέσεις μιας σελίδας. Αν επιλέξεις πολλές εικόνες, καθεμία μπαίνει σε ξεχωριστή θέση. Οι υπάρχουσες μπροστινές εικόνες δεν αντικαθίστανται.',
+        'If there is not enough room, more pages are added automatically.': 'Αν δεν υπάρχει αρκετός χώρος, προστίθενται αυτόματα νέες σελίδες.',
+        'To add images with the same settings, select Back to all pages if a page is open. Then select Add more to this layout above the pages.': 'Για να προσθέσεις εικόνες με τις ίδιες ρυθμίσεις, επίλεξε «Επιστροφή σε όλες τις σελίδες» αν έχεις ανοίξει μια σελίδα. Έπειτα επίλεξε «Προσθήκη στο ίδιο πρότυπο» πάνω από τις σελίδες.',
+        'Select Add new page to start with an empty page using the current settings.': 'Επίλεξε «Νέα σελίδα» για να ξεκινήσεις με μια κενή σελίδα με τις τρέχουσες ρυθμίσεις.',
+        'Open and edit pages': 'Άνοιγμα και επεξεργασία σελίδων',
+        'When you can see all pages, select a page to open it. Use Previous page and Next page to move between pages, or Back to all pages to return.': 'Όταν βλέπεις όλες τις σελίδες, επίλεξε μία για να την ανοίξεις. Χρησιμοποίησε τα «Προηγούμενη σελίδα» και «Επόμενη σελίδα» για να μετακινηθείς ή την «Επιστροφή σε όλες τις σελίδες» για να επιστρέψεις.',
+        'Select a position on an open page to add, replace, remove or rotate its image.': 'Σε μια ανοιχτή σελίδα, επίλεξε μια θέση για να προσθέσεις, να αντικαταστήσεις, να αφαιρέσεις ή να περιστρέψεις την εικόνα της.',
+        'When you can see all pages, use ↻ 90° below a page to rotate all its images on the selected side. Use Remove page to delete that page and its images.': 'Όταν βλέπεις όλες τις σελίδες, χρησιμοποίησε το ↻ 90° κάτω από μια σελίδα για να περιστρέψεις όλες τις εικόνες της επιλεγμένης όψης. Επίλεξε «Αφαίρεση σελίδας» για να διαγράψεις τη σελίδα και τις εικόνες της.',
+        'On an empty page, Fill template adds as many positions as fit. Rotate template turns rectangular positions.': 'Σε μια κενή σελίδα, το «Γέμισμα προτύπου» προσθέτει όσες θέσεις χωρούν. Η «Περιστροφή προτύπου ↻ 90°» περιστρέφει τις ορθογώνιες θέσεις.',
+        'Open a page and drag one of the arrows at the corners to change the size. Pages with the same settings also change. For a split board, only that board changes. The sizes are shown above the page.': 'Άνοιξε μια σελίδα και σύρε ένα από τα βελάκια στις γωνίες για να αλλάξεις το μέγεθος. Αλλάζουν και οι σελίδες με τις ίδιες ρυθμίσεις. Αν έχεις χωρίσει ένα ταμπλό, αλλάζει μόνο αυτό. Τα μεγέθη φαίνονται πάνω από τη σελίδα.',
+        'Images may be cropped to fill their positions. For cards, use Card zoom or select a card to adjust its image.': 'Οι εικόνες μπορεί να κοπούν στις άκρες ώστε να γεμίσουν τις θέσεις τους. Για τις κάρτες, χρησιμοποίησε το «Ζουμ καρτών» ή επίλεξε μία κάρτα για να προσαρμόσεις την εικόνα της.',
+        'Split a board': 'Διαχωρισμός ταμπλό',
+        'If asked, enter how wide and tall you want the board image to be when printed.': 'Αν σου ζητηθεί, γράψε πόσο φαρδιά και ψηλή θέλεις να είναι η εικόνα του ταμπλό όταν εκτυπωθεί.',
+        'Both sheets are shown when editing a split board. Use Position split board to adjust it later. Trim the margins before joining the printed sheets.': 'Όταν επεξεργάζεσαι ένα χωρισμένο ταμπλό, εμφανίζονται και τα δύο φύλλα. Χρησιμοποίησε τη «Θέση χωρισμένου ταμπλό» για να αλλάξεις αργότερα τη θέση του. Κόψε τα περιθώρια πριν ενώσεις τα εκτυπωμένα φύλλα.',
+        'Select Back view, choose a group if needed, then select Choose back for group. The image is used for that group on all pages.': 'Επίλεξε «Πίσω όψη», διάλεξε ομάδα αν χρειάζεται και μετά επίλεξε «Επιλογή πίσω εικόνας ομάδας». Η εικόνα χρησιμοποιείται για την ομάδα σε όλες τις σελίδες.',
+        "To change one back, open its page, select its position and choose another image. Select Use group back to return to the group's image.": 'Για να αλλάξεις μία πίσω εικόνα, άνοιξε τη σελίδα της, επίλεξε τη θέση της και διάλεξε άλλη εικόνα. Επίλεξε «Χρήση πίσω εικόνας ομάδας» για να επαναφέρεις την εικόνα της ομάδας.',
+        "You can also add a back to an empty position. Adding a front image there later replaces that back with the new front's group back.": 'Μπορείς επίσης να προσθέσεις πίσω εικόνα σε μια κενή θέση. Αν προσθέσεις αργότερα εκεί μπροστινή εικόνα, η πίσω αντικαθίσταται από την πίσω εικόνα της ομάδας της.',
+        'Print or download': 'Εκτύπωση ή λήψη',
+        'Use Print front pages or Print back pages to print all pages. To print one page, open it and use its print buttons. Fronts and backs print separately.': 'Χρησιμοποίησε την «Εκτύπωση μπροστινών σελίδων» ή την «Εκτύπωση πίσω σελίδων» για να εκτυπώσεις όλες τις σελίδες. Για μία σελίδα, άνοιξέ την και χρησιμοποίησε τα κουμπιά εκτύπωσής της. Οι μπροστινές και οι πίσω όψεις εκτυπώνονται χωριστά.',
+        'In the print window, choose the matching paper size, 100% scale and no margins. You can also choose Save as PDF.': 'Στο παράθυρο εκτύπωσης, επίλεξε το αντίστοιχο μέγεθος χαρτιού, κλίμακα 100% και χωρίς περιθώρια. Μπορείς επίσης να επιλέξεις αποθήκευση ως PDF.',
+        'If your project uses more than one paper size, print each size separately.': 'Αν το έργο σου χρησιμοποιεί περισσότερα από ένα μεγέθη χαρτιού, εκτύπωσε κάθε μέγεθος χωριστά.',
+        'For double-sided printing, use long-edge flipping. Print a test sheet first to check alignment and paper orientation.': 'Για εκτύπωση διπλής όψης, επίλεξε αναστροφή στη μεγάλη πλευρά. Εκτύπωσε πρώτα ένα δοκιμαστικό φύλλο για να ελέγξεις την ευθυγράμμιση και τον προσανατολισμό του χαρτιού.',
+        'When printing backs, you can choose back images for empty positions without changing your project.': 'Όταν εκτυπώνεις πίσω όψεις, μπορείς να επιλέξεις πίσω εικόνες για κενές θέσεις χωρίς να αλλάξει το έργο σου.',
+        'Select JPG / PNG Download to save pages as images. Choose the format, pages and sides, then select Download. Multiple images are saved in a ZIP file.': 'Επίλεξε «Λήψη JPG / PNG» για να αποθηκεύσεις σελίδες ως εικόνες. Διάλεξε μορφή, σελίδες και όψεις και μετά επίλεξε «Λήψη JPG» ή «Λήψη PNG». Οι πολλές εικόνες αποθηκεύονται σε αρχείο ZIP.',
+        'Projects are not saved automatically. Select Save project to download a file with your images, pages and settings.': 'Τα έργα δεν αποθηκεύονται αυτόματα. Επίλεξε «Αποθήκευση έργου» για να κατεβάσεις ένα αρχείο με τις εικόνες, τις σελίδες και τις ρυθμίσεις σου.',
+        'Select Open project to continue a saved project. This replaces your current work, so save it first if you want to keep it.': 'Επίλεξε «Άνοιγμα έργου» για να συνεχίσεις ένα αποθηκευμένο έργο. Αυτό αντικαθιστά την τρέχουσα εργασία σου, οπότε αποθήκευσέ την πρώτα αν θέλεις να την κρατήσεις.',
+        'A project saved in a newer version may not open in an older version.': 'Ένα έργο που αποθηκεύτηκε σε νεότερη έκδοση μπορεί να μην ανοίγει σε παλαιότερη.',
+        'Select Clear project to remove the pages and images from your work. The original files on your computer are not deleted.': 'Επίλεξε «Εκκαθάριση έργου» για να αφαιρέσεις τις σελίδες και τις εικόνες από την εργασία σου. Τα αρχικά αρχεία στον υπολογιστή σου δεν διαγράφονται.',
         'Close': 'Κλείσιμο',
         'Create and print cards, tokens, boards or custom shapes on paper sheets.': 'Δημιούργησε και εκτύπωσε κάρτες, μάρκες, ταμπλό ή προσαρμοσμένα σχήματα σε φύλλα χαρτιού.',
         'Coral dots mark suggested next steps. You can still use the other controls at any time.': 'Οι κόκκινες κουκκίδες δείχνουν τα προτεινόμενα επόμενα βήματα. Μπορείς να χρησιμοποιήσεις και τα υπόλοιπα χειριστήρια οποιαδήποτε στιγμή.',
@@ -852,7 +866,6 @@
         'Select Add front images, choose front images and enter a group name.': 'Επίλεξε «Προσθήκη εικόνων μπροστινής όψης», διάλεξε εικόνες και δώσε ένα όνομα στην ομάδα.',
         'Use the same group name to add more images to that group.': 'Χρησιμοποίησε το ίδιο όνομα για να προσθέσεις περισσότερες εικόνες στην ομάδα.',
         'Arrange and open pages': 'Διάταξη και άνοιγμα σελίδων',
-        'Images fill empty slots on the open page, or on the last page in the overview. Extra pages are created when needed.': 'Οι εικόνες γεμίζουν τις κενές θέσεις της ανοιχτής ή της τελευταίας σελίδας στην προβολή όλων των σελίδων. Όταν χρειάζεται, δημιουργούνται επιπλέον σελίδες.',
         'Select a page to edit it. Use the arrows to navigate or Back to all pages to return.': 'Επίλεξε μια σελίδα για επεξεργασία. Χρησιμοποίησε τα βέλη για πλοήγηση ή την «Επιστροφή σε όλες τις σελίδες» για να επιστρέψεις.',
         'Select Add new page before adding a new image group to make its images start on a fresh page. The new page becomes active.': 'Επίλεξε «Νέα σελίδα» πριν προσθέσεις μια νέα ομάδα εικόνων, ώστε οι εικόνες της να ξεκινήσουν σε καθαρή σελίδα. Η νέα σελίδα γίνεται ενεργή.',
         'Use Remove page below a page preview to delete that page and its images. If it is the last page, a blank starter page remains.': 'Χρησιμοποίησε την «Αφαίρεση σελίδας» κάτω από την προεπισκόπηση για να διαγράψεις τη σελίδα και τις εικόνες της. Αν είναι η τελευταία σελίδα, θα παραμείνει μία κενή αρχική σελίδα.',
@@ -904,7 +917,7 @@
         'Board pages': 'Σελίδες ταμπλό',
         'Apply split': 'Εφαρμογή διαχωρισμού',
         'Choose one board per page before splitting an image.': 'Επίλεξε ένα ταμπλό ανά σελίδα πριν χωρίσεις την εικόνα.',
-        'Choose one full-page board before splitting an image.': 'Επίλεξε ένα ταμπλό πλήρους σελίδας πριν χωρίσεις την εικόνα.',
+        'To split the image, start new components, choose Boards and leave the number and dimensions as they first appear.': 'Για να χωρίσεις την εικόνα, επίλεξε «Νέα components» και μετά «Ταμπλό». Άφησε τον αριθμό, το πλάτος και το ύψος όπως εμφανίζονται αρχικά.',
         'Rotate the page and image back before splitting the board.': 'Επανάφερε την περιστροφή της σελίδας και της εικόνας πριν χωρίσεις το ταμπλό.',
         'The split board has missing or changed pages. Restore them before adjusting its position.': 'Λείπουν ή έχουν αλλάξει σελίδες του χωρισμένου ταμπλό. Επανάφερέ τες πριν αλλάξεις τη θέση του.',
         'Unable to position the board: {error}': 'Δεν ήταν δυνατή η τοποθέτηση του ταμπλό: {error}',
@@ -1973,6 +1986,16 @@
       const jpgOptions = document.getElementById('jpg-options');
       const helpButton = document.getElementById('help-toggle');
       const helpPanel = document.getElementById('help-panel');
+      const helpSearch = document.getElementById('help-search');
+      const helpContent = document.getElementById('help-content');
+      const helpIntro = document.getElementById('help-intro');
+      const helpSearchEmpty = document.getElementById('help-search-empty');
+      const helpSearchStopWords = new Set([
+        'πως', 'να', 'μου', 'μπορω', 'θελω', 'για', 'με', 'και', 'τι', 'σε', 'στο', 'στη', 'στην',
+        'απο', 'τα', 'τις', 'την', 'το', 'ο', 'η', 'ενα', 'μια', 'των', 'του', 'θα', 'ειναι',
+        'how', 'do', 'does', 'can', 'i', 'my', 'the', 'a', 'an', 'to', 'is', 'are', 'for',
+        'of', 'on', 'in', 'with', 'what', 'where'
+      ]);
       const englishButton = document.getElementById('language-en');
       const greekButton = document.getElementById('language-el');
       const updateStatus = document.getElementById('update-status');
@@ -1987,6 +2010,72 @@
         updateStatus.textContent = t(updateMessage);
         updateStatus.title = updateError ? t('Update check failed: {error}', { error: errorMessage(updateError) }) : '';
       }
+
+      function normalizeHelpSearch(text) {
+        return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/ς/g, 'σ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      }
+
+      const helpSearchText = new Map([...helpContent.querySelectorAll('p, li, h3')].map(element => {
+        const english = element.textContent.trim();
+        if (!Object.prototype.hasOwnProperty.call(greek, english)) throw new Error(`Missing Greek translation: ${english}`);
+        return [element, `${english} ${greek[english]} ${element.dataset.search || ''}`];
+      }));
+
+      const helpSearchAliases = [
+        { topic: 'board', words: ['πίνακας', 'πίνακες', 'πίνακα', 'ταμπλό', 'ταμπλώ', 'board', 'boards', 'map', 'maps'] },
+        { topic: 'resize', words: ['αλλαγή μεγέθους', 'αλλαγή διαστάσεων', 'αύξηση μεγέθους', 'μέγεθος', 'μεγέθους', 'μεγέθυνση', 'μίκρυνση', 'σμίκρυνση', 'μεγαλώνω', 'μεγαλώσω', 'μικρύνω', 'διάσταση', 'διαστάσεις', 'change size', 'resize', 'resizing', 'size', 'enlarge', 'enlargement'] },
+        { topic: 'download', words: ['λήψη', 'κατέβασμα', 'κατεβάζω', 'κατεβάσω', 'κατεβάσει', 'download', 'downloads', 'downloading'] },
+        { topic: 'split', words: ['διαχωρισμός', 'διαχωρίσω', 'χωρίζω', 'χωρίσω', 'split', 'splitting'] }
+      ].flatMap(group => group.words.map(word => ({
+        topic: group.topic, words: normalizeHelpSearch(word).split(' ')
+      }))).sort((a, b) => b.words.length - a.words.length);
+
+      function filterHelp() {
+        const query = helpSearch.value.trim();
+        const words = normalizeHelpSearch(query).split(' ').filter(Boolean);
+        const meaningful = words.filter(word => !helpSearchStopWords.has(word));
+        const searchWords = meaningful.length ? meaningful : words;
+        const terms = [];
+        for (let index = 0; index < searchWords.length;) {
+          const alias = helpSearchAliases.find(entry => entry.words.every((word, offset) => searchWords[index + offset] === word));
+          if (alias) {
+            terms.push({ topic: alias.topic });
+            index += alias.words.length;
+          } else {
+            const word = searchWords[index++];
+            terms.push({ text: word.length >= 6 ? word.slice(0, -2) : word });
+          }
+        }
+        const matches = (text, topics = '') => {
+          if (!query) return true;
+          if (!terms.length) return false;
+          const normalized = normalizeHelpSearch(text);
+          const availableTopics = topics.split(' ');
+          return terms.every(term => term.topic ? availableTopics.includes(term.topic) : normalized.includes(term.text));
+        };
+        helpIntro.hidden = !matches(helpSearchText.get(helpIntro), helpIntro.dataset.topics);
+        let visible = helpIntro.hidden ? 0 : 1;
+        for (const list of helpContent.querySelectorAll('ul')) {
+          const previous = list.previousElementSibling;
+          const heading = previous?.tagName === 'H3' ? previous : null;
+          const context = heading ? helpSearchText.get(heading) : '';
+          const headingTopics = heading?.dataset.topics || '';
+          let listVisible = false;
+          for (const item of list.querySelectorAll('li')) {
+            item.hidden = !matches(`${context} ${helpSearchText.get(item)}`,
+              `${headingTopics} ${item.dataset.topics || ''}`);
+            if (!item.hidden) {
+              listVisible = true;
+              visible++;
+            }
+          }
+          list.hidden = !listVisible;
+          if (heading) heading.hidden = !listVisible;
+        }
+        helpSearchEmpty.hidden = !query || visible > 0;
+      }
+      helpSearch.addEventListener('input', filterHelp);
 
       function parseAppVersion(text) {
         const match = /^(0|[1-9]\d*)(?:\.(0|[1-9]\d*)\.(0|[1-9]\d*))?$/.exec(text);
@@ -2101,6 +2190,7 @@
         for (const { element, attribute, original } of attributes) {
           if (element.isConnected) element.setAttribute(attribute, t(original));
         }
+        filterHelp();
         englishButton.setAttribute('aria-pressed', String(language === 'en'));
         greekButton.setAttribute('aria-pressed', String(language === 'el'));
         if (groupName.validity.customError) groupName.setCustomValidity(t('Enter a group name.'));
@@ -2129,6 +2219,7 @@
         try {
           helpPanel.showModal();
           helpButton.setAttribute('aria-expanded', 'true');
+          helpSearch.focus();
         } catch (reason) {
           showError(error, localizedError('Unable to open the help dialog: {error}', { error: reason.message }));
         }
@@ -2139,7 +2230,11 @@
           helpPanel.close();
         }
       });
-      helpPanel.addEventListener('close', () => helpButton.setAttribute('aria-expanded', 'false'));
+      helpPanel.addEventListener('close', () => {
+        helpSearch.value = '';
+        filterHelp();
+        helpButton.setAttribute('aria-expanded', 'false');
+      });
 
       function line(svg, x1, y1, x2, y2) {
         const element = document.createElementNS(svgNamespace, 'line');
@@ -4313,7 +4408,7 @@
         const sheet = sheets[pageIndex];
         const card = sheet.slots[slotIndex];
         if (!canSplitBoard(sheet)) {
-          throw localizedError('Choose one full-page board before splitting an image.');
+          throw localizedError('To split the image, start new components, choose Boards and leave the number and dimensions as they first appear.');
         }
         if (sheet.template.kind !== 'boards' || sheet.slots.length !== 1 || slotIndex !== 0) {
           throw localizedError('Choose one board per page before splitting an image.');
