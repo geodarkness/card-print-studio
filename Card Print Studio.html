@@ -260,7 +260,7 @@
             <div class="brand-heading">
               <h1>Card Print Studio</h1>
               <!-- Increment the version whenever this file changes; after 0.2.9 use 0.3.0. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.2.7</span></span>
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.2.9</span></span>
               <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
             </div>
             <small>Cards, tokens and boards</small>
@@ -382,7 +382,7 @@
             <select id="template-kind">
               <option value="cards">Cards</option>
               <option value="tokens">Circular tokens</option>
-              <option value="boards">Player boards</option>
+              <option value="boards">Boards</option>
               <option value="shapes">Custom shape</option>
             </select>
           </label>
@@ -442,7 +442,7 @@
         <p id="help-intro">Create and print cards, tokens, boards or custom shapes on paper sheets.</p>
         <ul>
           <li>Coral dots mark suggested next steps. You can still use the other controls at any time.</li>
-          <li>The app checks its version when opened, again after 5 seconds, then every 60 seconds while this tab is visible. It also checks when you return to the tab. Each update must be published with a higher version number. Save your project before reloading. Update checks are unavailable for local files.</li>
+          <li>If an update is available, save your project before reloading. Update checks are unavailable for local files.</li>
         </ul>
         <h3>Add front images</h3>
         <ul>
@@ -457,24 +457,25 @@
           <li>Use Remove page below a page preview to delete that page and its images. If it is the last page, a blank starter page remains.</li>
           <li>Select a slot to choose or remove an image. In Back view, you can also restore its group back.</li>
           <li>Use ↻ 90° in the slot options to rotate only that image. Its other side stays unchanged.</li>
-          <li>For cards, use the zoom controls in the slot options to adjust that image. Check Apply zoom changes to all cards in this group on this side to adjust the whole group. Front and back zoom are independent.</li>
-          <li>The general zoom controls also adjust individually zoomed cards. Drag the slot options from anywhere without a button, or use the arrow keys on the heading, to see the page behind them.</li>
+          <li>In the all-pages view, use ↻ 90° below a page to rotate all images on the current side. Backs follow the front rotation and can also be adjusted separately.</li>
+          <li>Drag the slot options from anywhere without a button, or use the arrow keys on the heading, to see the page behind them.</li>
         </ul>
         <h3>Choose a template</h3>
         <ul>
           <li>Choose A5, A4, A3 or A2 paper for the open page. Mixed paper sizes print in separate jobs.</li>
-          <li>Open a page and choose Cards, Circular tokens, Player boards or Custom shape under Template.</li>
+          <li>Open a page and choose Cards, Circular tokens, Boards or Custom shape under Template.</li>
           <li>For cards, choose a standard size or enter custom dimensions for the open page.</li>
-          <li>In the all-pages view, use ↻ 90° below a page to rotate all images on the current side. Backs follow the front rotation and can also be adjusted separately.</li>
-          <li>For tokens and boards, enter the dimensions and number per page, then select Apply template.</li>
-          <li>Use Fill template on an empty page to add as many positions as fit in a regular grid. It supports layouts of up to 1000 positions per page and may rotate the template to fit more.</li>
+          <li>Boards start at the full printable size with 7 mm margins. Changing the number per page resizes the boards to fit while approximately keeping their proportions; select Apply template to confirm.</li>
+          <li>For tokens and boards, enter the dimensions and number per page, then select Apply template. For custom shapes, set the size and number per page.</li>
+          <li>Use Fill template on an empty page to add as many positions as fit. The template may rotate to fit more.</li>
           <li>Use Rotate template on an empty page to rotate rectangular slots and fill the page again. Circular slots do not need rotation.</li>
         </ul>
         <h3>Adjust size and fit</h3>
         <ul>
-          <li>Enter dimensions in millimetres. For tokens, boards and custom shapes, choose the number per page.</li>
+          <li>Enter dimensions in millimetres.</li>
           <li>For cards and custom shapes, Keep proportions links width and height. Uncheck it to change them independently.</li>
-          <li>Cards automatically use the orientation that fits the most cards. Player boards rotate when needed to fit, and custom shapes may also rotate.</li>
+          <li>Cards automatically use the orientation that fits the most cards. Boards rotate when needed to fit, and custom shapes may also rotate.</li>
+          <li>Images fill their slots and may be cropped if their proportions differ from the slot.</li>
         </ul>
         <h3>Handle images that no longer fit</h3>
         <ul>
@@ -486,7 +487,6 @@
         <h3>Use a custom shape</h3>
         <ul>
           <li>Choose Custom shape and upload a PNG with a transparent background. Opaque areas reveal each front and back image.</li>
-          <li>Set the shape size and number per page.</li>
         </ul>
         <h3>Add back images</h3>
         <ul>
@@ -497,13 +497,13 @@
         </ul>
         <h3>Align the backs</h3>
         <ul>
-          <li>Back pages mirror the fronts left to right. For double-sided printing, use long-edge flipping; for manual printing, test the paper feed and orientation.</li>
+          <li>Back pages mirror the fronts left to right. For double-sided printing, use long-edge flipping. Print a test sheet to check alignment, paper feed and orientation.</li>
           <li>If assigned backs are missing, you will be warned before printing or downloading; you can continue with those backs blank.</li>
-          <li>Print a test sheet to check your printer's alignment and paper feed.</li>
         </ul>
         <h3>Adjust image zoom</h3>
         <ul>
-          <li>Use Card zoom minus and plus to change the crop on all cards on the current side. Front and back zoom are independent. This does not affect tokens, boards or custom shapes.</li>
+          <li>Use Card zoom minus and plus to adjust all cards on the current side, including individually zoomed cards. Front and back zoom are independent. This does not affect tokens, boards or custom shapes.</li>
+          <li>To adjust one card, select its slot and use its zoom controls. Check Apply zoom changes to all cards in this group on this side to adjust the whole group.</li>
         </ul>
         <h3>Print or save a PDF</h3>
         <ul>
@@ -517,8 +517,7 @@
         </ul>
         <h3>Download JPGs or PNGs</h3>
         <ul>
-          <li>Select JPG / PNG Download at the top and choose a format.</li>
-          <li>Choose all pages or the current page, and the current side or both sides. Then select Download.</li>
+          <li>Select JPG / PNG Download, choose the format, pages and sides, then select Download.</li>
           <li>Empty templates download with cutting guides, just like empty printed pages.</li>
           <li>Images are 300 DPI and named by group, page number, and side. Back pages omit the page number unless the front page has multiple groups; then both sides use Combined-page-side names. Multiple images download as one ZIP file.</li>
         </ul>
@@ -721,7 +720,7 @@
         'Close': 'Κλείσιμο',
         'Create and print cards, tokens, boards or custom shapes on paper sheets.': 'Δημιούργησε και εκτύπωσε κάρτες, μάρκες, ταμπλό ή προσαρμοσμένα σχήματα σε φύλλα χαρτιού.',
         'Coral dots mark suggested next steps. You can still use the other controls at any time.': 'Οι κόκκινες κουκκίδες δείχνουν τα προτεινόμενα επόμενα βήματα. Μπορείς να χρησιμοποιήσεις και τα υπόλοιπα χειριστήρια οποιαδήποτε στιγμή.',
-        'The app checks its version when opened, again after 5 seconds, then every 60 seconds while this tab is visible. It also checks when you return to the tab. Each update must be published with a higher version number. Save your project before reloading. Update checks are unavailable for local files.': 'Η εφαρμογή ελέγχει την έκδοσή της όταν ανοίγει, ξανά μετά από 5 δευτερόλεπτα και έπειτα κάθε 60 δευτερόλεπτα όσο η καρτέλα είναι ορατή. Ελέγχει επίσης όταν επιστρέφεις στην καρτέλα. Κάθε ενημέρωση πρέπει να δημοσιεύεται με μεγαλύτερο αριθμό έκδοσης. Αποθήκευσε το έργο σου πριν ανανεώσεις. Ο έλεγχος ενημερώσεων δεν είναι διαθέσιμος για τοπικά αρχεία.',
+        'If an update is available, save your project before reloading. Update checks are unavailable for local files.': 'Αν υπάρχει ενημέρωση, αποθήκευσε το έργο σου πριν ανανεώσεις. Ο έλεγχος ενημερώσεων δεν είναι διαθέσιμος για τοπικά αρχεία.',
         'Select Add front images, choose front images and enter a group name.': 'Επίλεξε «Προσθήκη εικόνων μπροστινής όψης», διάλεξε εικόνες και δώσε ένα όνομα στην ομάδα.',
         'Use the same group name to add more images to that group.': 'Χρησιμοποίησε το ίδιο όνομα για να προσθέσεις περισσότερες εικόνες στην ομάδα.',
         'Arrange and open pages': 'Διάταξη και άνοιγμα σελίδων',
@@ -731,8 +730,7 @@
         'Use Remove page below a page preview to delete that page and its images. If it is the last page, a blank starter page remains.': 'Χρησιμοποίησε την «Αφαίρεση σελίδας» κάτω από την προεπισκόπηση για να διαγράψεις τη σελίδα και τις εικόνες της. Αν είναι η τελευταία σελίδα, θα παραμείνει μία κενή αρχική σελίδα.',
         'Select a slot to choose or remove an image. In Back view, you can also restore its group back.': 'Επίλεξε μια θέση για να ορίσεις ή να αφαιρέσεις μια εικόνα. Στην πίσω όψη μπορείς επίσης να επαναφέρεις την πίσω εικόνα της ομάδας.',
         'Use ↻ 90° in the slot options to rotate only that image. Its other side stays unchanged.': 'Χρησιμοποίησε το ↻ 90° στις επιλογές της θέσης για να περιστρέψεις μόνο αυτή την εικόνα. Η άλλη όψη της παραμένει αμετάβλητη.',
-        'For cards, use the zoom controls in the slot options to adjust that image. Check Apply zoom changes to all cards in this group on this side to adjust the whole group. Front and back zoom are independent.': 'Για κάρτες, χρησιμοποίησε τα χειριστήρια ζουμ στις επιλογές της θέσης για να ρυθμίσεις αυτή την εικόνα. Επίλεξε την εφαρμογή αλλαγών σε όλες τις κάρτες της ομάδας για να ρυθμίσεις όλη την ομάδα. Το ζουμ της μπροστινής και της πίσω όψης είναι ανεξάρτητο.',
-        'The general zoom controls also adjust individually zoomed cards. Drag the slot options from anywhere without a button, or use the arrow keys on the heading, to see the page behind them.': 'Τα γενικά χειριστήρια ζουμ ρυθμίζουν και τις κάρτες με ατομικό ζουμ. Σύρε τις επιλογές θέσης από οποιοδήποτε σημείο χωρίς κουμπί ή χρησιμοποίησε τα βελάκια στην επικεφαλίδα, για να δεις τη σελίδα από πίσω.',
+        'Drag the slot options from anywhere without a button, or use the arrow keys on the heading, to see the page behind them.': 'Σύρε τις επιλογές θέσης από οποιοδήποτε σημείο χωρίς κουμπί ή χρησιμοποίησε τα βελάκια στην επικεφαλίδα, για να δεις τη σελίδα από πίσω.',
         'Move dialog: drag or use arrow keys': 'Μετακίνηση παραθύρου: σύρε ή χρησιμοποίησε τα βελάκια',
         'Rotate image 90°': 'Περιστροφή εικόνας κατά 90°',
         'Selected card image zoom': 'Ζουμ εικόνας επιλεγμένης κάρτας',
@@ -741,7 +739,7 @@
         'Apply zoom changes to all cards in this group on this side': 'Εφαρμογή αλλαγών ζουμ σε όλες τις κάρτες της ομάδας σε αυτή την όψη',
         'Choose a template': 'Επιλογή προτύπου',
         'Choose A5, A4, A3 or A2 paper for the open page. Mixed paper sizes print in separate jobs.': 'Επίλεξε χαρτί Α5, Α4, Α3 ή Α2 για την ανοιχτή σελίδα. Τα διαφορετικά μεγέθη εκτυπώνονται χωριστά.',
-        'Open a page and choose Cards, Circular tokens, Player boards or Custom shape under Template.': 'Άνοιξε μια σελίδα και επίλεξε Κάρτες, Στρογγυλές μάρκες, Ταμπλό παικτών ή Προσαρμοσμένο σχήμα στο πεδίο «Πρότυπο».',
+        'Open a page and choose Cards, Circular tokens, Boards or Custom shape under Template.': 'Άνοιξε μια σελίδα και επίλεξε Κάρτες, Στρογγυλές μάρκες, Ταμπλό ή Προσαρμοσμένο σχήμα στο πεδίο «Πρότυπο».',
         'For cards, choose a standard size or enter custom dimensions for the open page.': 'Για κάρτες, επίλεξε ένα τυπικό μέγεθος ή εισήγαγε διαστάσεις για την ανοιχτή σελίδα.',
         'In the all-pages view, use ↻ 90° below a page to rotate all images on the current side. Backs follow the front rotation and can also be adjusted separately.': 'Στην προβολή όλων των σελίδων, χρησιμοποίησε το ↻ 90° κάτω από μια σελίδα για να περιστρέψεις όλες τις εικόνες της τρέχουσας όψης. Οι πίσω εικόνες ακολουθούν την περιστροφή των μπροστινών και μπορούν επίσης να ρυθμιστούν χωριστά.',
         'Rotate front images on page {page} 90°': 'Περιστροφή μπροστινών εικόνων της σελίδας {page} κατά 90°',
@@ -757,20 +755,25 @@
         'Update checks are unavailable for local files.': 'Ο έλεγχος ενημερώσεων δεν είναι διαθέσιμος για τοπικά αρχεία.',
         'Update checks require an HTTP or HTTPS page.': 'Ο έλεγχος ενημερώσεων απαιτεί σελίδα HTTP ή HTTPS.',
         'Update checks are unavailable while a service worker controls this page.': 'Ο έλεγχος ενημερώσεων δεν είναι διαθέσιμος όσο η σελίδα ελέγχεται από service worker.',
-        'For tokens and boards, enter the dimensions and number per page, then select Apply template.': 'Για μάρκες και ταμπλό, όρισε τις διαστάσεις και τον αριθμό ανά σελίδα και επίλεξε «Εφαρμογή προτύπου».',
+        'For tokens and boards, enter the dimensions and number per page, then select Apply template. For custom shapes, set the size and number per page.': 'Για μάρκες και ταμπλό, όρισε τις διαστάσεις και τον αριθμό ανά σελίδα και επίλεξε «Εφαρμογή προτύπου». Για προσαρμοσμένα σχήματα, όρισε το μέγεθος και τον αριθμό ανά σελίδα.',
+        'Boards start at the full printable size with 7 mm margins. Changing the number per page resizes the boards to fit while approximately keeping their proportions; select Apply template to confirm.': 'Τα ταμπλό ξεκινούν στο μέγιστο μέγεθος με περιθώρια 7 mm. Αλλάζοντας τον αριθμό ανά σελίδα, τα ταμπλό προσαρμόζονται ώστε να χωρούν, διατηρώντας κατά προσέγγιση τις αναλογίες τους· επίλεξε «Εφαρμογή προτύπου» για επιβεβαίωση.',
+        'Choose between 1 and 1000 boards per page.': 'Επίλεξε από 1 έως 1000 ταμπλό ανά σελίδα.',
+        'Boards are too small for whole millimetres. Reduce the quantity or adjust the proportions.': 'Τα ταμπλό είναι πολύ μικρά για ακέραια χιλιοστά. Μείωσε την ποσότητα ή άλλαξε τις αναλογίες.',
+        'Enter board dimensions as whole millimetres.': 'Εισήγαγε τις διαστάσεις των ταμπλό σε ακέραια χιλιοστά.',
         'Fill template': 'Γέμισμα προτύπου',
         'Fill template is available only when the page has no images.': 'Το γέμισμα προτύπου είναι διαθέσιμο μόνο όταν η σελίδα δεν έχει εικόνες.',
         'Rotate template is available only when the page has no images.': 'Η περιστροφή προτύπου είναι διαθέσιμη μόνο όταν η σελίδα δεν έχει εικόνες.',
         'This size would create more than 1000 items per page. Increase the dimensions.': 'Αυτό το μέγεθος θα δημιουργούσε περισσότερες από 1000 θέσεις ανά σελίδα. Αύξησε τις διαστάσεις.',
-        'Use Fill template on an empty page to add as many positions as fit in a regular grid. It supports layouts of up to 1000 positions per page and may rotate the template to fit more.': 'Χρησιμοποίησε το γέμισμα προτύπου σε κενή σελίδα για να προσθέσεις όσες θέσεις χωρούν σε κανονικό πλέγμα. Υποστηρίζονται διατάξεις έως 1000 θέσεων ανά σελίδα και το πρότυπο μπορεί να περιστραφεί για να χωρέσουν περισσότερες.',
+        'Use Fill template on an empty page to add as many positions as fit. The template may rotate to fit more.': 'Χρησιμοποίησε το γέμισμα προτύπου σε κενή σελίδα για να προσθέσεις όσες θέσεις χωρούν. Το πρότυπο μπορεί να περιστραφεί για να χωρέσουν περισσότερες.',
         'Rotate template ↻ 90°': 'Περιστροφή προτύπου ↻ 90°',
         'Rotation unavailable: a rotated slot would not fit within the margins.': 'Η περιστροφή δεν είναι διαθέσιμη: μια περιστραμμένη θέση δεν θα χωρά στα περιθώρια.',
         'Cancel template changes and rotate the template back, or adjust the dimensions or quantity.': 'Ακύρωσε τις αλλαγές προτύπου και επανάφερε την περιστροφή ή προσάρμοσε τις διαστάσεις ή την ποσότητα.',
         'Use Rotate template on an empty page to rotate rectangular slots and fill the page again. Circular slots do not need rotation.': 'Χρησιμοποίησε την περιστροφή προτύπου σε κενή σελίδα για να περιστρέψεις τις ορθογώνιες θέσεις και να γεμίσεις ξανά τη σελίδα. Οι κυκλικές θέσεις δεν χρειάζονται περιστροφή.',
         'Adjust size and fit': 'Προσαρμογή μεγέθους και διάταξης',
-        'Enter dimensions in millimetres. For tokens, boards and custom shapes, choose the number per page.': 'Εισήγαγε τις διαστάσεις σε χιλιοστά. Για μάρκες, ταμπλό και προσαρμοσμένα σχήματα, επίλεξε τον αριθμό ανά σελίδα.',
+        'Enter dimensions in millimetres.': 'Εισήγαγε τις διαστάσεις σε χιλιοστά.',
         'For cards and custom shapes, Keep proportions links width and height. Uncheck it to change them independently.': 'Για κάρτες και προσαρμοσμένα σχήματα, η «Διατήρηση αναλογιών» συνδέει το πλάτος με το ύψος. Κατάργησε την επιλογή για ανεξάρτητη αλλαγή.',
-        'Cards automatically use the orientation that fits the most cards. Player boards rotate when needed to fit, and custom shapes may also rotate.': 'Οι κάρτες τοποθετούνται αυτόματα στον προσανατολισμό που χωρά τις περισσότερες. Τα ταμπλό παικτών περιστρέφονται όταν χρειάζεται για να χωρέσουν, ενώ και τα προσαρμοσμένα σχήματα μπορεί να περιστραφούν.',
+        'Cards automatically use the orientation that fits the most cards. Boards rotate when needed to fit, and custom shapes may also rotate.': 'Οι κάρτες τοποθετούνται αυτόματα στον προσανατολισμό που χωρά τις περισσότερες. Τα ταμπλό περιστρέφονται όταν χρειάζεται για να χωρέσουν, ενώ και τα προσαρμοσμένα σχήματα μπορεί να περιστραφούν.',
+        'Images fill their slots and may be cropped if their proportions differ from the slot.': 'Οι εικόνες γεμίζουν τις θέσεις τους και μπορεί να περικοπούν αν οι αναλογίες τους διαφέρουν από αυτές της θέσης.',
         'Handle images that no longer fit': 'Εικόνες που δεν χωρούν πλέον',
         'If larger cards leave images without space, choose Move images to new pages or cancel the change.': 'Αν η αύξηση μεγέθους αφήσει εικόνες χωρίς θέση, επίλεξε «Μεταφορά εικόνων σε νέες σελίδες» ή ακύρωσε την αλλαγή.',
         'When cards become smaller, moved images return if there is room.': 'Όταν οι κάρτες μικρύνουν, οι εικόνες που μεταφέρθηκαν επιστρέφουν αν υπάρχει χώρος.',
@@ -778,18 +781,17 @@
         'Remove back-only images from excess slots before reducing the number per page.': 'Αφαίρεσε τις πίσω εικόνες χωρίς μπροστινή όψη από τις επιπλέον θέσεις πριν μειώσεις τον αριθμό ανά σελίδα.',
         'Use a custom shape': 'Χρήση προσαρμοσμένου σχήματος',
         'Choose Custom shape and upload a PNG with a transparent background. Opaque areas reveal each front and back image.': 'Επίλεξε «Προσαρμοσμένο σχήμα» και ανέβασε ένα PNG με διαφανές φόντο. Οι αδιαφανείς περιοχές εμφανίζουν την μπροστινή και την πίσω εικόνα.',
-        'Set the shape size and number per page.': 'Όρισε το μέγεθος και τον αριθμό σχημάτων ανά σελίδα.',
         'Add back images': 'Προσθήκη πίσω εικόνων',
         'In Back view, select a group and choose its back image. It applies to that group across pages.': 'Στην πίσω όψη, επίλεξε μια ομάδα και όρισε την πίσω εικόνα της. Εφαρμόζεται στην ομάδα ακόμη και σε διαφορετικές σελίδες.',
         'To change one card, open its page, select its slot and choose a different back.': 'Για να αλλάξεις μία κάρτα, άνοιξε τη σελίδα της, επίλεξε τη θέση της και όρισε διαφορετική πίσω εικόνα.',
         "To add a back without a front, select an empty slot in Back view and choose a group back or upload an image. Adding a front later replaces that slot's back with the new front's group back.": 'Για πίσω εικόνα χωρίς μπροστινή, επίλεξε μια κενή θέση στην πίσω όψη και διάλεξε εικόνα ομάδας ή ανέβασε εικόνα. Αν προσθέσεις αργότερα μπροστινή εικόνα, η πίσω αντικαθίσταται από την πίσω εικόνα της νέας ομάδας.',
         'When opening an older project, page-default backs in use become individual backs. Use the group-back option on a card to restore its group image.': 'Όταν ανοίγεις παλαιότερο έργο, οι προεπιλεγμένες εικόνες σελίδας που χρησιμοποιούνται γίνονται μεμονωμένες πίσω εικόνες. Χρησιμοποίησε την επιλογή εικόνας ομάδας σε μια κάρτα για να επαναφέρεις την εικόνα της ομάδας της.',
         'Align the backs': 'Στοίχιση πίσω όψεων',
-        'Back pages mirror the fronts left to right. For double-sided printing, use long-edge flipping; for manual printing, test the paper feed and orientation.': 'Οι πίσω σελίδες κατοπτρίζουν τις μπροστινές αριστερά–δεξιά. Για εκτύπωση διπλής όψης, επίλεξε αναστροφή στη μεγάλη πλευρά· για χειροκίνητη εκτύπωση, έλεγξε την τροφοδοσία και τον προσανατολισμό του χαρτιού.',
+        'Back pages mirror the fronts left to right. For double-sided printing, use long-edge flipping. Print a test sheet to check alignment, paper feed and orientation.': 'Οι πίσω σελίδες κατοπτρίζουν τις μπροστινές αριστερά–δεξιά. Για εκτύπωση διπλής όψης, επίλεξε αναστροφή στη μεγάλη πλευρά. Εκτύπωσε ένα δοκιμαστικό φύλλο για να ελέγξεις τη στοίχιση, την τροφοδοσία και τον προσανατολισμό του χαρτιού.',
         'If assigned backs are missing, you will be warned before printing or downloading; you can continue with those backs blank.': 'Αν λείπουν πίσω εικόνες, θα εμφανιστεί προειδοποίηση πριν από την εκτύπωση ή τη λήψη και μπορείς να συνεχίσεις αφήνοντάς τες κενές.',
-        "Print a test sheet to check your printer's alignment and paper feed.": 'Εκτύπωσε ένα δοκιμαστικό φύλλο για να ελέγξεις τη στοίχιση και την τροφοδοσία του εκτυπωτή.',
         'Adjust image zoom': 'Προσαρμογή ζουμ εικόνας',
-        'Use Card zoom minus and plus to change the crop on all cards on the current side. Front and back zoom are independent. This does not affect tokens, boards or custom shapes.': 'Χρησιμοποίησε το μείον και το συν στο «Ζουμ καρτών» για να αλλάξεις την περικοπή όλων των καρτών της τρέχουσας όψης. Το ζουμ της μπροστινής και της πίσω όψης ρυθμίζεται ανεξάρτητα. Η ρύθμιση δεν αφορά μάρκες, ταμπλό ή προσαρμοσμένα σχήματα.',
+        'Use Card zoom minus and plus to adjust all cards on the current side, including individually zoomed cards. Front and back zoom are independent. This does not affect tokens, boards or custom shapes.': 'Χρησιμοποίησε το μείον και το συν στο «Ζουμ καρτών» για να ρυθμίσεις όλες τις κάρτες της τρέχουσας όψης, ακόμη και όσες έχουν ατομικό ζουμ. Το ζουμ της μπροστινής και της πίσω όψης ρυθμίζεται ανεξάρτητα. Η ρύθμιση δεν αφορά μάρκες, ταμπλό ή προσαρμοσμένα σχήματα.',
+        'To adjust one card, select its slot and use its zoom controls. Check Apply zoom changes to all cards in this group on this side to adjust the whole group.': 'Για να ρυθμίσεις μία κάρτα, επίλεξε τη θέση της και χρησιμοποίησε τα χειριστήρια ζουμ. Επίλεξε την εφαρμογή αλλαγών σε όλες τις κάρτες της ομάδας σε αυτή την όψη για να ρυθμίσεις όλη την ομάδα.',
         'Print or save a PDF': 'Εκτύπωση ή αποθήκευση PDF',
         'Use the top print buttons for all pages, or open a page to print it individually. Fronts and backs print separately.': 'Χρησιμοποίησε τα επάνω κουμπιά εκτύπωσης για όλες τις σελίδες ή άνοιξε μια σελίδα για μεμονωμένη εκτύπωση. Οι μπροστινές και οι πίσω όψεις εκτυπώνονται χωριστά.',
         'You can print an empty front page as a template. Back printing becomes available after a back image is uploaded.': 'Μπορείς να εκτυπώσεις μια κενή μπροστινή σελίδα ως πρότυπο. Η εκτύπωση πίσω όψεων ενεργοποιείται όταν ανεβάσεις μια πίσω εικόνα.',
@@ -799,8 +801,7 @@
         'In the print dialog, select the matching paper size, 100% scale and no margins. Choose Save as PDF if preferred.': 'Στο παράθυρο εκτύπωσης, επίλεξε το αντίστοιχο μέγεθος χαρτιού, κλίμακα 100% και χωρίς περιθώρια. Επίλεξε «Αποθήκευση ως PDF» αν προτιμάς.',
         'Items stay at least 7 mm from the paper edge; cutting guides extend to the edge.': 'Τα στοιχεία απέχουν τουλάχιστον 7 mm από την άκρη του χαρτιού· οι οδηγοί κοπής φτάνουν μέχρι την άκρη.',
         'Download JPGs or PNGs': 'Λήψη JPG ή PNG',
-        'Select JPG / PNG Download at the top and choose a format.': 'Επίλεξε «Λήψη JPG / PNG» στο επάνω μέρος και διάλεξε μορφή.',
-        'Choose all pages or the current page, and the current side or both sides. Then select Download.': 'Επίλεξε όλες τις σελίδες ή την τρέχουσα σελίδα, και την τρέχουσα όψη ή και τις δύο. Έπειτα πάτησε Λήψη.',
+        'Select JPG / PNG Download, choose the format, pages and sides, then select Download.': 'Επίλεξε «Λήψη JPG / PNG», διάλεξε μορφή, σελίδες και όψεις και έπειτα επίλεξε «Λήψη».',
         'Empty templates download with cutting guides, just like empty printed pages.': 'Τα κενά πρότυπα λαμβάνονται με οδηγούς κοπής, όπως και οι κενές εκτυπωμένες σελίδες.',
         'Images are 300 DPI and named by group, page number, and side. Back pages omit the page number unless the front page has multiple groups; then both sides use Combined-page-side names. Multiple images download as one ZIP file.': 'Οι εικόνες είναι 300 DPI και ονομάζονται με βάση την ομάδα, τον αριθμό σελίδας και την όψη. Οι πίσω όψεις δεν έχουν αριθμό σελίδας, εκτός αν η μπροστινή σελίδα έχει πολλές ομάδες· τότε και οι δύο όψεις ονομάζονται Combined-σελίδα-όψη. Πολλές εικόνες λαμβάνονται μαζί σε ένα αρχείο ZIP.',
         'Save and open a project': 'Αποθήκευση και άνοιγμα έργου',
@@ -837,7 +838,6 @@
         'Tokens': 'Μάρκες',
         'Boards': 'Ταμπλό',
         'Circular tokens': 'Στρογγυλές μάρκες',
-        'Player boards': 'Ταμπλό παικτών',
         'Custom shape': 'Προσαρμοσμένο σχήμα',
         'Choose shape PNG': 'Επιλογή PNG σχήματος',
         'Diameter (mm)': 'Διάμετρος (mm)',
@@ -1167,6 +1167,9 @@
       let loading = false;
       let loadingMessage = 'Loading images…';
       let templateDirty = false;
+      let boardsAutoFit = false;
+      let pendingBoardRatio = null;
+      const boardRatios = new WeakMap();
       let activePage = null;
       let selectedSlot = null;
       let side = 'front';
@@ -1269,6 +1272,29 @@
           columns: Math.floor((paperWidth - 2 * marginMm + 1e-9 + gapMm) / (slotWidth + gapMm)),
           rows: Math.floor((paperHeight - 2 * marginMm + 1e-9 + gapMm) / (slotHeight + gapMm))
         };
+      }
+
+      function fitBoardsToPaper(count, ratio, paperSize) {
+        if (!Number.isSafeInteger(count) || count < 1 || count > 1000) {
+          throw localizedError('Choose between 1 and 1000 boards per page.');
+        }
+        if (!Number.isFinite(ratio) || ratio <= 0) {
+          throw localizedError('Enter positive dimensions in millimetres.');
+        }
+        const paper = paperSizes[paperSize];
+        const availableWidth = paper.width - 2 * marginMm;
+        const availableHeight = paper.height - 2 * marginMm;
+        let best = null;
+        for (let columns = 1; columns <= count; columns++) {
+          const rows = Math.ceil(count / columns);
+          const width = (availableWidth - (columns - 1) * gapMm) / columns;
+          const height = (availableHeight - (rows - 1) * gapMm) / rows;
+          if (width <= 0 || height <= 0) continue;
+          const boardHeight = Math.min(height, width / ratio);
+          if (!best || boardHeight > best.height) best = { width: boardHeight * ratio, height: boardHeight };
+        }
+        if (!best) throw localizedError('Choose between 1 and 1000 boards per page.');
+        return best;
       }
 
       function getLayout(template, paperSize = 'A4') {
@@ -1393,6 +1419,8 @@
 
       function loadTemplateEditor() {
         const template = sheets[activePage].template;
+        boardsAutoFit = false;
+        pendingBoardRatio = null;
         paperSizeInput.value = sheets[activePage].paperSize;
         templateKind.value = template.kind;
         diameter.value = template.kind === 'tokens' ? template.width : defaults.tokens.width;
@@ -2981,11 +3009,18 @@
         applyTemplate(false, true);
       });
       templateKind.addEventListener('change', () => {
+        boardsAutoFit = false;
+        pendingBoardRatio = null;
         const current = sheets[activePage].template;
         const template = current.kind === templateKind.value ? current : defaults[templateKind.value];
         diameter.value = template.kind === 'tokens' ? template.width : defaults.tokens.width;
         boardWidth.value = template.kind === 'tokens' ? defaults.boards.width : template.width;
         boardHeight.value = template.kind === 'tokens' ? defaults.boards.height : template.height;
+        if (template.kind === 'boards' && current.kind !== 'boards') {
+          const paper = paperSizes[paperSizeInput.value];
+          boardWidth.value = paper.width - 2 * marginMm;
+          boardHeight.value = paper.height - 2 * marginMm;
+        }
         updateCardSizePreset();
         if (template.kind === 'cards' || template.kind === 'shapes') sizeAspectRatio = template.width / template.height;
         shapeMask = template.kind === 'shapes' ? template.mask : null;
@@ -3008,6 +3043,33 @@
         if (templateKind.value === 'shapes') {
           templateDirty = true;
           applyTemplate(false, true);
+        } else if (templateKind.value === 'boards') {
+          try {
+            const sheet = sheets[activePage];
+            const turns = sheet.template.kind === 'boards' ? getSheetLayout(sheet).rotationTurns : 0;
+            if (!(boardWidth.valueAsNumber > 0) || !(boardHeight.valueAsNumber > 0)) {
+              throw localizedError('Enter positive dimensions in millimetres.');
+            }
+            const originalRatio = pendingBoardRatio
+              || (sheet.template.kind === 'boards' && boardRatios.get(sheet))
+              || boardWidth.valueAsNumber / boardHeight.valueAsNumber;
+            const ratio = turns % 2 ? 1 / originalRatio : originalRatio;
+            const size = fitBoardsToPaper(templateCount.valueAsNumber, ratio, paperSizeInput.value);
+            const width = Math.floor((turns % 2 ? size.height : size.width) + 1e-8);
+            const height = Math.floor((turns % 2 ? size.width : size.height) + 1e-8);
+            if (width <= 0 || height <= 0) {
+              throw localizedError('Boards are too small for whole millimetres. Reduce the quantity or adjust the proportions.');
+            }
+            boardWidth.value = width;
+            boardHeight.value = height;
+            pendingBoardRatio = originalRatio;
+            boardsAutoFit = true;
+            setTemplateDirty();
+          } catch (reason) {
+            boardsAutoFit = false;
+            setTemplateDirty();
+            showError(templateError, reason);
+          }
         } else {
           setTemplateDirty();
         }
@@ -3015,6 +3077,10 @@
       for (const field of [boardWidth, boardHeight]) {
         field.addEventListener('input', () => {
           if (templateKind.value !== 'cards' && templateKind.value !== 'shapes') {
+            if (templateKind.value === 'boards') {
+              boardRatios.delete(sheets[activePage]);
+              pendingBoardRatio = null;
+            }
             setTemplateDirty();
             return;
           }
@@ -3071,7 +3137,15 @@
           width: Number(kind === 'tokens' ? diameter.value : boardWidth.value),
           height: Number(kind === 'tokens' ? diameter.value : boardHeight.value)
         };
+        if (kind === 'boards' && (!Number.isSafeInteger(Number(templateCount.value))
+          || Number(templateCount.value) < 1 || Number(templateCount.value) > 1000)) {
+          throw localizedError('Choose between 1 and 1000 boards per page.');
+        }
         const current = sheets[activePage].template;
+        if (kind === 'boards' && (!Number.isInteger(template.width) || !Number.isInteger(template.height))
+          && !(current.kind === 'boards' && template.width === current.width && template.height === current.height)) {
+          throw localizedError('Enter board dimensions as whole millimetres.');
+        }
         if (current.kind === kind && current.orientation !== undefined) template.orientation = current.orientation;
         if (kind !== 'cards') template.count = Number(templateCount.value);
         if (kind === 'shapes') {
@@ -3084,6 +3158,11 @@
       function applyTemplate(moveOverflow = false, preserveInputs = false, nextLayoutTurns = sheets[activePage].layoutTurns, orientationOverride = undefined, restoreOverflow = true) {
         try {
           const template = editorTemplate();
+          if (template.kind === 'boards' && boardsAutoFit && orientationOverride === undefined) {
+            const sheet = sheets[activePage];
+            orientationOverride = sheet.template.kind === 'boards' ? getSheetLayout(sheet).rotationTurns : 0;
+            nextLayoutTurns = 0;
+          }
           if (orientationOverride === null) delete template.orientation;
           else if (orientationOverride !== undefined) template.orientation = orientationOverride;
           const { kind } = template;
@@ -3128,6 +3207,13 @@
           sheet.template = template;
           sheet.paperSize = paperSizeInput.value;
           sheet.layoutTurns = nextLayoutTurns;
+          if (kind === 'boards') {
+            boardRatios.set(sheet, pendingBoardRatio || boardRatios.get(sheet) || template.width / template.height);
+          } else {
+            boardRatios.delete(sheet);
+          }
+          boardsAutoFit = false;
+          pendingBoardRatio = null;
           if (restoreOverflow && kind === 'cards' && template.count > previousCount) returnOverflow(sheet);
           if (selectedSlot !== null && selectedSlot >= template.count) selectedSlot = null;
           clearError(error);
@@ -3163,7 +3249,13 @@
           render();
         }
       });
-      applyTemplateButton.addEventListener('click', () => applyTemplate());
+      applyTemplateButton.addEventListener('click', () => {
+        if (templateKind.value === 'boards' && sheets[activePage].template.kind !== 'boards') {
+          applyTemplate(false, false, 0, null);
+        } else {
+          applyTemplate();
+        }
+      });
       moveOverflowButton.addEventListener('click', () => applyTemplate(true));
       cancelTemplateButton.addEventListener('click', () => {
         clearError(error);
