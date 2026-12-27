@@ -295,7 +295,7 @@
             <div class="brand-heading">
               <h1>Card Print Studio</h1>
               <!-- Increment the version whenever this file changes. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.4.1</span></span>
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.4.2</span></span>
               <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
             </div>
             <small>Cards, tokens and boards</small>
@@ -2000,6 +2000,7 @@
       let availableVersion = '';
       let updateCheckRunning = false;
       let nextUpdateCheck = 0;
+      let startupChecksRemaining = 3;
       let updateCheckTimer;
       let pendingGithubVersion = null;
       let githubVersionCheckedAt = 0;
@@ -2123,7 +2124,8 @@
           return;
         }
         updateCheckRunning = true;
-        let nextDelay = pendingGithubVersion ? 5000 : 60000;
+        if (startupChecksRemaining > 0) startupChecksRemaining--;
+        let nextDelay = pendingGithubVersion || startupChecksRemaining ? 5000 : 60000;
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 15000);
         try {
@@ -2180,7 +2182,7 @@
                     ? 'This page is newer than the published version.'
                     : '(latest)';
             pendingGithubVersion = githubDifference > 0 && serverDifference <= 0 ? githubVersion : null;
-            nextDelay = pendingGithubVersion ? 5000 : 300000;
+            nextDelay = pendingGithubVersion || startupChecksRemaining ? 5000 : 300000;
           } else {
             updateMessage = serverDifference > 0 ? '— Version {version} is available, refresh the page'
               : serverDifference < 0 ? 'The server version is older than this page.'
