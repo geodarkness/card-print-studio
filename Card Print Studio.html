@@ -338,7 +338,7 @@
               <div class="brand-heading">
                 <h1>Card Print Studio</h1>
                 <!-- Increment the version whenever this file changes. First number: 0 or greater; second and third: 1-10. -->
-                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.7</span></span>
+                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.8</span></span>
                 <span id="update-status" class="update-status" role="status" aria-live="polite">
                   <span id="update-symbol" aria-hidden="true"></span><span id="update-description" class="sr-only"></span>
                 </span>
@@ -480,7 +480,7 @@
               <option value="tokens">Circular tokens</option>
               <option value="boards">Boards</option>
               <option value="shapes">Custom shape</option>
-              <option value="boxes">Box</option>
+              <option value="boxes">Box (beta)</option>
             </select>
           </label>
           <label id="card-size-field">Card size
@@ -838,6 +838,7 @@
     (() => {
       const greek = {
         'Box': 'Κουτί',
+        'Box (beta)': 'Κουτί (beta)',
         'Box part': 'Μέρος κουτιού',
         'Move box image': 'Μετακίνηση εικόνας κουτιού',
         'Resize box image: {direction}': 'Αλλαγή μεγέθους εικόνας κουτιού: {direction}',
@@ -1322,6 +1323,7 @@
       };
       const german = {
         'Box': "Schachtel",
+        'Box (beta)': 'Schachtel (beta)',
         'Box part': "Schachtelteil",
         'Move box image': 'Schachtelbild verschieben',
         'Resize box image: {direction}': 'Schachtelbild skalieren: {direction}',
