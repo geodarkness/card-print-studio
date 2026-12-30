@@ -325,7 +325,7 @@
               <div class="brand-heading">
                 <h1>Card Print Studio</h1>
                 <!-- Increment the version whenever this file changes. First number: 0 or greater; second and third: 1-10. -->
-                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.2</span></span>
+                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.3</span></span>
                 <span id="update-status" class="update-status" role="status" aria-live="polite">
                   <span id="update-symbol" aria-hidden="true"></span><span id="update-description" class="sr-only"></span>
                 </span>
@@ -393,7 +393,7 @@
         <div class="side-controls-main">
           <div class="side-toggle">
             <div class="side-view-control">
-              <button id="front-view" type="button" aria-pressed="true">Front view</button>
+              <button id="front-view" type="button" aria-pressed="true" disabled>Front view</button>
             </div>
             <div class="side-view-control"><button id="back-view" type="button" aria-pressed="false" disabled>Back view</button></div>
             <div class="side-view-control"><button id="all-view" type="button" aria-pressed="false" disabled>Show all</button></div>
@@ -3442,7 +3442,7 @@
         addPageButton.disabled = loading || templateDirty || setupStage !== 4;
         refreshPrintButtons();
         clearButton.disabled = loading || templateDirty || (!sheets.length && !groups.length && !workGroup);
-        frontViewButton.disabled = loading || templateDirty;
+        frontViewButton.disabled = loading || templateDirty || !sheets.length || (incompleteDraft && draftSetupStep === 0);
         backViewButton.disabled = loading || templateDirty || incompleteDraft || count === 0;
         allViewButton.disabled = loading || templateDirty || count === 0;
         groupSelect.disabled = loading || templateDirty || !componentGroups.length;
