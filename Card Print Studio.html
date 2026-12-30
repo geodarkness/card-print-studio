@@ -299,7 +299,7 @@
             <div class="brand-heading">
               <h1>Card Print Studio</h1>
               <!-- Increment the version whenever this file changes. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.4.2</span></span>
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.4.3</span></span>
               <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
             </div>
             <small>Cards, tokens and boards</small>
@@ -503,7 +503,7 @@
           <li>The red dot marks a suggested next step.</li>
           <li>If an update is available, save your project before reloading.</li>
           <li data-topics="board resize">Select New components. Choose the paper and, under Template, what you want to make: cards, tokens, a board or a custom shape. Set the size before adding images.</li>
-          <li data-topics="board">Set how many tokens, boards or custom shapes you want per page using Number per page before adding images. For cards, the number is calculated automatically.</li>
+          <li data-topics="board">Set how many tokens, boards or custom shapes you want per page using Number per page before adding images.</li>
           <li>To use different paper or template settings, select New components again.</li>
           <li>For a custom shape, select Custom shape and upload a PNG shape with a transparent background.</li>
         </ul>
@@ -843,7 +843,7 @@
         'Before adding an image, choose Boards under Template. Leave Number per page at 1 and keep the width and height filled in automatically. Do not rotate the template or page.': 'Πριν βάλεις την εικόνα, επίλεξε «Ταμπλό» στο «Πρότυπο». Άφησε τον «Αριθμό ανά σελίδα» στο 1 και μην αλλάξεις το πλάτος και το ύψος που εμφανίζονται. Μην περιστρέψεις το πρότυπο ή τη σελίδα.',
         'If the image is larger than the paper, choose Fit on one page or Split across pages. To split it, position the image and select Apply split.': 'Αν η εικόνα είναι μεγαλύτερη από το χαρτί, επίλεξε «Προσαρμογή σε μία σελίδα» ή «Διαχωρισμός σε σελίδες». Για να τη χωρίσεις, τοποθέτησε την εικόνα και επίλεξε «Εφαρμογή διαχωρισμού».',
         'Select New components. Choose the paper and, under Template, what you want to make: cards, tokens, a board or a custom shape. Set the size before adding images.': 'Επίλεξε «Νέα components». Διάλεξε το χαρτί και, στο «Πρότυπο», τι θέλεις να φτιάξεις: κάρτες, μάρκες, ταμπλό ή δικό σου σχήμα. Όρισε το μέγεθος πριν βάλεις εικόνες.',
-        'Set how many tokens, boards or custom shapes you want per page using Number per page before adding images. For cards, the number is calculated automatically.': 'Όρισε πόσες μάρκες, ταμπλό ή προσαρμοσμένα σχήματα θέλεις ανά σελίδα στο πεδίο «Αριθμός ανά σελίδα» πριν προσθέσεις εικόνες. Για τις κάρτες, ο αριθμός υπολογίζεται αυτόματα.',
+        'Set how many tokens, boards or custom shapes you want per page using Number per page before adding images.': 'Όρισε πόσες μάρκες, ταμπλό ή προσαρμοσμένα σχήματα θέλεις ανά σελίδα στο πεδίο «Αριθμός ανά σελίδα» πριν προσθέσεις εικόνες.',
         'To use different paper or template settings, select New components again.': 'Για να χρησιμοποιήσεις διαφορετικό χαρτί ή διαφορετικές ρυθμίσεις προτύπου, επίλεξε ξανά «Νέα components».',
         'For a custom shape, select Custom shape and upload a PNG shape with a transparent background.': 'Για δικό σου σχήμα, επίλεξε «Προσαρμοσμένο σχήμα» και ανέβασε ένα σχήμα PNG με διαφανές φόντο.',
         'Add images': 'Προσθήκη εικόνων',
@@ -1069,7 +1069,8 @@
         'These card dimensions do not fit within the {margin} mm margins in the selected orientation.': 'Οι διαστάσεις της κάρτας δεν χωρούν μέσα στα περιθώρια των {margin} mm στον επιλεγμένο προσανατολισμό.',
         'This size would create more than 1000 cards per page. Increase the card dimensions.': 'Αυτό το μέγεθος θα δημιουργούσε περισσότερες από 1000 κάρτες ανά σελίδα. Αύξησε τις διαστάσεις.',
         'Enter a whole number of items greater than zero.': 'Εισήγαγε ακέραιο αριθμό στοιχείων μεγαλύτερο από το μηδέν.',
-        'Those dimensions and quantity do not fit within the {margin} mm margins with 1 px gaps. Maximum: {maximum}.': 'Οι διαστάσεις και η ποσότητα δεν χωρούν στα περιθώρια των {margin} mm με κενά 1 px. Μέγιστο: {maximum}.',
+        'The item is too large for the page. Reduce its size.': 'Το αντικείμενο δεν χωρά στη σελίδα. Μείωσε το μέγεθός του.',
+        'The items do not fit on the page. Reduce their size or quantity.': 'Τα αντικείμενα δεν χωρούν στη σελίδα. Μείωσε το μέγεθος ή τον αριθμό τους.',
         'Shape: {name}': 'Σχήμα: {name}',
         'Use a PNG with a transparent background; opaque areas reveal the images.': 'Χρησιμοποίησε PNG με διαφανές φόντο· οι αδιαφανείς περιοχές εμφανίζουν τις εικόνες.',
         'no back image': 'χωρίς πίσω εικόνα',
@@ -1700,7 +1701,9 @@
         if (!best) {
           const maximum = template.orientation === undefined ? Math.max(upright.capacity, sideways ? sideways.capacity : 0)
             : template.orientation % 2 ? (sideways ? sideways.capacity : 0) : upright.capacity;
-          throw localizedError('Those dimensions and quantity do not fit within the {margin} mm margins with 1 px gaps. Maximum: {maximum}.', { margin: marginMm, maximum });
+          throw localizedError(maximum === 0
+            ? 'The item is too large for the page. Reduce its size.'
+            : 'The items do not fit on the page. Reduce their size or quantity.');
         }
         return template.kind === 'cards' ? { ...best, count } : best;
       }
