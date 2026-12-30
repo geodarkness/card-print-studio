@@ -325,7 +325,7 @@
               <div class="brand-heading">
                 <h1>Card Print Studio</h1>
                 <!-- Increment the version whenever this file changes. First number: 0 or greater; second and third: 1-10. -->
-                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.1</span></span>
+                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.2</span></span>
                 <span id="update-status" class="update-status" role="status" aria-live="polite">
                   <span id="update-symbol" aria-hidden="true"></span><span id="update-description" class="sr-only"></span>
                 </span>
@@ -956,6 +956,14 @@
         'Rotate front images on page {page} 90°': 'Περιστροφή μπροστινών εικόνων της σελίδας {page} κατά 90°',
         'Rotate back images on page {page} 90°': 'Περιστροφή πίσω εικόνων της σελίδας {page} κατά 90°',
         'Version': 'Έκδοση',
+        '(Latest)': '(Πιο πρόσφατη)',
+        'Update available: {version}. Save your project and reload.': 'Διαθέσιμη ενημέρωση: {version}. Αποθήκευσε το έργο σου και ανανέωσε τη σελίδα.',
+        'Version check incomplete.': 'Ο έλεγχος έκδοσης δεν ολοκληρώθηκε.',
+        'This page is newer than the website.': 'Αυτή η σελίδα είναι νεότερη από την ιστοσελίδα.',
+        'Unable to check for updates. Check your connection or try again later.': 'Δεν ήταν δυνατός ο έλεγχος ενημερώσεων. Έλεγξε τη σύνδεσή σου ή δοκίμασε αργότερα.',
+        'Updates cannot be checked in a local file.': 'Δεν γίνεται έλεγχος ενημερώσεων σε τοπικό αρχείο.',
+        'Updates cannot be checked on this page.': 'Δεν γίνεται έλεγχος ενημερώσεων σε αυτή τη σελίδα.',
+        'Updates cannot be checked in this browser.': 'Δεν γίνεται έλεγχος ενημερώσεων σε αυτό το πρόγραμμα περιήγησης.',
         'Checking for updates…': 'Έλεγχος για ενημερώσεις…',
         'Version {version} is available. Save your project and reload.': 'Η έκδοση {version} είναι διαθέσιμη. Αποθήκευσε το έργο σου και ανανέωσε τη σελίδα.',
         'The server version is older than this page.': 'Η έκδοση στον διακομιστή είναι παλαιότερη από αυτήν τη σελίδα.',
@@ -1382,6 +1390,14 @@
         'Rotate front images on page {page} 90°': "Vorderseitenbilder auf Seite {page} um 90\u00b0 drehen",
         'Rotate back images on page {page} 90°': "R\u00fcckseitenbilder auf Seite {page} um 90\u00b0 drehen",
         'Version': "Version",
+        '(Latest)': "(Aktuell)",
+        'Update available: {version}. Save your project and reload.': "Update verf\u00fcgbar: {version}. Speichere dein Projekt und lade die Seite neu.",
+        'Version check incomplete.': "Versionspr\u00fcfung nicht abgeschlossen.",
+        'This page is newer than the website.': "Diese Seite ist neuer als die Website.",
+        'Unable to check for updates. Check your connection or try again later.': "Updates konnten nicht gepr\u00fcft werden. Pr\u00fcfe deine Verbindung oder versuche es sp\u00e4ter erneut.",
+        'Updates cannot be checked in a local file.': "Bei einer lokalen Datei k\u00f6nnen Updates nicht gepr\u00fcft werden.",
+        'Updates cannot be checked on this page.': "Auf dieser Seite k\u00f6nnen Updates nicht gepr\u00fcft werden.",
+        'Updates cannot be checked in this browser.': "In diesem Browser k\u00f6nnen Updates nicht gepr\u00fcft werden.",
         'Checking for updates…': "Suche nach Updates\u2026",
         'Version {version} is available. Save your project and reload.': "Version {version} ist verf\u00fcgbar. Speichere dein Projekt und lade die Seite neu.",
         'The server version is older than this page.': "Die Serverversion ist \u00e4lter als diese Seite.",
@@ -2520,7 +2536,6 @@
       const updateSymbol = document.getElementById('update-symbol');
       const updateDescription = document.getElementById('update-description');
       let updateMessage = 'Checking for updates…';
-      let updateError = null;
       let availableVersion = '';
       let updateCheckRunning = false;
       let nextUpdateCheck = 0;
@@ -2535,7 +2550,20 @@
         const matches = updateMessage === '(latest)' || updateMessage === 'Matches the server version (which may be cached).';
         const publishing = !!pendingGithubVersion && updateMessage === '(latest)';
         const updateAvailable = updateMessage === 'Version {version} is available. Save your project and reload.';
-        const message = t(publishing ? 'A new version is being published.' : updateMessage, { version: availableVersion });
+        const simpleMessages = {
+          '(latest)': '(Latest)',
+          'Matches the server version (which may be cached).': '(Latest)',
+          'Version {version} is available. Save your project and reload.': 'Update available: {version}. Save your project and reload.',
+          'Published version differs from GitHub.': 'Version check incomplete.',
+          'This page is newer than the published version.': 'This page is newer than the website.',
+          'The server version is older than this page.': 'This page is newer than the website.',
+          'Unable to verify the GitHub repository and GitHub Pages.': 'Unable to check for updates. Check your connection or try again later.',
+          'Unable to check for updates.': 'Unable to check for updates. Check your connection or try again later.',
+          'Update checks are unavailable for local files.': 'Updates cannot be checked in a local file.',
+          'Update checks require an HTTP or HTTPS page.': 'Updates cannot be checked on this page.',
+          'Update checks are unavailable while a service worker controls this page.': 'Updates cannot be checked in this browser.'
+        };
+        const message = t(publishing ? 'A new version is being published.' : simpleMessages[updateMessage] || updateMessage, { version: availableVersion });
         const guidance = publishing || updateMessage === 'Published version differs from GitHub.'
           ? t('If the green tick does not appear after 10 minutes, save your project and reload the page.')
           : '';
@@ -2543,8 +2571,7 @@
         updateStatus.dataset.state = matches && !publishing ? 'ok' : 'warning';
         updateSymbol.textContent = matches && !publishing ? '✓' : updateAvailable ? '↻' : '(!)';
         updateDescription.textContent = description;
-        const detail = updateError ? t('Update check failed: {error}', { error: errorMessage(updateError) }) : '';
-        updateStatus.title = [description, detail].filter(Boolean).join(' ');
+        updateStatus.title = description;
       }
 
       function normalizeHelpSearch(text) {
@@ -2646,14 +2673,12 @@
         if (location.protocol !== 'http:' && location.protocol !== 'https:') {
           updateMessage = location.protocol === 'file:' ? 'Update checks are unavailable for local files.'
             : 'Update checks require an HTTP or HTTPS page.';
-          updateError = null;
           renderUpdateStatus();
           scheduleUpdateCheck(60000);
           return;
         }
         if (navigator.serviceWorker?.controller) {
           updateMessage = 'Update checks are unavailable while a service worker controls this page.';
-          updateError = null;
           renderUpdateStatus();
           scheduleUpdateCheck(60000);
           return;
@@ -2671,7 +2696,6 @@
           const serverSource = await response.text();
           if (navigator.serviceWorker?.controller) {
             updateMessage = 'Update checks are unavailable while a service worker controls this page.';
-            updateError = null;
             return;
           }
           const currentText = document.getElementById('app-version-number').textContent.trim();
@@ -2695,7 +2719,6 @@
             }
             if (navigator.serviceWorker?.controller) {
               updateMessage = 'Update checks are unavailable while a service worker controls this page.';
-              updateError = null;
               return;
             }
             const githubDifference = compareAppVersions(githubVersion, server.version);
@@ -2719,11 +2742,10 @@
               : serverDifference < 0 ? 'The server version is older than this page.'
               : 'Matches the server version (which may be cached).';
           }
-          updateError = null;
         } catch (reason) {
           updateMessage = officialUpdateSite ? 'Unable to verify the GitHub repository and GitHub Pages.'
             : 'Unable to check for updates.';
-          updateError = reason instanceof Error ? reason : new Error(String(reason));
+          console.error('Update check failed:', reason);
         } finally {
           clearTimeout(timeout);
           updateCheckRunning = false;
