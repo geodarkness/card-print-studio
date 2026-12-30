@@ -208,6 +208,12 @@
     .preview.overview { grid-template-columns: repeat(var(--columns, 1), var(--tile-width, 190px)); justify-content: start; }
     .preview.editor { flex: 0 1 auto; grid-template-columns: max-content; }
     .preview.editor.split-horizontal, .preview.editor.split-vertical { grid-template-columns: repeat(var(--split-page-count), max-content); }
+    #preview [data-role="cut-outline"], #preview [data-role="fold-lines"],
+    #preview [data-role="cut-outline-underlay"], #preview [data-role="fold-lines-underlay"] { vector-effect: non-scaling-stroke; }
+    #preview [data-role="cut-outline"] { stroke-width: calc(1.25px / var(--preview-zoom, 1)); }
+    #preview [data-role="fold-lines"] { stroke-width: calc(1px / var(--preview-zoom, 1)); stroke-dasharray: calc(5px / var(--preview-zoom, 1)) calc(3px / var(--preview-zoom, 1)); }
+    #preview [data-role="cut-outline-underlay"] { stroke-width: calc(3px / var(--preview-zoom, 1)); }
+    #preview [data-role="fold-lines-underlay"] { stroke-width: calc(2.75px / var(--preview-zoom, 1)); stroke-dasharray: calc(5px / var(--preview-zoom, 1)) calc(3px / var(--preview-zoom, 1)); }
     .editor-sheet { text-align: center; }
     .editor-sheet.active .page { outline: 2px solid #56c5f6; }
     .dimension-bar { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; width: fit-content; max-width: 100%; margin: 4px auto; padding: 5px 10px; border: 1px solid #4b6884; border-radius: 7px; background: #1d3046; }
@@ -328,7 +334,7 @@
               <div class="brand-heading">
                 <h1>Card Print Studio</h1>
                 <!-- Increment the version whenever this file changes. First number: 0 or greater; second and third: 1-10. -->
-                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.5</span></span>
+                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.6</span></span>
                 <span id="update-status" class="update-status" role="status" aria-live="polite">
                   <span id="update-symbol" aria-hidden="true"></span><span id="update-description" class="sr-only"></span>
                 </span>
@@ -2189,13 +2195,6 @@
           }
 
           if (options.guides === true) {
-            svg.appendChild(makeElement('path', {
-              d: geometry.outline,
-              fill: 'none',
-              stroke: '#000',
-              'stroke-width': 0.3,
-              'data-role': 'cut-outline'
-            }));
             const folds = Array.isArray(geometry.folds) ? geometry.folds : [];
             const foldPath = folds.map((fold, index) => {
               if (!fold || typeof fold !== 'object') throw new TypeError(`geometry.folds[${index}] must be a line`);
@@ -2203,11 +2202,21 @@
               return `M ${fold.x1} ${fold.y1} L ${fold.x2} ${fold.y2}`;
             }).join(' ');
             svg.appendChild(makeElement('path', {
-              d: foldPath,
-              fill: 'none',
-              stroke: '#000',
-              'stroke-width': 0.2,
-              'stroke-dasharray': '2 1',
+              d: geometry.outline, fill: 'none', stroke: '#fff',
+              'stroke-width': 1, 'data-role': 'cut-outline-underlay'
+            }));
+            svg.appendChild(makeElement('path', {
+              d: foldPath, fill: 'none', stroke: '#fff',
+              'stroke-width': 0.9, 'stroke-dasharray': '2 1',
+              'data-role': 'fold-lines-underlay'
+            }));
+            svg.appendChild(makeElement('path', {
+              d: geometry.outline, fill: 'none', stroke: '#000',
+              'stroke-width': 0.45, 'data-role': 'cut-outline'
+            }));
+            svg.appendChild(makeElement('path', {
+              d: foldPath, fill: 'none', stroke: '#000',
+              'stroke-width': 0.35, 'stroke-dasharray': '2 1',
               'data-role': 'fold-lines'
             }));
           }
