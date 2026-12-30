@@ -77,10 +77,14 @@
     .help-search input { width: 100%; min-height: 36px; padding: 6px 8px; border: 1px solid #4b6884; border-radius: 6px; font: inherit; }
     .help-dialog-body { padding: 12px 22px 18px; line-height: 1.5; }
     .help-dialog-body > p, #help-intro { color: #bdd0e2; }
+    .help-dialog details { border-bottom: 1px solid #4b6884; }
+    .help-dialog summary { cursor: pointer; padding: 10px 0; color: #edf5ff; }
+    .help-dialog summary:focus-visible { outline: 3px solid #ff7b78; outline-offset: 2px; }
+    .help-dialog summary::marker { color: #56c5f6; }
     .help-dialog ul { margin: 4px 0 14px; padding-left: 22px; color: #bdd0e2; }
     .help-dialog li { padding-left: 4px; margin-bottom: 4px; }
     .help-dialog li::marker { color: #56c5f6; font-weight: 700; }
-    .help-dialog h3 { margin: 14px 0 3px; font-size: 14px; }
+    .help-dialog h3 { display: inline; margin: 0; font-size: 14px; }
     #help-toggle[aria-expanded="true"], #jpg-options-toggle[aria-expanded="true"] { border-color: #56c5f6; }
     .language-controls { display: flex; gap: 4px; }
     .language-controls button { display: grid; place-items: center; min-height: 32px; padding: 5px 7px; }
@@ -371,7 +375,7 @@
           </select>
         </label>
         <button id="download-jpg" type="button" disabled>Download JPG</button>
-        <span>Images are named by group, page number, and side; back pages omit the page number unless the front page has multiple groups, in which case both sides use Combined-page-side names. Multiple images download as a ZIP file.</span>
+        <span>Images are named by paper size, group, page number, and side; back pages omit the page number unless the front page has multiple groups, in which case both sides use paper size-Combined-page-side names. Multiple images download as a ZIP file.</span>
       </div>
       <p id="error" class="error" role="alert"></p>
     </section>
@@ -481,7 +485,7 @@
       <div id="print-front-pages" class="print-side"></div>
       <div id="print-back-pages" class="print-side"></div>
     </div>
-    <dialog id="help-panel" class="help-dialog" aria-labelledby="help-title" aria-describedby="help-intro">
+    <dialog id="help-panel" class="help-dialog" aria-labelledby="help-title">
       <div class="help-dialog-header">
         <h2 id="help-title">Step-by-step guide</h2>
         <form method="dialog"><button type="submit">Close</button></form>
@@ -492,19 +496,20 @@
       <div class="help-dialog-body">
         <p id="help-search-empty" role="status" hidden>No matching instructions found.</p>
         <div id="help-content">
+        <details>
+        <summary><h3>How do I start?</h3></summary>
         <p id="help-intro" data-topics="board">Create and print cards, tokens, boards or custom shapes on paper sheets.</p>
         <ul>
           <li>The red dot marks a suggested next step.</li>
           <li>If an update is available, save your project before reloading.</li>
-        </ul>
-        <h3>How do I start?</h3>
-        <ul>
           <li data-topics="board resize">Select New components. Choose the paper and, under Template, what you want to make: cards, tokens, a board or a custom shape. Set the size before adding images.</li>
           <li data-topics="board">Set how many tokens, boards or custom shapes you want per page using Number per page before adding images. For cards, the number is calculated automatically.</li>
           <li>To use different paper or template settings, select New components again.</li>
           <li>For a custom shape, select Custom shape and upload a PNG shape with a transparent background.</li>
         </ul>
-        <h3 data-search="ανεβάσω ανέβασμα ανεβάζω βάζω βάλω upload">How do I add images?</h3>
+        </details>
+        <details>
+        <summary><h3 data-search="ανεβάσω ανέβασμα ανεβάζω βάζω βάλω upload">How do I add images?</h3></summary>
         <ul>
           <li>Select Add front images and choose your images. When asked, enter a group name, such as Animals or Symbols. Images in the same group can share a back image.</li>
           <li>To add images to an existing group, use the same group name and page settings.</li>
@@ -513,7 +518,9 @@
           <li>To add images with the same settings, select Back to all pages if a page is open. Then select Add more to this layout above the pages.</li>
           <li>Select Add new page to start with an empty page using the current settings.</li>
         </ul>
-        <h3>How do I open and edit pages?</h3>
+        </details>
+        <details>
+        <summary><h3>How do I open and edit pages?</h3></summary>
         <ul>
           <li>When you can see all pages, select a page to open it. Use Previous page and Next page to move between pages, or Back to all pages to return.</li>
           <li>Select a position on an open page to add, replace, remove or rotate its image.</li>
@@ -522,20 +529,26 @@
           <li data-topics="board resize" data-search="αυξήσω μειώσω αλλαγή μεγέθους κάρτας μάρκας enlarge resize">Open a page and drag one of the arrows at the corners to change the size. Pages with the same settings also change. For a split board, only that board changes. The sizes are shown above the page.</li>
           <li data-topics="resize">Images may be cropped to fill their positions. For cards, use Card zoom or select a card to adjust its image.</li>
         </ul>
-        <h3 data-topics="board split">How do I split a board?</h3>
+        </details>
+        <details>
+        <summary><h3 data-topics="board split">How do I split a board?</h3></summary>
         <ul>
           <li data-topics="resize">Before adding an image, choose Boards under Template. Leave Number per page at 1 and keep the width and height filled in automatically. Do not rotate the template or page.</li>
           <li data-topics="resize">If asked, enter how wide and tall you want the board image to be when printed.</li>
           <li data-topics="resize">If the image is larger than the paper, choose Fit on one page or Split across pages. To split it, position the image and select Apply split.</li>
           <li>Both sheets are shown when editing a split board. Use Position split board to adjust it later. Trim the margins before joining the printed sheets.</li>
         </ul>
-        <h3 data-search="ανεβάσω ανέβασμα ανεβάζω βάζω βάλω upload">How do I add back images?</h3>
+        </details>
+        <details>
+        <summary><h3 data-search="ανεβάσω ανέβασμα ανεβάζω βάζω βάλω upload">How do I add back images?</h3></summary>
         <ul>
           <li>Select Back view, choose a group if needed, then select Choose back for group. The image is used for that group on all pages.</li>
           <li>To change one back, open its page, select its position and choose another image. Select Use group back to return to the group's image.</li>
           <li>You can also add a back to an empty position. Adding a front image there later replaces that back with the new front's group back.</li>
         </ul>
-        <h3 data-search="τυπώσω τύπωμα εκτύπωση κάρτες μάρκες cards tokens">How do I print or download pages?</h3>
+        </details>
+        <details>
+        <summary><h3 data-search="τυπώσω τύπωμα εκτύπωση κάρτες μάρκες cards tokens">How do I print or download pages?</h3></summary>
         <ul>
           <li>Use Print front pages or Print back pages to print all pages. To print one page, open it and use its print buttons. Fronts and backs print separately.</li>
           <li>In the print window, choose the matching paper size, 100% scale and no margins. You can also choose Save as PDF.</li>
@@ -544,16 +557,21 @@
           <li>When printing backs, you can choose back images for empty positions without changing your project.</li>
           <li data-topics="board download">Select JPG / PNG Download to save pages as images. Choose the format, pages and sides, then select Download. Multiple images are saved in a ZIP file.</li>
         </ul>
-        <h3>How do I save or open a project?</h3>
+        </details>
+        <details>
+        <summary><h3>How do I save or open a project?</h3></summary>
         <ul>
           <li data-topics="download">Projects are not saved automatically. Select Save project to download a file with your images, pages and settings.</li>
           <li>Select Open project to continue a saved project. This replaces your current work, so save it first if you want to keep it.</li>
           <li>A project saved in a newer version may not open in an older version.</li>
         </ul>
-        <h3>How do I start over?</h3>
+        </details>
+        <details>
+        <summary><h3>How do I start over?</h3></summary>
         <ul>
           <li>Select Clear project to remove the pages and images from your work. The original files on your computer are not deleted.</li>
         </ul>
+        </details>
         </div>
       </div>
     </dialog>
@@ -806,7 +824,7 @@
         'Both sides': 'Και οι δύο όψεις',
         'Download JPG': 'Λήψη JPG',
         'Download PNG': 'Λήψη PNG',
-        'Images are named by group, page number, and side; back pages omit the page number unless the front page has multiple groups, in which case both sides use Combined-page-side names. Multiple images download as a ZIP file.': 'Τα ονόματα των εικόνων περιλαμβάνουν ομάδα, αριθμό σελίδας και όψη· οι πίσω όψεις δεν έχουν αριθμό σελίδας, εκτός αν η μπροστινή σελίδα έχει πολλές ομάδες, οπότε και οι δύο όψεις ονομάζονται Combined-σελίδα-όψη. Πολλές εικόνες λαμβάνονται ως αρχείο ZIP.',
+        'Images are named by paper size, group, page number, and side; back pages omit the page number unless the front page has multiple groups, in which case both sides use paper size-Combined-page-side names. Multiple images download as a ZIP file.': 'Τα ονόματα των εικόνων περιλαμβάνουν μέγεθος χαρτιού, ομάδα, αριθμό σελίδας και όψη· οι πίσω όψεις δεν έχουν αριθμό σελίδας, εκτός αν η μπροστινή σελίδα έχει πολλές ομάδες, οπότε και οι δύο όψεις ονομάζονται μέγεθος χαρτιού-Combined-σελίδα-όψη. Πολλές εικόνες λαμβάνονται ως αρχείο ZIP.',
         'Add front images and name their group. In Back view, choose the group and upload its back. To start the next image group on a fresh page, select Add new page before adding its images.': 'Πρόσθεσε μπροστινές εικόνες και ονόμασε την ομάδα τους. Στην πίσω όψη, επίλεξε την ομάδα και ανέβασε την πίσω εικόνα της. Για να ξεκινήσεις την επόμενη ομάδα εικόνων σε νέα σελίδα, επίλεξε «Νέα σελίδα» πριν προσθέσεις τις εικόνες της.',
         'Add a new first page for the next group of images': 'Πρόσθεσε μια νέα πρώτη σελίδα για την επόμενη ομάδα εικόνων',
         'Print settings: match the paper size, use 100% scale and no margins.': 'Ρυθμίσεις εκτύπωσης: επίλεξε το αντίστοιχο μέγεθος χαρτιού, κλίμακα 100% και χωρίς περιθώρια.',
@@ -2055,24 +2073,23 @@
           const availableTopics = topics.split(' ');
           return terms.every(term => term.topic ? availableTopics.includes(term.topic) : normalized.includes(term.text));
         };
-        helpIntro.hidden = !matches(helpSearchText.get(helpIntro), helpIntro.dataset.topics);
-        let visible = helpIntro.hidden ? 0 : 1;
-        for (const list of helpContent.querySelectorAll('ul')) {
-          const previous = list.previousElementSibling;
-          const heading = previous?.tagName === 'H3' ? previous : null;
-          const context = heading ? helpSearchText.get(heading) : '';
-          const headingTopics = heading?.dataset.topics || '';
+        let visible = 0;
+        for (const section of helpContent.querySelectorAll('details')) {
+          const heading = section.querySelector('h3');
+          const list = section.querySelector('ul');
+          const context = helpSearchText.get(heading);
+          const headingTopics = heading.dataset.topics || '';
           let listVisible = false;
           for (const item of list.querySelectorAll('li')) {
             item.hidden = !matches(`${context} ${helpSearchText.get(item)}`,
               `${headingTopics} ${item.dataset.topics || ''}`);
-            if (!item.hidden) {
-              listVisible = true;
-              visible++;
-            }
+            if (!item.hidden) listVisible = true;
           }
           list.hidden = !listVisible;
-          if (heading) heading.hidden = !listVisible;
+          const intro = section.contains(helpIntro);
+          if (intro) helpIntro.hidden = !matches(`${context} ${helpSearchText.get(helpIntro)}`, `${headingTopics} ${helpIntro.dataset.topics || ''}`);
+          section.hidden = !listVisible && (!intro || helpIntro.hidden);
+          if (!section.hidden) visible++;
         }
         helpSearchEmpty.hidden = !query || visible > 0;
       }
@@ -2252,6 +2269,7 @@
       helpPanel.addEventListener('close', () => {
         helpSearch.value = '';
         filterHelp();
+        for (const section of helpContent.querySelectorAll('details')) section.open = false;
         helpButton.setAttribute('aria-expanded', 'false');
       });
 
@@ -3432,7 +3450,7 @@
         const sheet = sheets[pageIndex];
         const frontGroups = new Set(sheet.slots.map(card => card?.group?.name).filter(Boolean));
         const sideName = pageSide === 'front' ? 'Front' : 'Back';
-        if (frontGroups.size > 1) return `Combined-${pageIndex + 1}-${sideName}.${format}`;
+        if (frontGroups.size > 1) return `${sheet.paperSize} Combined-${pageIndex + 1}-${sideName}.${format}`;
         const groupsOnPage = [...new Set(sheet.slots.map((card, position) => {
           const displayed = pageSide === 'back' ? backSlot(sheet, position) : card;
           return displayed?.group?.name;
@@ -3444,7 +3462,7 @@
           .replace(/[. ]+$/g, '')
           .trim() || 'ungrouped';
         const pageNumber = pageSide === 'front' ? `-${pageIndex + 1}` : '';
-        return `${safeGroupName}${pageNumber}-${sideName}.${format}`;
+        return `${sheet.paperSize} ${safeGroupName}${pageNumber}-${sideName}.${format}`;
       }
 
       async function makeProjectFile() {
