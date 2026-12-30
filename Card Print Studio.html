@@ -91,6 +91,7 @@
     .language-controls button[aria-pressed="true"] { border-color: #56c5f6; background: #304c68; }
     .language-controls svg { display: block; width: 22px; height: 15px; }
     .error { color: #ff7b78; white-space: pre-line; }
+    #template-error { color: #ffb1a8; }
     .template-notice { color: #ffd688; font-size: 12px; }
     .workspace { max-width: 1600px; margin: auto; padding: 0 12px 12px; }
     .editor-controls { padding: 8px; background: #1d3046; border: 1px solid #4b6884; border-radius: 9px; }
@@ -434,8 +435,8 @@
           </label>
           <label id="card-size-field">Card size
             <select id="card-size-preset">
-              <option value="poker">Poker (63.5 × 88.9 mm)</option>
-              <option value="bridge">Bridge (57.15 × 88.9 mm)</option>
+              <option value="poker">Poker (approximately 63.5 × 89 mm)</option>
+              <option value="bridge">Bridge (approximately 57 × 89 mm)</option>
               <option value="mini">Mini (44 × 63 mm)</option>
               <option value="tarot">Tarot (70 × 120 mm)</option>
               <option value="custom">Custom</option>
@@ -449,10 +450,10 @@
             <input id="diameter" type="number" min="0.01" step="any">
           </label>
           <label id="width-field">Width (mm)
-            <input id="board-width" type="number" min="0.01" step="any">
+            <input id="board-width" type="number" min="0.5" step="0.5">
           </label>
           <label id="height-field">Height (mm)
-            <input id="board-height" type="number" min="0.01" step="any">
+            <input id="board-height" type="number" min="0.5" step="0.5">
           </label>
           <label id="size-lock-field" class="size-lock"><input id="lock-card-size" type="checkbox" checked> Keep proportions</label>
           <label id="count-field" hidden>Number per page
@@ -503,6 +504,7 @@
           <li>The red dot marks a suggested next step.</li>
           <li>If an update is available, save your project before reloading.</li>
           <li data-topics="board resize">Select New components. Choose the paper and, under Template, what you want to make: cards, tokens, a board or a custom shape. Set the size before adding images.</li>
+          <li>Width and height use 0.5 mm increments. Card presets and locked proportions are approximate.</li>
           <li data-topics="board">Set how many tokens, boards or custom shapes you want per page using Number per page before adding images.</li>
           <li>To use different paper or template settings, select New components again.</li>
           <li>For a custom shape, select Custom shape and upload a PNG shape with a transparent background.</li>
@@ -899,6 +901,7 @@
         'Choose A5, A4, A3 or A2 paper for the open page. Mixed paper sizes print in separate jobs.': 'Επίλεξε χαρτί Α5, Α4, Α3 ή Α2 για την ανοιχτή σελίδα. Τα διαφορετικά μεγέθη εκτυπώνονται χωριστά.',
         'Open a page and choose Cards, Circular tokens, Boards or Custom shape under Template.': 'Άνοιξε μια σελίδα και επίλεξε Κάρτες, Στρογγυλές μάρκες, Ταμπλό ή Προσαρμοσμένο σχήμα στο πεδίο «Πρότυπο».',
         'For cards, choose a standard size or enter custom dimensions for the open page.': 'Για κάρτες, επίλεξε ένα τυπικό μέγεθος ή εισήγαγε διαστάσεις για την ανοιχτή σελίδα.',
+        'Width and height use 0.5 mm increments. Card presets and locked proportions are approximate.': 'Το πλάτος και το ύψος αλλάζουν ανά 0,5 mm. Τα πρότυπα καρτών και οι κλειδωμένες αναλογίες είναι κατά προσέγγιση.',
         'In the all-pages view, use ↻ 90° below a page to rotate all images on the current side. Backs follow the front rotation and can also be adjusted separately.': 'Στην προβολή όλων των σελίδων, χρησιμοποίησε το ↻ 90° κάτω από μια σελίδα για να περιστρέψεις όλες τις εικόνες της τρέχουσας όψης. Οι πίσω εικόνες ακολουθούν την περιστροφή των μπροστινών και μπορούν επίσης να ρυθμιστούν χωριστά.',
         'Rotate front images on page {page} 90°': 'Περιστροφή μπροστινών εικόνων της σελίδας {page} κατά 90°',
         'Rotate back images on page {page} 90°': 'Περιστροφή πίσω εικόνων της σελίδας {page} κατά 90°',
@@ -938,8 +941,8 @@
         'Unable to position the board: {error}': 'Δεν ήταν δυνατή η τοποθέτηση του ταμπλό: {error}',
         'Remove the split board image before replacing it.': 'Αφαίρεσε την εικόνα του χωρισμένου ταμπλό πριν την αντικαταστήσεις.',
         'Choose between 1 and 1000 boards per page.': 'Επίλεξε από 1 έως 1000 ταμπλό ανά σελίδα.',
-        'Boards are too small for whole millimetres. Reduce the quantity or adjust the proportions.': 'Τα ταμπλό είναι πολύ μικρά για ακέραια χιλιοστά. Μείωσε την ποσότητα ή άλλαξε τις αναλογίες.',
-        'Enter board dimensions as whole millimetres.': 'Εισήγαγε τις διαστάσεις των ταμπλό σε ακέραια χιλιοστά.',
+        'Boards are too small for 0.5 mm increments. Reduce the quantity or adjust the proportions.': 'Τα ταμπλό είναι πολύ μικρά για βήματα 0,5 mm. Μείωσε την ποσότητα ή άλλαξε τις αναλογίες.',
+        'Enter width and height in 0.5 mm increments.': 'Εισήγαγε πλάτος και ύψος σε βήματα 0,5 mm.',
         'Fill template': 'Γέμισμα προτύπου',
         'Fill template is available only when the page has no images.': 'Το γέμισμα προτύπου είναι διαθέσιμο μόνο όταν η σελίδα δεν έχει εικόνες.',
         'Rotate template is available only when the page has no images.': 'Η περιστροφή προτύπου είναι διαθέσιμη μόνο όταν η σελίδα δεν έχει εικόνες.',
@@ -1019,8 +1022,8 @@
         'No group backs available': 'Δεν υπάρχουν πίσω εικόνες ομάδων',
         'Template': 'Πρότυπο',
         'Card size': 'Μέγεθος κάρτας',
-        'Poker (63.5 × 88.9 mm)': 'Πόκερ (63.5 × 88.9 mm)',
-        'Bridge (57.15 × 88.9 mm)': 'Μπριτζ (57.15 × 88.9 mm)',
+        'Poker (approximately 63.5 × 89 mm)': 'Πόκερ (περίπου 63,5 × 89 mm)',
+        'Bridge (approximately 57 × 89 mm)': 'Μπριτζ (περίπου 57 × 89 mm)',
         'Mini (44 × 63 mm)': 'Μίνι (44 × 63 mm)',
         'Tarot (70 × 120 mm)': 'Ταρώ (70 × 120 mm)',
         'Custom': 'Προσαρμοσμένο',
@@ -1335,7 +1338,7 @@
       const cardLayoutSummary = document.getElementById('card-layout-summary');
       const templateNotice = document.getElementById('template-notice');
       const defaults = {
-        cards: { kind: 'cards', width: 64.9, height: 89.9, count: 9 },
+        cards: { kind: 'cards', width: 65, height: 90, count: 9 },
         tokens: { kind: 'tokens', width: 25, height: 25, count: 24 },
         boards: { kind: 'boards', width: 100, height: 150, count: 1 },
         shapes: { kind: 'shapes', width: 50, height: 50, count: 6, mask: null }
@@ -1347,14 +1350,16 @@
         A2: { width: 420, height: 594 }
       };
       const cardSizes = {
-        poker: { width: 63.5, height: 88.9 },
-        bridge: { width: 57.15, height: 88.9 },
+        poker: { width: 63.5, height: 89 },
+        bridge: { width: 57, height: 89 },
         mini: { width: 44, height: 63 },
         tarot: { width: 70, height: 120 }
       };
       const names = { cards: 'Cards', tokens: 'Tokens', boards: 'Boards', shapes: 'Custom shape' };
       const gapMm = 25.4 / 96;
       const marginMm = 7;
+      const roundDimension = value => Math.max(0.5, Math.round(value * 2) / 2);
+      const formatDimension = value => Number.isInteger(value * 2) ? value.toFixed(1) : String(value);
       const makeSheet = (template, paperSize = 'A4', source = null) => {
         const count = template.kind === 'cards' ? getLayout(template, paperSize).count : template.count;
         return {
@@ -1794,7 +1799,7 @@
 
       function applyResize(state, requestedScale) {
         const { sheet, corner } = state;
-        const increment = sheet.template.kind === 'boards' && !state.tile ? 1 : .01;
+        const increment = sheet.template.kind === 'tokens' || state.tile ? .01 : .5;
         const minimumSide = Math.min(1, state.width, state.height);
         const minScale = Math.min(state.maxScale, Math.max(minimumSide / state.width, minimumSide / state.height));
         const scale = Math.max(minScale, Math.min(state.maxScale, requestedScale));
@@ -1807,7 +1812,7 @@
             card.boardTile = { ...card.boardTile, x: Math.max(0, x), y: Math.max(0, y), width, height };
           }
         } else {
-          const roundDown = value => Number(Math.max(increment, Math.floor(value / increment + 1e-8) * increment).toFixed(increment === 1 ? 0 : 2));
+          const roundDown = value => Number(Math.max(increment, Math.floor(value / increment + 1e-8) * increment).toFixed(increment === .5 ? 1 : 2));
           const physicalWidth = roundDown((sheet.template.kind === 'boards' ? state.height * state.ratio : state.width) * scale);
           const physicalHeight = roundDown(state.height * scale);
           const sideways = state.layout.rotationTurns % 2;
@@ -1950,8 +1955,8 @@
         paperSizeInput.value = sheets[activePage].paperSize;
         templateKind.value = template.kind;
         diameter.value = template.kind === 'tokens' ? template.width : defaults.tokens.width;
-        boardWidth.value = template.kind === 'tokens' ? defaults.boards.width : template.width;
-        boardHeight.value = template.kind === 'tokens' ? defaults.boards.height : template.height;
+        boardWidth.value = formatDimension(template.kind === 'tokens' ? defaults.boards.width : template.width);
+        boardHeight.value = formatDimension(template.kind === 'tokens' ? defaults.boards.height : template.height);
         updateCardSizePreset();
         if (template.kind === 'cards' || template.kind === 'shapes') sizeAspectRatio = template.width / template.height;
         shapeMask = template.kind === 'shapes' ? template.mask : null;
@@ -3947,12 +3952,12 @@
         const current = sheets[activePage].template;
         const template = current.kind === templateKind.value ? current : defaults[templateKind.value];
         diameter.value = template.kind === 'tokens' ? template.width : defaults.tokens.width;
-        boardWidth.value = template.kind === 'tokens' ? defaults.boards.width : template.width;
-        boardHeight.value = template.kind === 'tokens' ? defaults.boards.height : template.height;
+        boardWidth.value = formatDimension(template.kind === 'tokens' ? defaults.boards.width : template.width);
+        boardHeight.value = formatDimension(template.kind === 'tokens' ? defaults.boards.height : template.height);
         if (template.kind === 'boards' && current.kind !== 'boards') {
           const paper = paperSizes[paperSizeInput.value];
-          boardWidth.value = paper.width - 2 * marginMm;
-          boardHeight.value = paper.height - 2 * marginMm;
+          boardWidth.value = formatDimension(paper.width - 2 * marginMm);
+          boardHeight.value = formatDimension(paper.height - 2 * marginMm);
         }
         updateCardSizePreset();
         if (template.kind === 'cards' || template.kind === 'shapes') sizeAspectRatio = template.width / template.height;
@@ -3967,8 +3972,8 @@
       cardSizePreset.addEventListener('change', () => {
         const size = cardSizes[cardSizePreset.value];
         if (!size) return;
-        boardWidth.value = size.width;
-        boardHeight.value = size.height;
+        boardWidth.value = formatDimension(size.width);
+        boardHeight.value = formatDimension(size.height);
         sizeAspectRatio = size.width / size.height;
         templateDirty = true;
         moveOverflowButton.hidden = true;
@@ -3994,13 +3999,13 @@
               || boardWidth.valueAsNumber / boardHeight.valueAsNumber;
             const ratio = turns % 2 ? 1 / originalRatio : originalRatio;
             const size = fitBoardsToPaper(templateCount.valueAsNumber, ratio, paperSizeInput.value);
-            const width = Math.floor((turns % 2 ? size.height : size.width) + 1e-8);
-            const height = Math.floor((turns % 2 ? size.width : size.height) + 1e-8);
+            const width = Math.floor((turns % 2 ? size.height : size.width) * 2 + 1e-8) / 2;
+            const height = Math.floor((turns % 2 ? size.width : size.height) * 2 + 1e-8) / 2;
             if (width <= 0 || height <= 0) {
-              throw localizedError('Boards are too small for whole millimetres. Reduce the quantity or adjust the proportions.');
+              throw localizedError('Boards are too small for 0.5 mm increments. Reduce the quantity or adjust the proportions.');
             }
-            boardWidth.value = width;
-            boardHeight.value = height;
+            boardWidth.value = formatDimension(width);
+            boardHeight.value = formatDimension(height);
             pendingBoardRatio = originalRatio;
             boardsAutoFit = true;
             templateDirty = true;
@@ -4017,6 +4022,16 @@
       });
       for (const field of [boardWidth, boardHeight]) {
         field.addEventListener('input', () => {
+          const value = field.valueAsNumber;
+          const other = field === boardWidth ? boardHeight : boardWidth;
+          if (Number.isFinite(value) && value > 0 && Number.isInteger(value * 2)) {
+            if ((templateKind.value === 'cards' || templateKind.value === 'shapes') && lockCardSize.checked) {
+              const adjusted = field === boardWidth ? value / sizeAspectRatio : value * sizeAspectRatio;
+              other.value = formatDimension(roundDimension(adjusted));
+            } else if (Number.isFinite(other.valueAsNumber) && other.valueAsNumber > 0) {
+              other.value = formatDimension(roundDimension(other.valueAsNumber));
+            }
+          }
           if (templateKind.value !== 'cards' && templateKind.value !== 'shapes') {
             if (templateKind.value === 'boards') {
               boardRatios.delete(sheets[activePage]);
@@ -4026,16 +4041,17 @@
             applyTemplate(false, true);
             return;
           }
-          const value = field.valueAsNumber;
-          if (lockCardSize.checked && Number.isFinite(value) && value > 0) {
-            const other = field === boardWidth ? boardHeight : boardWidth;
-            const adjusted = field === boardWidth ? value / sizeAspectRatio : value * sizeAspectRatio;
-            other.value = String(Math.round(adjusted * 1000) / 1000);
-          }
           if (templateKind.value === 'cards') updateCardSizePreset();
           templateDirty = true;
           moveOverflowButton.hidden = true;
           applyTemplate(false, true);
+        });
+        field.addEventListener('change', () => {
+          const value = field.valueAsNumber;
+          if (!Number.isFinite(value) || value <= 0) return;
+          const rounded = roundDimension(value);
+          field.value = formatDimension(rounded);
+          if (rounded !== value) field.dispatchEvent(new Event('input', { bubbles: true }));
         });
       }
       lockCardSize.addEventListener('change', () => {
@@ -4084,9 +4100,9 @@
           throw localizedError('Choose between 1 and 1000 boards per page.');
         }
         const current = sheets[activePage].template;
-        if (kind === 'boards' && (!Number.isInteger(template.width) || !Number.isInteger(template.height))
-          && !(current.kind === 'boards' && template.width === current.width && template.height === current.height)) {
-          throw localizedError('Enter board dimensions as whole millimetres.');
+        if (kind !== 'tokens' && (!Number.isInteger(template.width * 2) || !Number.isInteger(template.height * 2))
+          && !(current.kind === kind && template.width === current.width && template.height === current.height)) {
+          throw localizedError('Enter width and height in 0.5 mm increments.');
         }
         if (current.kind === kind && current.orientation !== undefined) template.orientation = current.orientation;
         if (kind !== 'cards') template.count = Number(templateCount.value);
@@ -4221,7 +4237,9 @@
             sizeAspectRatio = shapeMask.width / shapeMask.height;
             const width = boardWidth.valueAsNumber;
             if (Number.isFinite(width) && width > 0) {
-              boardHeight.value = String(Math.round(width / sizeAspectRatio * 1000) / 1000);
+              const roundedWidth = roundDimension(width);
+              boardWidth.value = formatDimension(roundedWidth);
+              boardHeight.value = formatDimension(roundDimension(roundedWidth / sizeAspectRatio));
             }
           }
           showTemplateFields();
