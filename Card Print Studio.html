@@ -75,6 +75,14 @@
     #front-view[aria-pressed="true"], #back-view[aria-pressed="true"], #all-view[aria-pressed="true"] { background: #285fab; border-color: #285fab; color: white; }
     .help, #status { color: #edf5ff; font-size: 13px; }
     #status { color: #ffd688; margin-bottom: 16px; }
+    #download-spinner { width: 16px; height: 16px; margin-left: 6px; vertical-align: middle; }
+    @media (prefers-reduced-motion: reduce) {
+      #download-spinner { display: none; }
+      #status:has(#download-spinner:not([hidden]))::after {
+        content: ''; display: inline-block; width: 12px; height: 12px; margin-left: 6px;
+        border: 2px solid #ffd688; border-right-color: transparent; border-radius: 50%; vertical-align: middle;
+      }
+    }
     .print-settings { color: #ff8e8d; }
     .help-dialog { width: min(720px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: 85vh; padding: 0; border: 1px solid #4b6884; border-radius: 10px; color: #edf5ff; background: #1d3046; box-shadow: 0 12px 40px #0008; }
     .help-dialog::backdrop { background: #000a; }
@@ -338,7 +346,7 @@
               <div class="brand-heading">
                 <h1>Card Print Studio</h1>
                 <!-- Increment the version whenever this file changes. First number: 0 or greater; second and third: 1-10. -->
-                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.9</span></span>
+                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.10</span></span>
                 <span id="update-status" class="update-status" role="status" aria-live="polite">
                   <span id="update-symbol" aria-hidden="true"></span><span id="update-description" class="sr-only"></span>
                 </span>
@@ -347,7 +355,7 @@
             </div>
           </div>
           <p class="help"><span class="print-settings">Print settings: match the paper size, use 100% scale and no margins.</span></p>
-          <p id="status" role="status" aria-live="polite">No images selected.</p>
+          <p id="status" role="status" aria-live="polite"><span id="status-message">No images selected.</span><img id="download-spinner" alt="" aria-hidden="true" hidden src="data:image/gif;base64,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"></p>
         </div>
         <div class="topbar-actions">
           <div class="buttons">
@@ -2415,7 +2423,8 @@
       const previousArrow = document.getElementById('previous-arrow');
       const nextArrow = document.getElementById('next-arrow');
       const removeButton = document.getElementById('remove');
-      const status = document.getElementById('status');
+      const status = document.getElementById('status-message');
+      const downloadSpinner = document.getElementById('download-spinner');
       const error = document.getElementById('error');
       const preview = document.getElementById('preview');
       const printPages = document.getElementById('print-pages');
@@ -4464,6 +4473,7 @@
           ? t('{count} {images} on {pages} {pageWord}.', { count: imageCount, images: t(imageCount === 1 ? 'image' : 'images'), pages: pageCount, pageWord: t(pageCount === 1 ? 'page' : 'pages') })
           : backOnlyCount ? t('No front images selected.')
           : t('No images selected.');
+        downloadSpinner.hidden = !loading || !['Preparing JPG download…', 'Preparing PNG download…'].includes(loadingMessage);
         if (activePage !== null) {
           pageTitle.textContent = t('Page {page} of {total}', { page: activePage + 1, total: sheets.length });
           const layout = getSheetLayout(sheets[activePage]);
