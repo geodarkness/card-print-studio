@@ -325,7 +325,7 @@
               <div class="brand-heading">
                 <h1>Card Print Studio</h1>
                 <!-- Increment the version whenever this file changes. -->
-                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.4.9</span></span>
+                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.4.10</span></span>
                 <span id="update-status" class="update-status" role="status" aria-live="polite">
                   <span id="update-symbol" aria-hidden="true"></span><span id="update-description" class="sr-only"></span>
                 </span>
@@ -954,6 +954,7 @@
         'The server version is older than this page.': 'Η έκδοση στον διακομιστή είναι παλαιότερη από αυτήν τη σελίδα.',
         'Matches the server version (which may be cached).': 'Ίδια έκδοση με τον διακομιστή (ίσως από προσωρινή μνήμη).',
         'A new version is being published.': 'Μια νέα έκδοση δημοσιεύεται.',
+        'If the green tick does not appear after 10 minutes, save your project and reload the page.': 'Αν δεν εμφανιστεί το πράσινο τικ μετά από 10 λεπτά, αποθηκεύστε το έργο σας και ανανεώστε τη σελίδα.',
         '(latest)': '(πιο πρόσφατη)',
         'Published version differs from GitHub.': 'Η δημοσιευμένη έκδοση διαφέρει από το GitHub.',
         'This page is newer than the published version.': 'Αυτή η σελίδα είναι νεότερη από τη δημοσιευμένη έκδοση.',
@@ -2097,7 +2098,11 @@
         const matches = updateMessage === '(latest)' || updateMessage === 'Matches the server version (which may be cached).';
         const publishing = !!pendingGithubVersion && updateMessage === '(latest)';
         const updateAvailable = updateMessage === 'Version {version} is available. Save your project and reload.';
-        const description = t(publishing ? 'A new version is being published.' : updateMessage, { version: availableVersion });
+        const message = t(publishing ? 'A new version is being published.' : updateMessage, { version: availableVersion });
+        const guidance = publishing || updateMessage === 'Published version differs from GitHub.'
+          ? t('If the green tick does not appear after 10 minutes, save your project and reload the page.')
+          : '';
+        const description = [message, guidance].filter(Boolean).join(' ');
         updateStatus.dataset.state = matches && !publishing ? 'ok' : 'warning';
         updateSymbol.textContent = matches && !publishing ? '✓' : updateAvailable ? '↻' : '(!)';
         updateDescription.textContent = description;
