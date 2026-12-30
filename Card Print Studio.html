@@ -7,6 +7,7 @@
   <style>
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
+    html { scrollbar-gutter: stable; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
     :root { --front-card-crop: 3.5mm; --back-card-crop: 3.5mm; }
     body {
@@ -16,7 +17,10 @@
       font: 14px/1.4 system-ui, sans-serif;
     }
     .controls { max-width: 1600px; margin: auto; padding: 14px 16px 4px; }
-    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .topbar-copy { flex: 1 1 360px; min-width: 0; }
+    .topbar-actions { display: flex; flex: 1 1 560px; flex-direction: column; align-items: flex-end; min-width: 0; max-width: 100%; }
+    .topbar-actions .buttons { flex: 0 1 auto; width: 100%; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-mark {
       display: grid;
@@ -31,9 +35,12 @@
       letter-spacing: -.05em;
     }
     h1 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
-    .brand small { color: #bdd0e2; }
+    .brand small { color: #edf5ff; }
     .brand-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-    .app-version { color: #bdd0e2; font-size: 11px; }
+    .app-version { color: #edf5ff; font-size: 11px; }
+    .update-status { font-size: 13px; font-weight: 700; }
+    .update-status[data-state="ok"] { color: #7ee2a3; }
+    .update-status[data-state="warning"] { color: #ffd45a; }
     p { margin: 4px 0; }
     .buttons, .editor-controls { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; align-items: center; }
     .buttons { flex: 1 0 max-content; justify-content: flex-end; gap: 4px; min-width: 0; max-width: 100%; }
@@ -65,9 +72,9 @@
     #back:not(:disabled):hover { background: #ff7b78; }
     .next-step { position: relative; padding-left: 22px !important; }
     .next-step::before { content: ''; position: absolute; left: 7px; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: #ff5162; box-shadow: 0 0 0 2px #ffb1a8; transform: translateY(-50%); }
-    #front-view[aria-pressed="true"], #back-view[aria-pressed="true"] { background: #285fab; border-color: #285fab; color: white; }
-    .help, #status { color: #bdd0e2; font-size: 13px; }
-    #status { color: #ffd688; }
+    #front-view[aria-pressed="true"], #back-view[aria-pressed="true"], #all-view[aria-pressed="true"] { background: #285fab; border-color: #285fab; color: white; }
+    .help, #status { color: #edf5ff; font-size: 13px; }
+    #status { color: #ffd688; margin-bottom: 16px; }
     .print-settings { color: #ff8e8d; }
     .help-dialog { width: min(720px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: 85vh; padding: 0; border: 1px solid #4b6884; border-radius: 10px; color: #edf5ff; background: #1d3046; box-shadow: 0 12px 40px #0008; }
     .help-dialog::backdrop { background: #000a; }
@@ -76,12 +83,12 @@
     .help-search { display: flex; flex: 1 0 100%; flex-direction: column; gap: 4px; }
     .help-search input { width: 100%; min-height: 36px; padding: 6px 8px; border: 1px solid #4b6884; border-radius: 6px; font: inherit; }
     .help-dialog-body { padding: 12px 22px 18px; line-height: 1.5; }
-    .help-dialog-body > p, #help-intro { color: #bdd0e2; }
+    .help-dialog-body > p, #help-intro { color: #edf5ff; }
     .help-dialog details { border-bottom: 1px solid #4b6884; }
     .help-dialog summary { cursor: pointer; padding: 10px 0; color: #edf5ff; }
     .help-dialog summary:focus-visible { outline: 3px solid #ff7b78; outline-offset: 2px; }
     .help-dialog summary::marker { color: #56c5f6; }
-    .help-dialog ul { margin: 4px 0 14px; padding-left: 22px; color: #bdd0e2; }
+    .help-dialog ul { margin: 4px 0 14px; padding-left: 22px; color: #edf5ff; }
     .help-dialog li { padding-left: 4px; margin-bottom: 4px; }
     .help-dialog li::marker { color: #56c5f6; font-weight: 700; }
     .help-dialog h3 { display: inline; margin: 0; font-size: 14px; }
@@ -95,24 +102,25 @@
     .template-notice { color: #ffd688; font-size: 12px; }
     .workspace { max-width: 1600px; margin: auto; padding: 0 12px 12px; }
     .editor-controls { padding: 8px; background: #1d3046; border: 1px solid #4b6884; border-radius: 9px; }
-    .side-controls { width: fit-content; max-width: 100%; flex-direction: column; align-items: flex-start; }
-    .side-controls:has(+ #editor-controls[hidden]) { margin-bottom: 16px; }
-    .side-controls-main { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; }
-    .side-controls:has(+ #editor-controls[hidden]):has(#back-view[aria-pressed="false"]) { background: transparent; border-color: transparent; }
-    .side-controls:has(+ #editor-controls[hidden]):has(#back-view[aria-pressed="false"]) .side-controls-main { position: relative; isolation: isolate; }
-    .side-controls:has(+ #editor-controls[hidden]):has(#back-view[aria-pressed="false"]) .side-controls-main::before { content: ''; position: absolute; inset: -9px; z-index: -1; border: 1px solid #4b6884; border-radius: 9px; background: #1d3046; }
-    .side-controls:has(+ #editor-controls[hidden]) .next-step { padding-left: 0 !important; }
-    .side-controls:has(+ #editor-controls[hidden]) button.next-step, .side-controls:has(+ #editor-controls[hidden]) .upload.next-step { padding-left: 10px !important; }
-    .side-controls:has(+ #editor-controls[hidden]) .next-step::before { top: 0; left: 0; transform: translate(-50%, -50%); }
+    .side-controls { width: fit-content; max-width: 100%; padding: 0; border: 0; background: transparent; flex-direction: column; align-items: flex-start; }
+    .side-controls:has(~ #editor-controls[hidden]) { margin-bottom: 16px; }
+    .side-controls-main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; max-width: 100%; }
+    .side-controls:has(~ #editor-controls[hidden]) .next-step { padding-left: 0 !important; }
+    .side-controls:has(~ #editor-controls[hidden]) button.next-step, .side-controls:has(~ #editor-controls[hidden]) .upload.next-step { padding-left: 10px !important; }
+    .side-controls:has(~ #editor-controls[hidden]) .next-step::before { top: 0; left: 0; transform: translate(-50%, -50%); }
+    .side-view-control, .crop-controls, .back-group-controls { padding: 8px; background: #1d3046; border: 1px solid #4b6884; border-radius: 9px; }
     .back-group-controls { display: flex; flex: 0 0 100%; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
     .side-controls .back-group-controls { flex: 0 1 auto; width: 100%; }
-    .side-toggle { display: flex; flex: 0 0 auto; gap: 6px; }
+    .side-toggle { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: flex-start; gap: 6px; max-width: 100%; }
+    .side-view-control { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
     .side-toggle button { min-width: 95px; }
     .crop-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .crop-controls button { padding: 5px 12px; }
-    .side-controls:has(+ #editor-controls[hidden]) #crop-value { width: 7ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .side-controls:has(~ #editor-controls[hidden]) #crop-value { width: 7ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .template-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; width: 100%; }
-    .template-controls label { display: flex; flex-direction: column; gap: 2px; color: #bdd0e2; font-size: 12px; }
+    .template-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .template-actions:not(:has(> :not([hidden]))) { display: none; }
+    .template-controls label { display: flex; flex-direction: column; gap: 2px; color: #edf5ff; font-size: 12px; }
     .template-controls input, .template-controls select, #group-select, .download-controls select, .group-dialog input, .group-dialog select {
       width: 90px;
       border: 1px solid #4b6884;
@@ -168,15 +176,29 @@
     .board-split-window img { position: absolute; max-width: none; pointer-events: none; }
     #board-split-preview:focus-visible { outline: 3px solid #ff7b78; }
     .project-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
-    .download-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; padding: 8px; border: 1px solid #4b6884; border-radius: 9px; background: #1d3046; font-size: 12px; }
-    .download-controls h2 { flex-basis: 100%; margin: 0; font-size: 13px; }
-    .download-controls label { display: flex; align-items: center; gap: 4px; }
+    .workspace > .project-controls { margin: 4px 4px 0; }
+    .workspace > #error { margin: 0 4px; padding: 6px 0; }
+    .project-file-controls { justify-content: flex-end; }
+    .download-controls { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: min(300px, 100%); margin: 4px 0 8px auto; padding: 8px; border: 1px solid #4b6884; border-radius: 9px; background: #1d3046; font-size: 12px; }
+    .download-controls h2 { margin: 0; font-size: 13px; }
+    .download-controls label { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .download-controls button { align-self: flex-start; }
+    @media (min-width: 900px) {
+      .workspace:has(> .download-controls:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) min(300px, 32%); grid-template-rows: repeat(5, auto) minmax(0, 1fr); column-gap: 12px; align-items: start; }
+      .workspace > .project-controls { grid-column: 1; grid-row: 1; }
+      .workspace > #error { grid-column: 1; grid-row: 2; }
+      .workspace > .side-controls { grid-column: 1; grid-row: 3; }
+      .workspace > #editor-controls { grid-column: 1; grid-row: 4; }
+      .workspace > #dimension-bar { grid-column: 1; grid-row: 5; }
+      .workspace > .preview-shell { grid-column: 1; grid-row: 6; }
+      .workspace > .download-controls { grid-column: 2; grid-row: 1 / 7; margin-top: 4px; }
+    }
     .template-controls .size-lock { flex-direction: row; align-items: center; }
     .template-controls .size-lock input { width: auto; }
     .template-controls label.upload { display: inline-flex; color: #082538; }
     #shape-name { overflow-wrap: anywhere; }
     #page-title { padding: 0 4px; white-space: nowrap; }
-    #selection { color: #bdd0e2; font-size: 12px; overflow-wrap: anywhere; }
+    #selection { color: #edf5ff; font-size: 12px; overflow-wrap: anywhere; }
     .preview-shell { display: flex; align-items: center; justify-content: center; gap: 8px; }
     .page-arrow { flex: 0 0 42px; width: 42px; height: 42px; padding: 0; font-size: 28px; line-height: 1; }
     .preview { display: grid; flex: 1; min-width: 0; justify-content: center; gap: 8px; }
@@ -186,9 +208,10 @@
     .editor-sheet { text-align: center; }
     .editor-sheet.active .page { outline: 2px solid #56c5f6; }
     .dimension-bar { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; width: fit-content; max-width: 100%; margin: 4px auto; padding: 5px 10px; border: 1px solid #4b6884; border-radius: 7px; background: #1d3046; }
-    .dimension-summary { color: #bdd0e2; white-space: nowrap; font-size: 12px; }
+    .dimension-summary { color: #edf5ff; white-space: nowrap; font-size: 12px; }
     .mothergroup-heading { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .sheet-tile { position: relative; text-align: center; }
+    .sheet-side + .sheet-side { margin-top: 8px; }
     .sheet-preview { position: relative; }
     .sheet-tile .open-page {
       position: absolute;
@@ -199,7 +222,7 @@
       border-radius: 0;
     }
     .sheet-tile .open-page:hover, .sheet-tile .open-page:focus-visible { background: transparent; border-color: #56c5f6; }
-    .sheet-caption { height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #bdd0e2; font-size: 12px; font-weight: 600; }
+    .sheet-caption { height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #edf5ff; font-size: 12px; font-weight: 600; }
     .sheet-actions { display: flex; justify-content: center; gap: 4px; margin-top: 3px; }
     .sheet-actions button { padding: 4px 6px; font-size: 11px; }
     .page {
@@ -274,6 +297,7 @@
     .guides line { stroke: #777; stroke-width: .12; }
     .print-pages { display: none; }
     @media print {
+      html { scrollbar-gutter: auto; }
       html, body { margin: 0; padding: 0; background: white; }
       .controls, .workspace, .group-dialog, .help-dialog { display: none; }
       .print-pages { display: block; }
@@ -294,66 +318,96 @@
     <span id="next-step-description" class="sr-only">Suggested next step</span>
     <section class="controls">
       <div class="topbar">
-        <div class="brand">
-          <div class="brand-mark" aria-hidden="true">CP</div>
-          <div>
-            <div class="brand-heading">
-              <h1>Card Print Studio</h1>
-              <!-- Increment the version whenever this file changes. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.4.7</span></span>
-              <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
+        <div class="topbar-copy">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">CPS</div>
+            <div>
+              <div class="brand-heading">
+                <h1>Card Print Studio</h1>
+                <!-- Increment the version whenever this file changes. -->
+                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.4.9</span></span>
+                <span id="update-status" class="update-status" role="status" aria-live="polite">
+                  <span id="update-symbol" aria-hidden="true"></span><span id="update-description" class="sr-only"></span>
+                </span>
+              </div>
+              <small>Cards, tokens and boards</small>
             </div>
-            <small>Cards, tokens and boards</small>
           </div>
+          <p class="help"><span class="print-settings">Print settings: match the paper size, use 100% scale and no margins.</span></p>
+          <p id="status" role="status" aria-live="polite">No images selected.</p>
         </div>
-        <div class="buttons">
-          <label class="upload"><span id="import-label">Add front images</span>
-            <input id="images" type="file" accept="image/*" multiple>
-          </label>
-          <button id="add-page" type="button" aria-label="Add a new page with these component settings" title="Add a new page with these component settings">Add new page</button>
-          <button id="print" type="button" aria-label="Print front pages" title="Print front pages" disabled>Print front pages</button>
-          <button id="print-back" type="button" aria-label="Print back pages" title="Print back pages" disabled>Print back pages</button>
-          <button id="clear" type="button" title="Remove all pages and images" disabled>Clear project</button>
-          <button id="jpg-options-toggle" type="button" aria-expanded="false" aria-controls="jpg-options">JPG / PNG Download</button>
-          <button id="help-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="help-panel">Help</button>
-          <div class="language-controls" role="group" aria-label="Language">
-            <button id="language-en" type="button" aria-label="English" title="English" aria-pressed="true">
-              <svg viewBox="0 0 60 30" aria-hidden="true">
-                <clipPath id="uk-flag"><rect width="60" height="30"/></clipPath>
-                <g clip-path="url(#uk-flag)">
-                  <rect width="60" height="30" fill="#012169"/>
-                  <path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/>
-                  <path d="M0 0L60 30M60 0L0 30" stroke="#c8102e" stroke-width="2"/>
-                  <path d="M30 0V30M0 15H60" stroke="#fff" stroke-width="10"/>
-                  <path d="M30 0V30M0 15H60" stroke="#c8102e" stroke-width="6"/>
-                </g>
-              </svg>
-            </button>
-            <button id="language-el" type="button" aria-label="Ελληνικά" title="Ελληνικά" aria-pressed="false">
-              <svg viewBox="0 0 27 18" aria-hidden="true">
-                <rect width="27" height="18" fill="#0d5eaf"/>
-                <path d="M0 3H27M0 7H27M0 11H27M0 15H27" stroke="#fff" stroke-width="2"/>
-                <rect width="10" height="10" fill="#0d5eaf"/>
-                <path d="M5 0V10M0 5H10" stroke="#fff" stroke-width="2"/>
-              </svg>
-            </button>
+        <div class="topbar-actions">
+          <div class="buttons">
+            <button id="add-page" type="button" aria-label="Add a new page with these component settings" title="Add a new page with these component settings">Add new page</button>
+            <button id="print" type="button" aria-label="Print front pages" title="Print front pages" disabled>Print front pages</button>
+            <button id="print-back" type="button" aria-label="Print back pages" title="Print back pages" disabled>Print back pages</button>
+            <button id="clear" type="button" title="Remove all pages and images" disabled>Clear project</button>
+            <button id="jpg-options-toggle" type="button" aria-expanded="false" aria-controls="jpg-options">JPG / PNG Download</button>
+            <button id="help-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="help-panel">Help</button>
+            <div class="language-controls" role="group" aria-label="Language">
+              <button id="language-en" type="button" aria-label="English" title="English" aria-pressed="true">
+                <svg viewBox="0 0 60 30" aria-hidden="true">
+                  <clipPath id="uk-flag"><rect width="60" height="30"/></clipPath>
+                  <g clip-path="url(#uk-flag)">
+                    <rect width="60" height="30" fill="#012169"/>
+                    <path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/>
+                    <path d="M0 0L60 30M60 0L0 30" stroke="#c8102e" stroke-width="2"/>
+                    <path d="M30 0V30M0 15H60" stroke="#fff" stroke-width="10"/>
+                    <path d="M30 0V30M0 15H60" stroke="#c8102e" stroke-width="6"/>
+                  </g>
+                </svg>
+              </button>
+              <button id="language-el" type="button" aria-label="Ελληνικά" title="Ελληνικά" aria-pressed="false">
+                <svg viewBox="0 0 27 18" aria-hidden="true">
+                  <rect width="27" height="18" fill="#0d5eaf"/>
+                  <path d="M0 3H27M0 7H27M0 11H27M0 15H27" stroke="#fff" stroke-width="2"/>
+                  <rect width="10" height="10" fill="#0d5eaf"/>
+                  <path d="M5 0V10M0 5H10" stroke="#fff" stroke-width="2"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="project-controls project-file-controls" role="group" aria-label="Project files">
+            <button id="save-project" type="button">Save project</button>
+            <label class="upload">Open project
+              <input id="open-project" type="file" accept=".json,application/json">
+            </label>
           </div>
         </div>
       </div>
-      <p class="help">Choose or create components, set the paper size, template and size, then add images and name their group. <span class="print-settings">Print settings: match the paper size, use 100% scale and no margins.</span></p>
-      <p id="status" role="status" aria-live="polite">No images selected.</p>
+    </section>
+    <section class="workspace">
       <div class="project-controls" role="group" aria-label="Components">
-        <label>Components
-          <select id="work-group"><option value="">Choose components</option></select>
-        </label>
         <button id="new-group" type="button">New components</button>
         <span id="group-workflow-status" role="status"></span>
       </div>
-      <div class="project-controls" role="group" aria-label="Project files">
-        <button id="save-project" type="button">Save project</button>
-        <label class="upload">Open project
-          <input id="open-project" type="file" accept=".json,application/json">
-        </label>
+      <p id="error" class="error" role="alert"></p>
+      <div class="editor-controls side-controls" aria-label="Page side">
+        <div class="side-controls-main">
+          <div class="side-toggle">
+            <div class="side-view-control">
+              <button id="front-view" type="button" aria-pressed="true">Front view</button>
+            </div>
+            <div class="side-view-control"><button id="back-view" type="button" aria-pressed="false" disabled>Back view</button></div>
+            <div class="side-view-control"><button id="all-view" type="button" aria-pressed="false" disabled>Show all</button></div>
+          </div>
+          <div class="crop-controls" role="group" aria-label="Card image zoom" hidden>
+            <span>Card zoom</span>
+            <button id="crop-less" type="button" aria-label="Zoom out card images on this side">−</button>
+            <output id="crop-value" aria-live="polite">3.5 mm</output>
+            <button id="crop-more" type="button" aria-label="Zoom in card images on this side">+</button>
+          </div>
+        </div>
+        <div id="back-group-controls" class="back-group-controls" hidden>
+          <label id="group-select-control" hidden>Group
+            <select id="group-select" aria-label="Group for back image"></select>
+          </label>
+          <label id="group-back-control" class="upload" hidden>Choose back for group
+            <input id="group-back" type="file" accept="image/*" disabled>
+          </label>
+          <button id="clear-group-back" type="button" hidden>Remove group back</button>
+          <span id="group-back-name" hidden></span>
+        </div>
       </div>
       <div id="jpg-options" class="download-controls" role="group" aria-labelledby="jpg-options-title" hidden>
         <h2 id="jpg-options-title">JPG / PNG download options</h2>
@@ -371,39 +425,12 @@
         </label>
         <label>Sides
           <select id="jpg-sides">
-            <option value="current">Current side</option>
+            <option value="front">Front side</option>
+            <option value="back">Back side</option>
             <option value="all">Both sides</option>
           </select>
         </label>
         <button id="download-jpg" type="button" disabled>Download JPG</button>
-        <span>Images are named by paper size, group, page number, and side; back pages omit the page number unless the front page has multiple groups, in which case both sides use paper size-Combined-page-side names. Multiple images download as a ZIP file.</span>
-      </div>
-      <p id="error" class="error" role="alert"></p>
-    </section>
-    <section class="workspace">
-      <div class="editor-controls side-controls" aria-label="Page side">
-        <div class="side-controls-main">
-          <div class="side-toggle">
-            <button id="front-view" type="button" aria-pressed="true">Front view</button>
-            <button id="back-view" type="button" aria-pressed="false">Back view</button>
-          </div>
-          <div class="crop-controls" role="group" aria-label="Card image zoom">
-            <span>Card zoom</span>
-            <button id="crop-less" type="button" aria-label="Zoom out card images on this side">−</button>
-            <output id="crop-value" aria-live="polite">3.5 mm</output>
-            <button id="crop-more" type="button" aria-label="Zoom in card images on this side">+</button>
-          </div>
-        </div>
-        <div id="back-group-controls" class="back-group-controls" hidden>
-          <label id="group-back-control" class="upload" hidden>Choose back for group
-            <input id="group-back" type="file" accept="image/*">
-          </label>
-          <label id="group-select-control" hidden>Group
-            <select id="group-select" aria-label="Group for back image"></select>
-          </label>
-          <button id="clear-group-back" type="button" hidden>Remove group back</button>
-          <span id="group-back-name" hidden></span>
-        </div>
       </div>
       <div id="editor-controls" class="editor-controls" hidden>
         <button id="back" type="button">Back to all pages</button>
@@ -419,6 +446,7 @@
         <div class="template-controls">
           <label>Paper size
             <select id="paper-size">
+              <option value="" disabled>Choose paper size</option>
               <option value="A5">A5 (148 × 210 mm)</option>
               <option value="A4">A4 (210 × 297 mm)</option>
               <option value="A3">A3 (297 × 420 mm)</option>
@@ -427,6 +455,7 @@
           </label>
           <label>Template
             <select id="template-kind">
+              <option value="" disabled>Choose template</option>
               <option value="cards">Cards</option>
               <option value="tokens">Circular tokens</option>
               <option value="boards">Boards</option>
@@ -435,10 +464,10 @@
           </label>
           <label id="card-size-field">Card size
             <select id="card-size-preset">
-              <option value="poker">Poker (approximately 63.5 × 89 mm)</option>
-              <option value="bridge">Bridge (approximately 57 × 89 mm)</option>
-              <option value="mini">Mini (44 × 63 mm)</option>
-              <option value="tarot">Tarot (70 × 120 mm)</option>
+              <option value="poker">Poker (63.5 × 88.9 mm)</option>
+              <option value="bridge">Bridge (57.15 × 88.9 mm)</option>
+              <option value="mini">Mini (44.45 × 63.5 mm)</option>
+              <option value="tarot">Tarot (69.85 × 120.65 mm)</option>
               <option value="custom">Custom</option>
             </select>
           </label>
@@ -465,7 +494,12 @@
           <span id="split-board-note" class="template-notice" hidden>Remove this split image to change its paper size or template.</span>
           <span id="template-rotation-status" role="status"></span>
           <button id="apply-template" type="button" disabled>Apply template</button>
-          <button id="cancel-template" type="button" disabled>Cancel template changes</button>
+          <div class="template-actions">
+            <button id="cancel-template" type="button" disabled>Cancel template changes</button>
+            <label class="upload" hidden><span id="import-label">Add front images</span>
+              <input id="images" type="file" accept="image/*" multiple>
+            </label>
+          </div>
           <button id="move-overflow" type="button" hidden>Move images to new pages</button>
           <span id="template-error" class="error" role="alert"></span>
           <span id="card-layout-summary"></span>
@@ -502,9 +536,9 @@
         <p id="help-intro" data-topics="board">Create and print cards, tokens, boards or custom shapes on paper sheets.</p>
         <ul>
           <li>The red dot marks a suggested next step.</li>
-          <li>If an update is available, save your project before reloading.</li>
-          <li data-topics="board resize">Select New components. Choose the paper and, under Template, what you want to make: cards, tokens, a board or a custom shape. Set the size before adding images.</li>
-          <li>Width and height use 0.5 mm increments. Card presets and locked proportions are approximate.</li>
+          <li>A green tick means the version check passed. A yellow ↻ means an update is available; (!) means the check needs attention. Hover over the symbol for details. Save your project before reloading.</li>
+          <li data-topics="board resize">Select New components, then choose a paper size to show the blank paper. Choose a template to show its layout and set the size before adding images.</li>
+          <li>Custom width and height use 0.5 mm increments. Card presets use their listed dimensions; locked proportions are approximate when resized. Card sizes can vary between manufacturers.</li>
           <li data-topics="board">Set how many tokens, boards or custom shapes you want per page using Number per page before adding images.</li>
           <li>To use different paper or template settings, select New components again.</li>
           <li>For a custom shape, select Custom shape and upload a PNG shape with a transparent background.</li>
@@ -525,9 +559,10 @@
         <summary><h3>How do I open and edit pages?</h3></summary>
         <ul>
           <li>When you can see all pages, select a page to open it. Use Previous page and Next page to move between pages, or Back to all pages to return.</li>
+          <li>In all pages view, select Show all to see each front with its back below. Select either side to edit it.</li>
           <li>Select a position on an open page to add, replace, remove or rotate its image.</li>
           <li>When you can see all pages, use ↻ 90° below a page to rotate all its images on the selected side. Use Remove page to delete that page and its images.</li>
-          <li data-topics="board" data-search="πόσες μάρκες κάρτες χωράνε χωράει πόσα tokens cards fit">On an empty page, Fill template adds as many positions as fit. Rotate template turns rectangular positions.</li>
+          <li data-topics="board" data-search="πόσες μάρκες κάρτες χωράνε χωράει πόσα tokens cards fit">On an empty page, Fill template adds as many positions as fit and is disabled when the template is full. Rotate template turns rectangular positions.</li>
           <li data-topics="board resize" data-search="αυξήσω μειώσω αλλαγή μεγέθους κάρτας μάρκας enlarge resize">Open a page and drag one of the arrows at the corners to change the size. Pages with the same settings also change. For a split board, only that board changes. The sizes are shown above the page.</li>
           <li data-topics="resize">Images may be cropped to fill their positions. For cards, use Card zoom or select a card to adjust its image.</li>
         </ul>
@@ -544,7 +579,7 @@
         <details>
         <summary><h3 data-search="ανεβάσω ανέβασμα ανεβάζω βάζω βάλω upload">How do I add back images?</h3></summary>
         <ul>
-          <li>Select Back view, choose a group if needed, then select Choose back for group. The image is used for that group on all pages.</li>
+          <li>Add front images to create a group. Select Back view, choose the group, then select Choose back for group. The image is used for that group on all pages.</li>
           <li>To change one back, open its page, select its position and choose another image. Select Use group back to return to the group's image.</li>
           <li>You can also add a back to an empty position. Adding a front image there later replaces that back with the new front's group back.</li>
         </ul>
@@ -557,7 +592,8 @@
           <li>If your project uses more than one paper size, print each size separately.</li>
           <li>For double-sided printing, use long-edge flipping. Print a test sheet first to check alignment and paper orientation.</li>
           <li>When printing backs, you can choose back images for empty positions without changing your project.</li>
-          <li data-topics="board download">Select JPG / PNG Download to save pages as images. Choose the format, pages and sides, then select Download. Multiple images are saved in a ZIP file.</li>
+          <li data-topics="board download">Select JPG / PNG Download to save pages as images. Choose the format, pages and front, back or both sides, then select Download. Multiple images are saved in a ZIP file.</li>
+          <li>When downloading multiple pages, identical back pages are included once.</li>
         </ul>
         </details>
         <details>
@@ -739,11 +775,13 @@
         'Print front pages': 'Εκτύπωση μπροστινών σελίδων',
         'Print back pages': 'Εκτύπωση πίσω σελίδων',
         'Back pages': 'Πίσω σελίδες',
+        'Download front and back pages': 'Λήψη μπροστινών και πίσω σελίδων',
         'The following back pages will be printed:': 'Θα εκτυπωθούν οι παρακάτω πίσω σελίδες:',
         'Confirm to print the following back pages:': 'Επιβεβαίωσε για να εκτυπωθούν οι παρακάτω πίσω σελίδες:',
         'Preview: listed back pages.': 'Προεπισκόπηση: οι πίσω σελίδες της λίστας.',
         'Preview: your slot choices.': 'Προεπισκόπηση: οι επιλογές σου για τις θέσεις.',
         'The following back pages will be downloaded:': 'Θα κατέβουν οι παρακάτω πίσω σελίδες:',
+        'Front pages {pages} will be downloaded. Identical back pages are downloaded only once; the back pages are listed below:': 'Θα κατέβουν οι μπροστινές σελίδες {pages}. Οι ίδιες πίσω σελίδες κατεβαίνουν μόνο μία φορά· οι πίσω σελίδες παρατίθενται παρακάτω:',
         'OR': 'Ή',
         'Choose backs for empty slots': 'Επιλογή πίσω εικόνων για κενές θέσεις',
         'Click an outlined slot to choose a group. To leave slots as they are, use the first Confirm button. Existing backs and your project will not change.': 'Πάτησε μια θέση με περίγραμμα για να επιλέξεις ομάδα. Για να μείνουν οι θέσεις όπως είναι, πάτησε το πρώτο κουμπί Επιβεβαίωση. Οι υπάρχουσες πίσω εικόνες και το έργο σου δεν θα αλλάξουν.',
@@ -754,6 +792,7 @@
         'Fill with {group}': 'Γέμισμα με {group}',
         'Page {page}': 'Σελίδα {page}',
         'Confirm listed back pages': 'Επιβεβαίωση των πίσω σελίδων της λίστας',
+        'Confirm front and back pages': 'Επιβεβαίωση μπροστινών και πίσω σελίδων',
         'Confirm slot choices': 'Επιβεβαίωση επιλογών θέσεων',
         'The selected group back is no longer available.': 'Η επιλεγμένη πίσω εικόνα ομάδας δεν είναι πλέον διαθέσιμη.',
         'Preparing back pages…': 'Προετοιμασία πίσω σελίδων…',
@@ -779,11 +818,14 @@
         'Help': 'Βοήθεια',
         'Suggested next step': 'Προτεινόμενο επόμενο βήμα',
         'Language': 'Γλώσσα',
-        'Choose or create components, set the paper size, template and size, then add images and name their group.': 'Επίλεξε ή δημιούργησε components, όρισε μέγεθος χαρτιού, πρότυπο και διαστάσεις και πρόσθεσε εικόνες δίνοντας όνομα στην ομάδα τους.',
         'Components': 'Components',
         'New components': 'Νέα components',
-        'Choose components': 'Επίλεξε components',
-        'Choose or create components first.': 'Επίλεξε ή δημιούργησε πρώτα components.',
+        'Create components.': 'Δημιούργησε components.',
+        'Create components or open a page.': 'Δημιούργησε components ή άνοιξε μια σελίδα.',
+        'Choose paper size': 'Επίλεξε μέγεθος χαρτιού',
+        'Choose template': 'Επίλεξε πρότυπο',
+        'Choose a paper size.': 'Επίλεξε μέγεθος χαρτιού.',
+        'Choose a template.': 'Επίλεξε πρότυπο.',
         'Set the layout below, then add images.': 'Όρισε τη διάταξη παρακάτω και πρόσθεσε εικόνες.',
         'Finish setting up the components before adding images.': 'Ολοκλήρωσε τις ρυθμίσεις των components πριν προσθέσεις εικόνες.',
         'Add a new page with these component settings': 'Πρόσθεσε νέα σελίδα με αυτές τις ρυθμίσεις component',
@@ -822,11 +864,11 @@
         'All pages': 'Όλες οι σελίδες',
         'Current page': 'Τρέχουσα σελίδα',
         'Sides': 'Όψεις',
-        'Current side': 'Τρέχουσα όψη',
+        'Front side': 'Μπροστινή όψη',
+        'Back side': 'Πίσω όψη',
         'Both sides': 'Και οι δύο όψεις',
         'Download JPG': 'Λήψη JPG',
         'Download PNG': 'Λήψη PNG',
-        'Images are named by paper size, group, page number, and side; back pages omit the page number unless the front page has multiple groups, in which case both sides use paper size-Combined-page-side names. Multiple images download as a ZIP file.': 'Τα ονόματα των εικόνων περιλαμβάνουν μέγεθος χαρτιού, ομάδα, αριθμό σελίδας και όψη· οι πίσω όψεις δεν έχουν αριθμό σελίδας, εκτός αν η μπροστινή σελίδα έχει πολλές ομάδες, οπότε και οι δύο όψεις ονομάζονται μέγεθος χαρτιού-Combined-σελίδα-όψη. Πολλές εικόνες λαμβάνονται ως αρχείο ZIP.',
         'Add front images and name their group. In Back view, choose the group and upload its back. To start the next image group on a fresh page, select Add new page before adding its images.': 'Πρόσθεσε μπροστινές εικόνες και ονόμασε την ομάδα τους. Στην πίσω όψη, επίλεξε την ομάδα και ανέβασε την πίσω εικόνα της. Για να ξεκινήσεις την επόμενη ομάδα εικόνων σε νέα σελίδα, επίλεξε «Νέα σελίδα» πριν προσθέσεις τις εικόνες της.',
         'Add a new first page for the next group of images': 'Πρόσθεσε μια νέα πρώτη σελίδα για την επόμενη ομάδα εικόνων',
         'Print settings: match the paper size, use 100% scale and no margins.': 'Ρυθμίσεις εκτύπωσης: επίλεξε το αντίστοιχο μέγεθος χαρτιού, κλίμακα 100% και χωρίς περιθώρια.',
@@ -844,7 +886,7 @@
         'How do I start over?': 'Πώς ξεκινώ από την αρχή;',
         'Before adding an image, choose Boards under Template. Leave Number per page at 1 and keep the width and height filled in automatically. Do not rotate the template or page.': 'Πριν βάλεις την εικόνα, επίλεξε «Ταμπλό» στο «Πρότυπο». Άφησε τον «Αριθμό ανά σελίδα» στο 1 και μην αλλάξεις το πλάτος και το ύψος που εμφανίζονται. Μην περιστρέψεις το πρότυπο ή τη σελίδα.',
         'If the image is larger than the paper, choose Fit on one page or Split across pages. To split it, position the image and select Apply split.': 'Αν η εικόνα είναι μεγαλύτερη από το χαρτί, επίλεξε «Προσαρμογή σε μία σελίδα» ή «Διαχωρισμός σε σελίδες». Για να τη χωρίσεις, τοποθέτησε την εικόνα και επίλεξε «Εφαρμογή διαχωρισμού».',
-        'Select New components. Choose the paper and, under Template, what you want to make: cards, tokens, a board or a custom shape. Set the size before adding images.': 'Επίλεξε «Νέα components». Διάλεξε το χαρτί και, στο «Πρότυπο», τι θέλεις να φτιάξεις: κάρτες, μάρκες, ταμπλό ή δικό σου σχήμα. Όρισε το μέγεθος πριν βάλεις εικόνες.',
+        'Select New components, then choose a paper size to show the blank paper. Choose a template to show its layout and set the size before adding images.': 'Επίλεξε «Νέα components» και μετά μέγεθος χαρτιού για να εμφανιστεί το κενό χαρτί. Επίλεξε πρότυπο για να εμφανιστεί η διάταξη και όρισε το μέγεθος πριν βάλεις εικόνες.',
         'Set how many tokens, boards or custom shapes you want per page using Number per page before adding images.': 'Όρισε πόσες μάρκες, ταμπλό ή προσαρμοσμένα σχήματα θέλεις ανά σελίδα στο πεδίο «Αριθμός ανά σελίδα» πριν προσθέσεις εικόνες.',
         'To use different paper or template settings, select New components again.': 'Για να χρησιμοποιήσεις διαφορετικό χαρτί ή διαφορετικές ρυθμίσεις προτύπου, επίλεξε ξανά «Νέα components».',
         'For a custom shape, select Custom shape and upload a PNG shape with a transparent background.': 'Για δικό σου σχήμα, επίλεξε «Προσαρμοσμένο σχήμα» και ανέβασε ένα σχήμα PNG με διαφανές φόντο.',
@@ -859,13 +901,13 @@
         'When you can see all pages, select a page to open it. Use Previous page and Next page to move between pages, or Back to all pages to return.': 'Όταν βλέπεις όλες τις σελίδες, επίλεξε μία για να την ανοίξεις. Χρησιμοποίησε τα «Προηγούμενη σελίδα» και «Επόμενη σελίδα» για να μετακινηθείς ή την «Επιστροφή σε όλες τις σελίδες» για να επιστρέψεις.',
         'Select a position on an open page to add, replace, remove or rotate its image.': 'Σε μια ανοιχτή σελίδα, επίλεξε μια θέση για να προσθέσεις, να αντικαταστήσεις, να αφαιρέσεις ή να περιστρέψεις την εικόνα της.',
         'When you can see all pages, use ↻ 90° below a page to rotate all its images on the selected side. Use Remove page to delete that page and its images.': 'Όταν βλέπεις όλες τις σελίδες, χρησιμοποίησε το ↻ 90° κάτω από μια σελίδα για να περιστρέψεις όλες τις εικόνες της επιλεγμένης όψης. Επίλεξε «Αφαίρεση σελίδας» για να διαγράψεις τη σελίδα και τις εικόνες της.',
-        'On an empty page, Fill template adds as many positions as fit. Rotate template turns rectangular positions.': 'Σε μια κενή σελίδα, το «Γέμισμα προτύπου» προσθέτει όσες θέσεις χωρούν. Η «Περιστροφή προτύπου ↻ 90°» περιστρέφει τις ορθογώνιες θέσεις.',
+        'On an empty page, Fill template adds as many positions as fit and is disabled when the template is full. Rotate template turns rectangular positions.': 'Σε μια κενή σελίδα, το «Γέμισμα προτύπου» προσθέτει όσες θέσεις χωρούν και απενεργοποιείται όταν το πρότυπο είναι γεμάτο. Η «Περιστροφή προτύπου ↻ 90°» περιστρέφει τις ορθογώνιες θέσεις.',
         'Open a page and drag one of the arrows at the corners to change the size. Pages with the same settings also change. For a split board, only that board changes. The sizes are shown above the page.': 'Άνοιξε μια σελίδα και σύρε ένα από τα βελάκια στις γωνίες για να αλλάξεις το μέγεθος. Αλλάζουν και οι σελίδες με τις ίδιες ρυθμίσεις. Αν έχεις χωρίσει ένα ταμπλό, αλλάζει μόνο αυτό. Τα μεγέθη φαίνονται πάνω από τη σελίδα.',
         'Images may be cropped to fill their positions. For cards, use Card zoom or select a card to adjust its image.': 'Οι εικόνες μπορεί να κοπούν στις άκρες ώστε να γεμίσουν τις θέσεις τους. Για τις κάρτες, χρησιμοποίησε το «Ζουμ καρτών» ή επίλεξε μία κάρτα για να προσαρμόσεις την εικόνα της.',
         'Split a board': 'Διαχωρισμός ταμπλό',
         'If asked, enter how wide and tall you want the board image to be when printed.': 'Αν σου ζητηθεί, γράψε πόσο φαρδιά και ψηλή θέλεις να είναι η εικόνα του ταμπλό όταν εκτυπωθεί.',
         'Both sheets are shown when editing a split board. Use Position split board to adjust it later. Trim the margins before joining the printed sheets.': 'Όταν επεξεργάζεσαι ένα χωρισμένο ταμπλό, εμφανίζονται και τα δύο φύλλα. Χρησιμοποίησε τη «Θέση χωρισμένου ταμπλό» για να αλλάξεις αργότερα τη θέση του. Κόψε τα περιθώρια πριν ενώσεις τα εκτυπωμένα φύλλα.',
-        'Select Back view, choose a group if needed, then select Choose back for group. The image is used for that group on all pages.': 'Επίλεξε «Πίσω όψη», διάλεξε ομάδα αν χρειάζεται και μετά επίλεξε «Επιλογή πίσω εικόνας ομάδας». Η εικόνα χρησιμοποιείται για την ομάδα σε όλες τις σελίδες.',
+        'Add front images to create a group. Select Back view, choose the group, then select Choose back for group. The image is used for that group on all pages.': 'Πρόσθεσε μπροστινές εικόνες για να δημιουργήσεις μια ομάδα. Επίλεξε «Πίσω όψη», διάλεξε την ομάδα και μετά επίλεξε «Επιλογή πίσω εικόνας ομάδας». Η εικόνα χρησιμοποιείται για την ομάδα σε όλες τις σελίδες.',
         "To change one back, open its page, select its position and choose another image. Select Use group back to return to the group's image.": 'Για να αλλάξεις μία πίσω εικόνα, άνοιξε τη σελίδα της, επίλεξε τη θέση της και διάλεξε άλλη εικόνα. Επίλεξε «Χρήση πίσω εικόνας ομάδας» για να επαναφέρεις την εικόνα της ομάδας.',
         "You can also add a back to an empty position. Adding a front image there later replaces that back with the new front's group back.": 'Μπορείς επίσης να προσθέσεις πίσω εικόνα σε μια κενή θέση. Αν προσθέσεις αργότερα εκεί μπροστινή εικόνα, η πίσω αντικαθίσταται από την πίσω εικόνα της ομάδας της.',
         'Print or download': 'Εκτύπωση ή λήψη',
@@ -874,7 +916,8 @@
         'If your project uses more than one paper size, print each size separately.': 'Αν το έργο σου χρησιμοποιεί περισσότερα από ένα μεγέθη χαρτιού, εκτύπωσε κάθε μέγεθος χωριστά.',
         'For double-sided printing, use long-edge flipping. Print a test sheet first to check alignment and paper orientation.': 'Για εκτύπωση διπλής όψης, επίλεξε αναστροφή στη μεγάλη πλευρά. Εκτύπωσε πρώτα ένα δοκιμαστικό φύλλο για να ελέγξεις την ευθυγράμμιση και τον προσανατολισμό του χαρτιού.',
         'When printing backs, you can choose back images for empty positions without changing your project.': 'Όταν εκτυπώνεις πίσω όψεις, μπορείς να επιλέξεις πίσω εικόνες για κενές θέσεις χωρίς να αλλάξει το έργο σου.',
-        'Select JPG / PNG Download to save pages as images. Choose the format, pages and sides, then select Download. Multiple images are saved in a ZIP file.': 'Επίλεξε «Λήψη JPG / PNG» για να αποθηκεύσεις σελίδες ως εικόνες. Διάλεξε μορφή, σελίδες και όψεις και μετά επίλεξε «Λήψη JPG» ή «Λήψη PNG». Οι πολλές εικόνες αποθηκεύονται σε αρχείο ZIP.',
+        'Select JPG / PNG Download to save pages as images. Choose the format, pages and front, back or both sides, then select Download. Multiple images are saved in a ZIP file.': 'Επίλεξε «Λήψη JPG / PNG» για να αποθηκεύσεις σελίδες ως εικόνες. Διάλεξε μορφή, σελίδες και μπροστινή, πίσω ή και τις δύο όψεις και μετά επίλεξε «Λήψη». Οι πολλές εικόνες αποθηκεύονται σε αρχείο ZIP.',
+        'When downloading multiple pages, identical back pages are included once.': 'Όταν κατεβάζεις πολλές σελίδες, οι ίδιες πίσω σελίδες περιλαμβάνονται μία φορά.',
         'Projects are not saved automatically. Select Save project to download a file with your images, pages and settings.': 'Τα έργα δεν αποθηκεύονται αυτόματα. Επίλεξε «Αποθήκευση έργου» για να κατεβάσεις ένα αρχείο με τις εικόνες, τις σελίδες και τις ρυθμίσεις σου.',
         'Select Open project to continue a saved project. This replaces your current work, so save it first if you want to keep it.': 'Επίλεξε «Άνοιγμα έργου» για να συνεχίσεις ένα αποθηκευμένο έργο. Αυτό αντικαθιστά την τρέχουσα εργασία σου, οπότε αποθήκευσέ την πρώτα αν θέλεις να την κρατήσεις.',
         'A project saved in a newer version may not open in an older version.': 'Ένα έργο που αποθηκεύτηκε σε νεότερη έκδοση μπορεί να μην ανοίγει σε παλαιότερη.',
@@ -882,7 +925,7 @@
         'Close': 'Κλείσιμο',
         'Create and print cards, tokens, boards or custom shapes on paper sheets.': 'Δημιούργησε και εκτύπωσε κάρτες, μάρκες, ταμπλό ή προσαρμοσμένα σχήματα σε φύλλα χαρτιού.',
         'Coral dots mark suggested next steps. You can still use the other controls at any time.': 'Οι κόκκινες κουκκίδες δείχνουν τα προτεινόμενα επόμενα βήματα. Μπορείς να χρησιμοποιήσεις και τα υπόλοιπα χειριστήρια οποιαδήποτε στιγμή.',
-        'If an update is available, save your project before reloading.': 'Αν υπάρχει ενημέρωση, αποθήκευσε το έργο σου πριν ανανεώσεις.',
+        'A green tick means the version check passed. A yellow ↻ means an update is available; (!) means the check needs attention. Hover over the symbol for details. Save your project before reloading.': 'Το πράσινο σημάδι σημαίνει ότι ο έλεγχος έκδοσης ολοκληρώθηκε. Το κίτρινο ↻ σημαίνει ότι υπάρχει ενημέρωση· το (!) ότι ο έλεγχος χρειάζεται προσοχή. Πέρασε το ποντίκι πάνω από το σύμβολο για λεπτομέρειες. Αποθήκευσε το έργο σου πριν ανανεώσεις.',
         'Select Add front images, choose front images and enter a group name.': 'Επίλεξε «Προσθήκη εικόνων μπροστινής όψης», διάλεξε εικόνες και δώσε ένα όνομα στην ομάδα.',
         'Use the same group name to add more images to that group.': 'Χρησιμοποίησε το ίδιο όνομα για να προσθέσεις περισσότερες εικόνες στην ομάδα.',
         'Arrange and open pages': 'Διάταξη και άνοιγμα σελίδων',
@@ -901,15 +944,16 @@
         'Choose A5, A4, A3 or A2 paper for the open page. Mixed paper sizes print in separate jobs.': 'Επίλεξε χαρτί Α5, Α4, Α3 ή Α2 για την ανοιχτή σελίδα. Τα διαφορετικά μεγέθη εκτυπώνονται χωριστά.',
         'Open a page and choose Cards, Circular tokens, Boards or Custom shape under Template.': 'Άνοιξε μια σελίδα και επίλεξε Κάρτες, Στρογγυλές μάρκες, Ταμπλό ή Προσαρμοσμένο σχήμα στο πεδίο «Πρότυπο».',
         'For cards, choose a standard size or enter custom dimensions for the open page.': 'Για κάρτες, επίλεξε ένα τυπικό μέγεθος ή εισήγαγε διαστάσεις για την ανοιχτή σελίδα.',
-        'Width and height use 0.5 mm increments. Card presets and locked proportions are approximate.': 'Το πλάτος και το ύψος αλλάζουν ανά 0,5 mm. Τα πρότυπα καρτών και οι κλειδωμένες αναλογίες είναι κατά προσέγγιση.',
+        'Custom width and height use 0.5 mm increments. Card presets use their listed dimensions; locked proportions are approximate when resized. Card sizes can vary between manufacturers.': 'Το προσαρμοσμένο πλάτος και ύψος αλλάζουν ανά 0,5 mm. Τα πρότυπα καρτών χρησιμοποιούν τις αναγραφόμενες διαστάσεις· οι κλειδωμένες αναλογίες είναι κατά προσέγγιση όταν αλλάζει το μέγεθος. Οι διαστάσεις καρτών μπορεί να διαφέρουν ανά κατασκευαστή.',
         'In the all-pages view, use ↻ 90° below a page to rotate all images on the current side. Backs follow the front rotation and can also be adjusted separately.': 'Στην προβολή όλων των σελίδων, χρησιμοποίησε το ↻ 90° κάτω από μια σελίδα για να περιστρέψεις όλες τις εικόνες της τρέχουσας όψης. Οι πίσω εικόνες ακολουθούν την περιστροφή των μπροστινών και μπορούν επίσης να ρυθμιστούν χωριστά.',
         'Rotate front images on page {page} 90°': 'Περιστροφή μπροστινών εικόνων της σελίδας {page} κατά 90°',
         'Rotate back images on page {page} 90°': 'Περιστροφή πίσω εικόνων της σελίδας {page} κατά 90°',
         'Version': 'Έκδοση',
         'Checking for updates…': 'Έλεγχος για ενημερώσεις…',
-        '— Version {version} is available, refresh the page': '— Η έκδοση {version} είναι διαθέσιμη, ανανέωσε τη σελίδα',
+        'Version {version} is available. Save your project and reload.': 'Η έκδοση {version} είναι διαθέσιμη. Αποθήκευσε το έργο σου και ανανέωσε τη σελίδα.',
         'The server version is older than this page.': 'Η έκδοση στον διακομιστή είναι παλαιότερη από αυτήν τη σελίδα.',
-        'Matches the version currently served; the server may be cached.': 'Συμφωνεί με την έκδοση που σερβίρεται τώρα· ο διακομιστής μπορεί να χρησιμοποιεί προσωρινή μνήμη.',
+        'Matches the server version (which may be cached).': 'Ίδια έκδοση με τον διακομιστή (ίσως από προσωρινή μνήμη).',
+        'A new version is being published.': 'Μια νέα έκδοση δημοσιεύεται.',
         '(latest)': '(πιο πρόσφατη)',
         'Published version differs from GitHub.': 'Η δημοσιευμένη έκδοση διαφέρει από το GitHub.',
         'This page is newer than the published version.': 'Αυτή η σελίδα είναι νεότερη από τη δημοσιευμένη έκδοση.',
@@ -945,6 +989,7 @@
         'Enter width and height in 0.5 mm increments.': 'Εισήγαγε πλάτος και ύψος σε βήματα 0,5 mm.',
         'Fill template': 'Γέμισμα προτύπου',
         'Fill template is available only when the page has no images.': 'Το γέμισμα προτύπου είναι διαθέσιμο μόνο όταν η σελίδα δεν έχει εικόνες.',
+        'The template already has the maximum number of positions.': 'Το πρότυπο έχει ήδη τον μέγιστο αριθμό θέσεων.',
         'Rotate template is available only when the page has no images.': 'Η περιστροφή προτύπου είναι διαθέσιμη μόνο όταν η σελίδα δεν έχει εικόνες.',
         'This size would create more than 1000 items per page. Increase the dimensions.': 'Αυτό το μέγεθος θα δημιουργούσε περισσότερες από 1000 θέσεις ανά σελίδα. Αύξησε τις διαστάσεις.',
         'Use Fill template on an empty page to add as many positions as fit. The template may rotate to fit more.': 'Χρησιμοποίησε το γέμισμα προτύπου σε κενή σελίδα για να προσθέσεις όσες θέσεις χωρούν. Το πρότυπο μπορεί να περιστραφεί για να χωρέσουν περισσότερες.',
@@ -1006,6 +1051,8 @@
         'Clear project removes the pages and images from this project, not the original files on your computer.': 'Η «Εκκαθάριση έργου» αφαιρεί τις σελίδες και τις εικόνες από το έργο, όχι τα πρωτότυπα αρχεία από τον υπολογιστή σου.',
         'Front view': 'Μπροστινή όψη',
         'Back view': 'Πίσω όψη',
+        'Show all': 'Προβολή όλων',
+        'In all pages view, select Show all to see each front with its back below. Select either side to edit it.': 'Στην προβολή όλων των σελίδων, επίλεξε «Προβολή όλων» για να δεις κάθε μπροστινή όψη με την πίσω της από κάτω. Επίλεξε μια όψη για να την επεξεργαστείς.',
         'Card zoom': 'Ζουμ καρτών',
         'Zoom': 'Ζουμ',
         'Group': 'Ομάδα',
@@ -1022,10 +1069,10 @@
         'No group backs available': 'Δεν υπάρχουν πίσω εικόνες ομάδων',
         'Template': 'Πρότυπο',
         'Card size': 'Μέγεθος κάρτας',
-        'Poker (approximately 63.5 × 89 mm)': 'Πόκερ (περίπου 63,5 × 89 mm)',
-        'Bridge (approximately 57 × 89 mm)': 'Μπριτζ (περίπου 57 × 89 mm)',
-        'Mini (44 × 63 mm)': 'Μίνι (44 × 63 mm)',
-        'Tarot (70 × 120 mm)': 'Ταρώ (70 × 120 mm)',
+        'Poker (63.5 × 88.9 mm)': 'Πόκερ (63,5 × 88,9 mm)',
+        'Bridge (57.15 × 88.9 mm)': 'Μπριτζ (57,15 × 88,9 mm)',
+        'Mini (44.45 × 63.5 mm)': 'Μίνι (44,45 × 63,5 mm)',
+        'Tarot (69.85 × 120.65 mm)': 'Ταρώ (69,85 × 120,65 mm)',
         'Custom': 'Προσαρμοσμένο',
         'Cards': 'Κάρτες',
         'Tokens': 'Μάρκες',
@@ -1249,7 +1296,6 @@
       const groupSuggestions = document.getElementById('group-suggestions');
       const groupSelectControl = document.getElementById('group-select-control');
       const groupSelect = document.getElementById('group-select');
-      const workGroupSelect = document.getElementById('work-group');
       const newGroupButton = document.getElementById('new-group');
       const groupWorkflowStatus = document.getElementById('group-workflow-status');
       const backGroupControls = document.getElementById('back-group-controls');
@@ -1259,7 +1305,10 @@
       const groupBackName = document.getElementById('group-back-name');
       const frontViewButton = document.getElementById('front-view');
       const backViewButton = document.getElementById('back-view');
+      const allViewButton = document.getElementById('all-view');
+      const allViewControl = allViewButton.closest('.side-view-control');
       const cropLessButton = document.getElementById('crop-less');
+      const cropControls = cropLessButton.closest('.crop-controls');
       const cropMoreButton = document.getElementById('crop-more');
       const cropValue = document.getElementById('crop-value');
       const missingBacksDialog = document.getElementById('missing-backs-dialog');
@@ -1274,6 +1323,7 @@
       const removePageDialog = document.getElementById('remove-page-dialog');
       const removePageDescription = document.getElementById('remove-page-description');
       const backPagesDialog = document.getElementById('back-pages-dialog');
+      const backPagesTitle = document.getElementById('back-pages-title');
       const backPagesDescription = document.getElementById('back-pages-description');
       const backPreviewStatus = document.getElementById('back-preview-status');
       const backPagesCount = document.getElementById('back-pages-count');
@@ -1350,10 +1400,10 @@
         A2: { width: 420, height: 594 }
       };
       const cardSizes = {
-        poker: { width: 63.5, height: 89 },
-        bridge: { width: 57, height: 89 },
-        mini: { width: 44, height: 63 },
-        tarot: { width: 70, height: 120 }
+        poker: { width: 63.5, height: 88.9 },
+        bridge: { width: 57.15, height: 88.9 },
+        mini: { width: 44.45, height: 63.5 },
+        tarot: { width: 69.85, height: 120.65 }
       };
       const names = { cards: 'Cards', tokens: 'Tokens', boards: 'Boards', shapes: 'Custom shape' };
       const gapMm = 25.4 / 96;
@@ -1374,6 +1424,7 @@
       let workGroup = null;
       let setupStage = 0;
       let setupDraftSheet = null;
+      let draftSetupStep = 2;
       const svgNamespace = 'http://www.w3.org/2000/svg';
       let loading = false;
       let loadingMessage = 'Loading images…';
@@ -1384,6 +1435,7 @@
       let activePage = null;
       let selectedSlot = null;
       let side = 'front';
+      let showAllSides = false;
       let backPrintPreview = null;
       let legacyAllowBlankBacks = false;
       const cropSteps = { front: 7, back: 7 };
@@ -1489,6 +1541,7 @@
           return;
         }
         if (!group.setup) {
+          draftSetupStep = 0;
           const current = activePage === null ? sheets[sheets.length - 1] : sheets[activePage];
           if (!current || current.slots.some(Boolean) || current.emptyBacks.some(Boolean)) {
             setupDraftSheet = makeSheet(defaults.cards);
@@ -1549,11 +1602,6 @@
 
       newGroupButton.addEventListener('click', () => {
         selectWorkGroup({ id: null, name: '', back: null, setup: null });
-      });
-
-      workGroupSelect.addEventListener('change', () => {
-        const group = groups.find(item => item.setup && layoutKey(item.setup) === workGroupSelect.value) || null;
-        selectWorkGroup(group);
       });
 
       function commitGroupSetup(group, setup, sheet = null, card = null, preserveBackOnly = false) {
@@ -1625,6 +1673,13 @@
           columns: Math.floor((paperWidth - 2 * marginMm + 1e-9 + gapMm) / (slotWidth + gapMm)),
           rows: Math.floor((paperHeight - 2 * marginMm + 1e-9 + gapMm) / (slotHeight + gapMm))
         };
+      }
+
+      function maxTemplateCapacity(template, paperSize) {
+        const paper = paperSizes[paperSize];
+        const upright = gridLimits(template.width, template.height, paper.width, paper.height);
+        const sideways = gridLimits(template.height, template.width, paper.width, paper.height);
+        return Math.max(upright.columns * upright.rows, sideways.columns * sideways.rows);
       }
 
       function fitBoardsToPaper(count, ratio, paperSize, requireRotatedFit = false) {
@@ -1934,9 +1989,9 @@
         const kind = templateKind.value;
         cardSizeField.hidden = kind !== 'cards';
         diameterField.hidden = kind !== 'tokens';
-        widthField.hidden = heightField.hidden = kind === 'tokens';
+        widthField.hidden = heightField.hidden = !kind || kind === 'tokens';
         sizeLockField.hidden = kind !== 'cards' && kind !== 'shapes';
-        countField.hidden = kind === 'cards';
+        countField.hidden = !kind || kind === 'cards';
         shapeField.hidden = shapeName.hidden = kind !== 'shapes';
         shapeName.textContent = shapeMask ? t('Shape: {name}', { name: shapeMask.name }) : t('Use a PNG with a transparent background; opaque areas reveal the images.');
       }
@@ -1946,14 +2001,17 @@
         const height = boardHeight.valueAsNumber;
         const match = Object.entries(cardSizes).find(([, size]) => size.width === width && size.height === height);
         cardSizePreset.value = match ? match[0] : 'custom';
+        const step = templateKind.value === 'cards' && match ? 'any' : '0.5';
+        boardWidth.step = boardHeight.step = step;
       }
 
       function loadTemplateEditor() {
         const template = sheets[activePage].template;
         boardsAutoFit = false;
         pendingBoardRatio = null;
-        paperSizeInput.value = sheets[activePage].paperSize;
-        templateKind.value = template.kind;
+        const draft = setupStage === 3 && sheets[activePage] === setupDraftSheet;
+        paperSizeInput.value = draft && draftSetupStep === 0 ? '' : sheets[activePage].paperSize;
+        templateKind.value = draft && draftSetupStep < 2 ? '' : template.kind;
         diameter.value = template.kind === 'tokens' ? template.width : defaults.tokens.width;
         boardWidth.value = formatDimension(template.kind === 'tokens' ? defaults.boards.width : template.width);
         boardHeight.value = formatDimension(template.kind === 'tokens' ? defaults.boards.height : template.height);
@@ -2021,6 +2079,8 @@
       const englishButton = document.getElementById('language-en');
       const greekButton = document.getElementById('language-el');
       const updateStatus = document.getElementById('update-status');
+      const updateSymbol = document.getElementById('update-symbol');
+      const updateDescription = document.getElementById('update-description');
       let updateMessage = 'Checking for updates…';
       let updateError = null;
       let availableVersion = '';
@@ -2034,8 +2094,15 @@
         && location.pathname.toLowerCase() === '/card-print-studio/card%20print%20studio.html';
 
       function renderUpdateStatus() {
-        updateStatus.textContent = t(updateMessage, { version: availableVersion });
-        updateStatus.title = updateError ? t('Update check failed: {error}', { error: errorMessage(updateError) }) : '';
+        const matches = updateMessage === '(latest)' || updateMessage === 'Matches the server version (which may be cached).';
+        const publishing = !!pendingGithubVersion && updateMessage === '(latest)';
+        const updateAvailable = updateMessage === 'Version {version} is available. Save your project and reload.';
+        const description = t(publishing ? 'A new version is being published.' : updateMessage, { version: availableVersion });
+        updateStatus.dataset.state = matches && !publishing ? 'ok' : 'warning';
+        updateSymbol.textContent = matches && !publishing ? '✓' : updateAvailable ? '↻' : '(!)';
+        updateDescription.textContent = description;
+        const detail = updateError ? t('Update check failed: {error}', { error: errorMessage(updateError) }) : '';
+        updateStatus.title = [description, detail].filter(Boolean).join(' ');
       }
 
       function normalizeHelpSearch(text) {
@@ -2191,23 +2258,23 @@
             const githubDifference = compareAppVersions(githubVersion, server.version);
             updateMessage = githubDifference > 0
               ? serverDifference > 0
-                ? '— Version {version} is available, refresh the page'
+                ? 'Version {version} is available. Save your project and reload.'
                 : serverDifference < 0
                   ? 'This page is newer than the published version.'
                   : '(latest)'
               : githubDifference < 0
                 ? 'Published version differs from GitHub.'
                 : serverDifference > 0
-                  ? '— Version {version} is available, refresh the page'
+                  ? 'Version {version} is available. Save your project and reload.'
                   : serverDifference < 0
                     ? 'This page is newer than the published version.'
                     : '(latest)';
             pendingGithubVersion = githubDifference > 0 && serverDifference <= 0 ? githubVersion : null;
             nextDelay = pendingGithubVersion || startupChecksRemaining ? 5000 : 300000;
           } else {
-            updateMessage = serverDifference > 0 ? '— Version {version} is available, refresh the page'
+            updateMessage = serverDifference > 0 ? 'Version {version} is available. Save your project and reload.'
               : serverDifference < 0 ? 'The server version is older than this page.'
-              : 'Matches the version currently served; the server may be cached.';
+              : 'Matches the server version (which may be cached).';
           }
           updateError = null;
         } catch (reason) {
@@ -2419,6 +2486,15 @@
         return { mask, flip };
       }
 
+      function createBlankPage(paperSize) {
+        const page = document.createElement('div');
+        const paper = paperSizes[paperSize];
+        page.className = 'page';
+        page.style.setProperty('--paper-width', `${paper.width}mm`);
+        page.style.setProperty('--paper-height', `${paper.height}mm`);
+        return page;
+      }
+
       function createPage(pageIndex, editable, pageSide = 'front', sheet = sheets[pageIndex]) {
         const template = sheet.template;
         const layout = getSheetLayout(sheet);
@@ -2535,17 +2611,19 @@
 
       function refreshPrintButtons() {
         const blocked = loading || templateDirty || printInProgress || !!resizeState;
+        const incompleteDraft = setupStage === 3 && draftSetupStep < 2;
         const hasBacks = hasUploadedBack();
         preview.querySelectorAll('.rotate-page-images').forEach(button => {
           const sheet = sheets[Number(button.dataset.pageIndex)];
-          button.disabled = blocked || !sheet || (side === 'front' && sheet.slots.some(card => card?.boardTile))
-            || !(sheet.slots.some(Boolean) || (side === 'back' && sheet.emptyBacks.some(Boolean)));
+          const pageSide = button.dataset.pageSide;
+          button.disabled = blocked || !sheet || (pageSide === 'front' && sheet.slots.some(card => card?.boardTile))
+            || !(sheet.slots.some(Boolean) || (pageSide === 'back' && sheet.emptyBacks.some(Boolean)));
         });
-        printButton.disabled = blocked || !sheets.length || !printReady.front;
-        printBackButton.disabled = blocked || !hasBacks || !printReady.back;
-        printPageFrontButton.disabled = blocked || activePage === null || !printReady.front;
-        printPageBackButton.disabled = blocked || !hasBacks || activePage === null || !printReady.back;
-        downloadJpgButton.disabled = blocked || !sheets.length;
+        printButton.disabled = blocked || incompleteDraft || !sheets.length || !printReady.front;
+        printBackButton.disabled = blocked || incompleteDraft || !hasBacks || !printReady.back;
+        printPageFrontButton.disabled = blocked || incompleteDraft || activePage === null || !printReady.front;
+        printPageBackButton.disabled = blocked || incompleteDraft || !hasBacks || activePage === null || !printReady.back;
+        downloadJpgButton.disabled = blocked || incompleteDraft || !sheets.length;
         saveProjectButton.disabled = openProjectInput.disabled = blocked;
         jpgPages.disabled = jpgSides.disabled = imageFormat.disabled = loading || templateDirty || printInProgress;
         downloadJpgButton.textContent = t(imageFormat.value === 'png' ? 'Download PNG' : 'Download JPG');
@@ -2556,7 +2634,9 @@
 
       function updateNextSteps() {
         const hints = [
-          [newGroupButton, newGroupButton], [workGroupSelect, workGroupSelect],
+          [newGroupButton, newGroupButton],
+          [paperSizeInput.parentElement, paperSizeInput], [templateKind.parentElement, templateKind],
+          [shapeInput.parentElement, shapeInput],
           [importControl, input], [frontViewButton, frontViewButton], [backViewButton, backViewButton],
           [groupSelectControl, groupSelect], [groupBackControl, groupBackInput],
           [printButton, printButton], [printBackButton, printBackButton],
@@ -2577,7 +2657,13 @@
         if (loading || printInProgress) return;
         if (!workGroup) {
           suggest(newGroupButton, newGroupButton);
-          if (groups.length) suggest(workGroupSelect, workGroupSelect);
+          return;
+        }
+        if (setupStage === 3 && draftSetupStep < 2) {
+          if (draftSetupStep === 0) suggest(paperSizeInput.parentElement, paperSizeInput);
+          else if (!templateKind.value) suggest(templateKind.parentElement, templateKind);
+          else if (templateKind.value === 'shapes' && !shapeMask) suggest(shapeInput.parentElement, shapeInput);
+          else if (templateDirty) suggest(cancelTemplateButton, cancelTemplateButton);
           return;
         }
         if (templateDirty) {
@@ -2596,7 +2682,7 @@
         }
         const missing = cards.filter(card => card.back !== null && !backImage(card));
         if (missing.length) {
-          if (side === 'front') {
+          if (side === 'front' || (showAllSides && activePage === null && !backPrintPreview)) {
             suggest(backViewButton, backViewButton);
           } else {
             const missingGroups = new Set(missing.map(card => card.group).filter(Boolean));
@@ -2648,6 +2734,14 @@
       }
 
       function render(previewOnly = false) {
+        const count = sheets.reduce((total, sheet) => total + sheet.slots.filter(Boolean).length, 0);
+        if (!count && side === 'back' && !backPrintPreview) {
+          side = 'front';
+          selectedSlot = null;
+        }
+        if (!count) showAllSides = false;
+        const showAll = showAllSides && activePage === null && !backPrintPreview;
+        const incompleteDraft = setupStage === 3 && draftSetupStep < 2;
         const rebuildPrintPages = !printInProgress && previewOnly !== true;
         cropValue.textContent = `${cropSteps[side] / 2} mm`;
         cropValue.title = cropValue.textContent;
@@ -2659,11 +2753,13 @@
           printBackPages.replaceChildren();
         }
         preview.className = `preview ${activePage === null ? 'overview' : 'editor'}`;
+        preview.parentElement.hidden = incompleteDraft && draftSetupStep === 0;
         editorControls.hidden = activePage === null;
-        dimensionBar.hidden = activePage === null;
+        dimensionBar.hidden = activePage === null || (incompleteDraft && draftSetupStep === 0);
+        objectDimensions.hidden = incompleteDraft;
         jpgPages.options[1].disabled = activePage === null;
         if (activePage === null && jpgPages.value === 'current') jpgPages.value = 'all';
-        previousArrow.hidden = nextArrow.hidden = activePage === null;
+        previousArrow.hidden = nextArrow.hidden = activePage === null || incompleteDraft;
 
         if (rebuildPrintPages) {
           sheets.forEach((sheet, pageIndex) => {
@@ -2715,7 +2811,9 @@
           const previewSheet = backPrintPreview?.mode === 'slots' && backPrintPreview.indices.has(pageIndex)
             ? sheetWithSlotBacks(sheet, backPrintPreview.choices.get(pageIndex)) : sheet;
           if (activePage !== null) {
-            const page = createPage(pageIndex, true, side, previewSheet);
+            if (incompleteDraft && draftSetupStep === 0) return;
+            const blankTemplate = incompleteDraft || (setupStage === 3 && templateDirty && templateKind.value !== sheet.template.kind);
+            const page = blankTemplate ? createBlankPage(sheet.paperSize) : createPage(pageIndex, true, side, previewSheet);
             if (splitPages.length > 1) {
               const wrapper = document.createElement('div');
               const caption = document.createElement('div');
@@ -2730,74 +2828,80 @@
             return;
           }
           const tile = document.createElement('div');
-          const sheetPreview = document.createElement('div');
-          const open = document.createElement('button');
-          const caption = document.createElement('div');
-          const rotate = document.createElement('button');
-          const actions = document.createElement('div');
-          const removePageButton = document.createElement('button');
           tile.className = 'sheet-tile';
           tile.dataset.paperSize = sheet.paperSize;
-          sheetPreview.className = 'sheet-preview';
-          open.className = 'open-page';
-          open.type = 'button';
-          open.disabled = loading || (workGroup && setupStage > 0 && setupStage < 4);
-          open.setAttribute('aria-label', t('Edit page {page}', { page: pageIndex + 1 }));
-          open.addEventListener('click', () => {
-            activatePage(pageIndex);
-          });
-          caption.className = 'sheet-caption';
-          caption.textContent = t('Page {page} · {kind}', { page: pageIndex + 1, kind: t(names[sheet.template.kind]) });
-          rotate.className = 'rotate-page-images';
-          rotate.dataset.pageIndex = String(pageIndex);
-          rotate.type = 'button';
-          rotate.textContent = '↻ 90°';
-          rotate.disabled = loading || templateDirty || printInProgress || (side === 'front' && sheet.slots.some(card => card?.boardTile))
-            || !(sheet.slots.some(Boolean) || (side === 'back' && sheet.emptyBacks.some(Boolean)));
-          const rotationLabel = t(side === 'back' ? 'Rotate back images on page {page} 90°' : 'Rotate front images on page {page} 90°', { page: pageIndex + 1 });
-          rotate.setAttribute('aria-label', rotationLabel);
-          rotate.setAttribute('title', rotationLabel);
-          rotate.addEventListener('click', () => {
-            if (loading || templateDirty || printInProgress) return;
-            const property = side === 'back' ? 'backTurns' : 'frontTurns';
-            sheet[property] = (sheet[property] + 1) % 4;
-            render();
-            preview.querySelector(`.rotate-page-images[data-page-index="${pageIndex}"]`)?.focus({ preventScroll: true });
-          });
-          actions.className = 'sheet-actions';
-          removePageButton.type = 'button';
-          removePageButton.textContent = t('Remove page');
-          removePageButton.disabled = loading || templateDirty || printInProgress;
-          removePageButton.setAttribute('aria-label', t('Remove page {page}', { page: pageIndex + 1 }));
-          removePageButton.title = t('Remove page {page}', { page: pageIndex + 1 });
-          removePageButton.addEventListener('click', async () => {
-            if (loading || templateDirty || printInProgress) return;
-            if (await confirmRemovePage(pageIndex)) removePageAt(pageIndex);
-          });
-          actions.append(rotate, removePageButton);
-          sheetPreview.append(createPage(pageIndex, false, side, previewSheet), open);
-          tile.append(sheetPreview, caption, actions);
+          for (const pageSide of showAll ? ['front', 'back'] : [side]) {
+            const sheetSide = document.createElement('div');
+            const sheetPreview = document.createElement('div');
+            const open = document.createElement('button');
+            const caption = document.createElement('div');
+            const rotate = document.createElement('button');
+            const actions = document.createElement('div');
+            sheetSide.className = 'sheet-side';
+            sheetPreview.className = 'sheet-preview';
+            open.className = 'open-page';
+            open.type = 'button';
+            open.disabled = loading || (workGroup && setupStage > 0 && setupStage < 4);
+            const sideLabel = t(pageSide === 'back' ? 'Back view' : 'Front view');
+            open.setAttribute('aria-label', t('Edit page {page}', { page: pageIndex + 1 }) + (showAll ? ` · ${sideLabel}` : ''));
+            open.addEventListener('click', () => {
+              side = pageSide;
+              activatePage(pageIndex);
+            });
+            caption.className = 'sheet-caption';
+            caption.textContent = t('Page {page} · {kind}', { page: pageIndex + 1, kind: t(names[sheet.template.kind]) })
+              + (showAll ? ` · ${sideLabel}` : '');
+            rotate.className = 'rotate-page-images';
+            rotate.dataset.pageIndex = String(pageIndex);
+            rotate.dataset.pageSide = pageSide;
+            rotate.type = 'button';
+            rotate.textContent = '↻ 90°';
+            rotate.disabled = loading || templateDirty || printInProgress || (pageSide === 'front' && sheet.slots.some(card => card?.boardTile))
+              || !(sheet.slots.some(Boolean) || (pageSide === 'back' && sheet.emptyBacks.some(Boolean)));
+            const rotationLabel = t(pageSide === 'back' ? 'Rotate back images on page {page} 90°' : 'Rotate front images on page {page} 90°', { page: pageIndex + 1 });
+            rotate.setAttribute('aria-label', rotationLabel);
+            rotate.setAttribute('title', rotationLabel);
+            rotate.addEventListener('click', () => {
+              if (loading || templateDirty || printInProgress) return;
+              const property = pageSide === 'back' ? 'backTurns' : 'frontTurns';
+              sheet[property] = (sheet[property] + 1) % 4;
+              render();
+              preview.querySelector(`.rotate-page-images[data-page-index="${pageIndex}"][data-page-side="${pageSide}"]`)?.focus({ preventScroll: true });
+            });
+            actions.className = 'sheet-actions';
+            actions.appendChild(rotate);
+            if (!showAll || pageSide === 'front') {
+              const removePageButton = document.createElement('button');
+              removePageButton.type = 'button';
+              removePageButton.textContent = t('Remove page');
+              removePageButton.disabled = loading || templateDirty || printInProgress;
+              removePageButton.setAttribute('aria-label', t('Remove page {page}', { page: pageIndex + 1 }));
+              removePageButton.title = t('Remove page {page}', { page: pageIndex + 1 });
+              removePageButton.addEventListener('click', async () => {
+                if (loading || templateDirty || printInProgress) return;
+                if (await confirmRemovePage(pageIndex)) removePageAt(pageIndex);
+              });
+              actions.appendChild(removePageButton);
+            }
+            sheetPreview.append(createPage(pageIndex, false, pageSide, previewSheet), open);
+            sheetSide.append(sheetPreview, caption, actions);
+            tile.appendChild(sheetSide);
+          }
           preview.appendChild(tile);
         });
 
-        const count = sheets.reduce((total, sheet) => total + sheet.slots.filter(Boolean).length, 0);
         const backOnlyCount = sheets.reduce((total, sheet) => total + sheet.emptyBacks.filter(Boolean).length, 0);
-        workGroupSelect.replaceChildren(new Option(t('Choose components'), ''));
-        const componentLayouts = new Map(groups.filter(group => group.setup)
-          .map(group => [layoutKey(group.setup), group.setup]));
-        if (workGroup && setupStage === 3 && activePage !== null) {
-          const draft = sheets[activePage];
-          componentLayouts.set(layoutKey(draft), sheetSetup(draft));
-        }
-        for (const [key, setup] of componentLayouts) workGroupSelect.add(new Option(layoutLabel(setup), key));
+        cropControls.hidden = showAll || incompleteDraft || (!sheets.length && !groups.some(group => group.setup));
         const currentSetup = workGroup && (setupStage === 3 && activePage !== null ? sheets[activePage] : workGroup.setup);
-        workGroupSelect.value = currentSetup ? layoutKey(currentSetup) : '';
-        workGroupSelect.disabled = loading || templateDirty;
         newGroupButton.disabled = loading || templateDirty;
-        groupWorkflowStatus.textContent = !workGroup ? t('Choose or create components first.')
+        groupWorkflowStatus.textContent = !workGroup ? t(sheets.length ? 'Create components or open a page.' : 'Create components.')
+          : incompleteDraft ? t(draftSetupStep === 0 ? 'Choose a paper size.'
+            : templateKind.value === 'shapes' && !shapeMask ? 'Choose a PNG shape with a transparent background.'
+            : templateKind.value ? 'Set the layout below, then add images.' : 'Choose a template.')
           : setupStage === 3 ? t('Set the layout below, then add images.') : '';
+        const pageCount = sheets.length - (incompleteDraft && draftSetupStep === 0 ? 1 : 0);
         status.textContent = loading ? t(loadingMessage) : count
-          ? t('{count} {images} on {pages} {pageWord}.', { count, images: t(count === 1 ? 'image' : 'images'), pages: sheets.length, pageWord: t(sheets.length === 1 ? 'page' : 'pages') })
+          ? t('{count} {images} on {pages} {pageWord}.', { count, images: t(count === 1 ? 'image' : 'images'), pages: pageCount, pageWord: t(pageCount === 1 ? 'page' : 'pages') })
           : backOnlyCount ? t('No front images selected.')
           : t('No images selected.');
         if (activePage !== null) {
@@ -2810,34 +2914,42 @@
           objectDimensions.textContent = t('Object: {width} × {height} mm', {
             width: dimension(activeTile?.width ?? layout.width), height: dimension(activeTile?.height ?? layout.height)
           });
-          templateNotice.hidden = layout.left >= 5 && layout.top >= 5;
+          templateNotice.hidden = incompleteDraft || layout.left >= 5 && layout.top >= 5;
           const hasImages = sheets[activePage].slots.some(Boolean) || sheets[activePage].emptyBacks.some(Boolean);
           boardSplitButton.hidden = side !== 'front' || sheets[activePage].template.kind !== 'boards'
             || sheets[activePage].slots.length !== 1 || !sheets[activePage].slots[0];
           boardSplitButton.disabled = loading || templateDirty || printInProgress || !canSplitBoard(sheets[activePage]);
-          fillTemplateButton.disabled = loading || printInProgress || hasImages || setupStage !== 3;
-          fillTemplateButton.title = hasImages ? t('Fill template is available only when the page has no images.') : '';
-          cardLayoutSummary.textContent = !templateDirty && sheets[activePage].template.kind === 'cards'
+          fillTemplateButton.hidden = incompleteDraft;
+          const templateFull = !incompleteDraft && !templateDirty
+            && sheets[activePage].slots.length >= maxTemplateCapacity(sheets[activePage].template, sheets[activePage].paperSize);
+          fillTemplateButton.disabled = loading || printInProgress || hasImages || setupStage !== 3 || templateFull;
+          fillTemplateButton.title = hasImages ? t('Fill template is available only when the page has no images.')
+            : templateFull ? t('The template already has the maximum number of positions.') : '';
+          cardLayoutSummary.textContent = !incompleteDraft && !templateDirty && sheets[activePage].template.kind === 'cards'
             ? t('{count} {cards} per page · {rotation}', { count: layout.count, cards: t(layout.count === 1 ? 'card' : 'cards'), rotation: layout.rotationTurns ? t('rotated {angle}°', { angle: layout.rotationTurns * 90 }) : t('not rotated') })
             : '';
           const rotatedLimits = gridLimits(layout.height, layout.width, layout.paperWidth, layout.paperHeight);
           const rotationFits = rotatedLimits.columns > 0 && rotatedLimits.rows > 0;
-          rotateTemplate.hidden = templateKind.value === 'tokens';
+          rotateTemplate.hidden = incompleteDraft || templateKind.value === 'tokens';
           rotateTemplate.disabled = loading || templateDirty || printInProgress || hasImages || !rotationFits || setupStage !== 3;
           rotateTemplate.title = hasImages ? t('Rotate template is available only when the page has no images.') : '';
           templateRotationStatus.textContent = !rotateTemplate.hidden && !templateDirty && !hasImages && !rotationFits
             ? t('Rotation unavailable: a rotated slot would not fit within the margins.') : '';
-          selection.textContent = selectedSlot === null ? t('Select an image or empty slot.') : '';
+          selection.textContent = !incompleteDraft && selectedSlot === null ? t('Select an image or empty slot.') : '';
         }
-        frontViewButton.setAttribute('aria-pressed', String(side === 'front'));
-        backViewButton.setAttribute('aria-pressed', String(side === 'back'));
-        const showBackLayout = side === 'back' || activePage === null;
+        frontViewButton.setAttribute('aria-pressed', String(!showAll && side === 'front'));
+        backViewButton.setAttribute('aria-pressed', String(!showAll && side === 'back'));
+        allViewButton.setAttribute('aria-pressed', String(showAll));
+        allViewControl.hidden = activePage !== null;
+        const groupReady = !!workGroup && (setupStage === 4 || (setupStage === 3 && !incompleteDraft));
+        const showBackLayout = groupReady && (side === 'back' || activePage === null);
         for (const control of [backGroupControls, groupSelectControl, groupBackControl, clearGroupBackButton]) {
           control.hidden = !showBackLayout;
         }
-        backGroupControls.style.visibility = side === 'back' ? '' : 'hidden';
-        backGroupControls.inert = side !== 'back';
-        backGroupControls.setAttribute('aria-hidden', String(side !== 'back'));
+        const showBackControls = side === 'back' && !showAll;
+        backGroupControls.style.visibility = showBackControls ? '' : 'hidden';
+        backGroupControls.inert = !showBackControls;
+        backGroupControls.setAttribute('aria-hidden', String(!showBackControls));
         const previousGroup = groupSelect.value;
         const componentGroups = currentSetup
           ? groups.filter(group => group.setup && layoutKey(group.setup) === layoutKey(currentSetup)) : [];
@@ -2857,17 +2969,21 @@
         objectReplace.textContent = t(selectedSlot !== null && !selectedImage ? 'Add image' : 'Replace image');
         removeButton.textContent = t(side === 'back' ? 'Remove selected back image' : 'Remove selected front image');
         importLabel.textContent = t('Add front images');
+        importControl.hidden = side !== 'front' || !groupReady || activePage === null;
         input.setAttribute('aria-label', t(activePage === null ? 'Add front images to the last page' : 'Add front images to this page'));
-        const groupReady = !!workGroup && (setupStage === 3 || setupStage === 4);
         input.disabled = loading || templateDirty || side === 'back' || !groupReady;
         addPageButton.disabled = loading || templateDirty || setupStage !== 4;
         refreshPrintButtons();
         clearButton.disabled = loading || templateDirty || (!sheets.length && !groups.length && !workGroup);
-        frontViewButton.disabled = backViewButton.disabled = loading || templateDirty;
+        frontViewButton.disabled = loading || templateDirty;
+        backViewButton.disabled = loading || templateDirty || incompleteDraft || count === 0;
+        allViewButton.disabled = loading || templateDirty || count === 0;
         groupSelect.disabled = loading || templateDirty || !componentGroups.length;
-        groupBackInput.disabled = loading || templateDirty || !workGroup;
+        groupBackInput.disabled = loading || templateDirty || !workGroup || !selectedGroup;
         clearGroupBackButton.disabled = loading || templateDirty || !selectedGroup?.back;
         const setupInProgress = !!workGroup && setupStage > 0 && setupStage < 4;
+        for (const control of [backButton, pageTitle, previousButton, nextButton, printPageFrontButton,
+          printPageBackButton, removeButton]) control.hidden = incompleteDraft;
         backButton.disabled = loading || templateDirty || setupInProgress;
         previousButton.disabled = previousArrow.disabled = loading || templateDirty || setupInProgress || activePage === null || activePage === 0;
         nextButton.disabled = nextArrow.disabled = loading || templateDirty || setupInProgress || activePage === null || activePage === sheets.length - 1;
@@ -2879,10 +2995,12 @@
         for (const field of [paperSizeInput, templateKind, cardSizePreset, diameter, boardWidth, boardHeight, templateCount, lockCardSize, shapeInput]) {
           field.disabled = loading || hasBoardTile || !workGroup || setupStage !== 3;
         }
+        if (incompleteDraft && draftSetupStep === 0) templateKind.disabled = true;
         applyTemplateButton.hidden = setupStage === 3 || !templateDirty || (activePage !== null
           && (templateKind.value === 'cards' || templateKind.value === 'shapes')
           && sheets[activePage].template.kind === templateKind.value);
         applyTemplateButton.disabled = loading || !templateDirty;
+        cancelTemplateButton.hidden = incompleteDraft && !templateDirty;
         cancelTemplateButton.disabled = loading || !templateDirty;
         if (rebuildPrintPages) {
           preparePrintImages('front', printFrontPages, printRevision);
@@ -3087,7 +3205,7 @@
       }
 
       let backPagesChoiceRevision = 0;
-      function chooseBackPages(indices, action) {
+      function chooseBackPages(indices, action, includeFronts = false) {
         const revision = ++backPagesChoiceRevision;
         const previousSide = side;
         const fillable = action === 'print' ? indices.filter(index =>
@@ -3162,8 +3280,11 @@
           const width = Math.min(280, backSlotPreview.clientWidth);
           page.style.setProperty('--preview-zoom', width / (paperSizes[sheet.paperSize].width * 96 / 25.4));
         }
-        backPagesDescription.textContent = t(action === 'print'
-          ? 'Confirm to print the following back pages:' : 'The following back pages will be downloaded:');
+        backPagesTitle.textContent = t(includeFronts ? 'Download front and back pages' : 'Back pages');
+        backPagesConfirm.setAttribute('aria-label', t(includeFronts ? 'Confirm front and back pages' : 'Confirm listed back pages'));
+        backPagesDescription.textContent = includeFronts
+          ? t('Front pages {pages} will be downloaded. Identical back pages are downloaded only once; the back pages are listed below:', { pages: pageRanges(indices) })
+          : t(action === 'print' ? 'Confirm to print the following back pages:' : 'The following back pages will be downloaded:');
         backPagesCount.textContent = t('Checking back pages…');
         backPagesSummary.replaceChildren();
         backPagesDialog.returnValue = '';
@@ -3533,16 +3654,17 @@
           })
         }));
         const settings = {
-          activePage, selectedSlot, side, cropSteps: cropSteps.front, backCropSteps: cropSteps.back, sizeAspectRatio,
+          activePage, selectedSlot, side, showAllSides, cropSteps: cropSteps.front, backCropSteps: cropSteps.back, sizeAspectRatio,
           lockProportions: lockCardSize.checked, flip: 'long',
           rotateBacks: false, backRotationMode: 'automatic', allowBlankBacks: legacyAllowBlankBacks,
           selectedGroup: groupSelect.value ? Number(groupSelect.value) : null,
           workGroup: setupStage === 3 ? null : workGroup?.id ?? null,
           draftComponent: setupStage === 3,
+          draftSetupStep: setupStage === 3 ? draftSetupStep : undefined,
           jpgPages: jpgPages.value, jpgSides: jpgSides.value, imageFormat: imageFormat.value
         };
         return {
-          format: 'card-print-studio-project', version: 8,
+          format: 'card-print-studio-project', version: 9,
           assets: await Promise.all(assets), groups: savedGroups,
           sheets: savedSheets, projectBack: null, settings
         };
@@ -3558,7 +3680,7 @@
         }
         const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
         const indexIn = (index, length) => Number.isSafeInteger(index) && index >= 0 && index < length;
-        if (!object(project) || project.format !== 'card-print-studio-project' || ![1, 2, 3, 4, 5, 6, 7, 8].includes(project.version)
+        if (!object(project) || project.format !== 'card-print-studio-project' || ![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(project.version)
           || !Array.isArray(project.assets) || !Array.isArray(project.groups)
           || !Array.isArray(project.sheets) || !object(project.settings)) invalid();
         const files = project.assets.map(asset => {
@@ -3755,6 +3877,7 @@
           || !(settings.selectedSlot === null || (settings.activePage !== null
             && indexIn(settings.selectedSlot, restoredSheets[settings.activePage].slots.length)))
           || !['front', 'back'].includes(settings.side)
+          || !(settings.showAllSides === undefined || typeof settings.showAllSides === 'boolean')
           || !Number.isSafeInteger(settings.cropSteps) || settings.cropSteps < 0
           || !(settings.backCropSteps === undefined || (Number.isSafeInteger(settings.backCropSteps) && settings.backCropSteps >= 0))
           || !Number.isFinite(settings.sizeAspectRatio) || settings.sizeAspectRatio <= 0
@@ -3766,8 +3889,14 @@
           || (project.version >= 8 && !(settings.workGroup === null || groupById.has(settings.workGroup)))
           || !(settings.draftComponent === undefined || typeof settings.draftComponent === 'boolean')
           || (settings.draftComponent === true && (settings.activePage === null || settings.workGroup !== null))
+          || !(settings.draftSetupStep === undefined || (settings.draftComponent === true
+            && Number.isInteger(settings.draftSetupStep) && settings.draftSetupStep >= 0 && settings.draftSetupStep <= 2
+            && (settings.draftSetupStep === 2 || (settings.selectedSlot === null && settings.side === 'front'
+              && !restoredSheets[settings.activePage].slots.some(Boolean)
+              && !restoredSheets[settings.activePage].emptyBacks.some(Boolean)))))
           || !['all', 'current'].includes(settings.jpgPages)
-          || !['all', 'current'].includes(settings.jpgSides)
+          || !(['all', 'current'].includes(settings.jpgSides)
+            || (project.version >= 9 && ['front', 'back'].includes(settings.jpgSides)))
           || !(settings.imageFormat === undefined || ['jpg', 'png'].includes(settings.imageFormat))
           || (settings.activePage === null && settings.jpgPages === 'current')) invalid();
         const legacyProjectBack = await imageAt(project.projectBack);
@@ -3836,19 +3965,21 @@
           activePage = settings.activePage;
           selectedSlot = settings.selectedSlot;
           side = settings.side;
+          showAllSides = settings.showAllSides === true;
           workGroup = settings.draftComponent
             ? { id: null, name: '', back: null, setup: null }
             : groups.find(group => group.id === settings.workGroup) || null;
           setupStage = workGroup ? (workGroup.setup ? 4 : 3) : 0;
           if (workGroup && !workGroup.setup && activePage === null) activePage = 0;
           setupDraftSheet = setupStage === 3 ? sheets[activePage] : null;
+          draftSetupStep = settings.draftSetupStep === undefined ? 2 : settings.draftSetupStep;
           lockCardSize.checked = settings.lockProportions;
           legacyAllowBlankBacks = settings.allowBlankBacks;
           groupSelect.replaceChildren(new Option('', ''));
           for (const group of groups) groupSelect.add(new Option(group.name, String(group.id)));
           groupSelect.value = settings.selectedGroup === null ? '' : String(settings.selectedGroup);
           jpgPages.value = settings.jpgPages;
-          jpgSides.value = settings.jpgSides;
+          jpgSides.value = settings.jpgSides === 'current' ? settings.side : settings.jpgSides;
           imageFormat.value = settings.imageFormat === undefined ? 'jpg' : settings.imageFormat;
           if (activePage !== null) loadTemplateEditor();
           else {
@@ -3884,12 +4015,12 @@
       downloadJpgButton.addEventListener('click', async () => {
         const format = imageFormat.value;
         const selectedPage = jpgPages.value === 'current' ? activePage : null;
-        const selectedSides = jpgSides.value === 'all' ? ['front', 'back'] : [side];
+        const selectedSides = jpgSides.value === 'all' ? ['front', 'back'] : [jpgSides.value];
         const indices = selectedPage === null ? sheets.map((_, index) => index) : [selectedPage];
         clearError(error);
         if (selectedSides.includes('back') && !await confirmMissingBacks(indices)) return;
         const backIndices = selectedSides.includes('back') && indices.length > 1
-          ? await chooseBackPages(indices, 'download') : indices;
+          ? await chooseBackPages(indices, 'download', selectedSides.includes('front')) : indices;
         if (!backIndices) return;
         loadingMessage = format === 'png' ? 'Preparing PNG download…' : 'Preparing JPG download…';
         loading = true;
@@ -3938,6 +4069,12 @@
       });
 
       paperSizeInput.addEventListener('change', () => {
+        if (setupStage === 3 && draftSetupStep < 2) {
+          Object.assign(sheets[activePage], makeSheet(defaults.cards, paperSizeInput.value));
+          draftSetupStep = 1;
+          render();
+          return;
+        }
         templateDirty = true;
         moveOverflowButton.hidden = true;
         applyTemplate(false, true);
@@ -3967,10 +4104,18 @@
       });
       cardSizePreset.addEventListener('change', () => {
         const size = cardSizes[cardSizePreset.value];
-        if (!size) return;
-        boardWidth.value = formatDimension(size.width);
-        boardHeight.value = formatDimension(size.height);
-        sizeAspectRatio = size.width / size.height;
+        if (!size && ![boardWidth.valueAsNumber, boardHeight.valueAsNumber].every(value => Number.isFinite(value) && value > 0)) {
+          boardWidth.step = boardHeight.step = '0.5';
+          setTemplateDirty();
+          showError(templateError, localizedError('Enter positive dimensions in millimetres.'));
+          return;
+        }
+        const width = size ? size.width : roundDimension(boardWidth.valueAsNumber);
+        const height = size ? size.height : roundDimension(boardHeight.valueAsNumber);
+        boardWidth.value = formatDimension(width);
+        boardHeight.value = formatDimension(height);
+        updateCardSizePreset();
+        sizeAspectRatio = width / height;
         templateDirty = true;
         moveOverflowButton.hidden = true;
         applyTemplate(false, true);
@@ -4045,6 +4190,9 @@
         field.addEventListener('change', () => {
           const value = field.valueAsNumber;
           if (!Number.isFinite(value) || value <= 0) return;
+          const preset = cardSizes[cardSizePreset.value];
+          if (templateKind.value === 'cards' && preset
+            && boardWidth.valueAsNumber === preset.width && boardHeight.valueAsNumber === preset.height) return;
           const rounded = roundDimension(value);
           field.value = formatDimension(rounded);
           if (rounded !== value) field.dispatchEvent(new Event('input', { bubbles: true }));
@@ -4096,7 +4244,9 @@
           throw localizedError('Choose between 1 and 1000 boards per page.');
         }
         const current = sheets[activePage].template;
+        const preset = kind === 'cards' ? cardSizes[cardSizePreset.value] : null;
         if (kind !== 'tokens' && (!Number.isInteger(template.width * 2) || !Number.isInteger(template.height * 2))
+          && !(preset && template.width === preset.width && template.height === preset.height)
           && !(current.kind === kind && template.width === current.width && template.height === current.height)) {
           throw localizedError('Enter width and height in 0.5 mm increments.');
         }
@@ -4164,6 +4314,7 @@
           sheet.template = template;
           sheet.paperSize = paperSizeInput.value;
           sheet.layoutTurns = nextLayoutTurns;
+          if (setupStage === 3 && draftSetupStep === 1) draftSetupStep = 2;
           if (kind === 'boards') {
             boardRatios.set(sheet, pendingBoardRatio || boardRatios.get(sheet) || template.width / template.height);
           } else {
@@ -4194,10 +4345,7 @@
           const template = editorTemplate();
           delete template.orientation;
           getLayout({ ...template, count: 1 }, paperSizeInput.value);
-          const { width: paperWidth, height: paperHeight } = paperSizes[paperSizeInput.value];
-          const upright = gridLimits(template.width, template.height, paperWidth, paperHeight);
-          const sideways = gridLimits(template.height, template.width, paperWidth, paperHeight);
-          const maximum = Math.max(upright.columns * upright.rows, sideways.columns * sideways.rows);
+          const maximum = maxTemplateCapacity(template, paperSizeInput.value);
           if (maximum > 1000) throw localizedError('This size would create more than 1000 items per page. Increase the dimensions.');
           if (template.kind !== 'cards') templateCount.value = String(maximum);
           applyTemplate(false, false, 0, null, false);
@@ -4634,7 +4782,7 @@
         const files = Array.from(input.files);
         input.value = '';
         if (!files.length) return;
-        if (!workGroup || (setupStage === 3 && activePage === null)) {
+        if (!workGroup || (setupStage === 3 && (activePage === null || draftSetupStep < 2 || templateDirty))) {
           showError(error, () => t('Finish setting up the components before adding images.'));
           return;
         }
@@ -5029,8 +5177,11 @@
           return;
         }
         const setup = setupStage === 3 ? sheetSetup(sheets[activePage]) : workGroup.setup;
-        const group = groups.find(item => String(item.id) === groupSelect.value) || await groupForUpload(setup);
-        if (!group) return;
+        const group = groups.find(item => String(item.id) === groupSelect.value);
+        if (!group) {
+          showError(error, () => t('Choose a group before uploading its back image.'));
+          return;
+        }
         if (setupStage === 3) workGroup = group;
         loadingMessage = 'Loading images…';
         loading = true;
@@ -5060,12 +5211,19 @@
       });
       for (const [button, selectedSide] of [[frontViewButton, 'front'], [backViewButton, 'back']]) {
         button.addEventListener('click', () => {
+          showAllSides = false;
           side = selectedSide;
           selectedSlot = null;
           clearError(error);
           render();
         });
       }
+      allViewButton.addEventListener('click', () => {
+        showAllSides = true;
+        selectedSlot = null;
+        clearError(error);
+        render();
+      });
       cropLessButton.addEventListener('click', () => adjustCardCrop(cropSteps[side] - 1));
       cropMoreButton.addEventListener('click', () => adjustCardCrop(cropSteps[side] + 1));
       clearButton.addEventListener('click', () => {
@@ -5080,6 +5238,7 @@
         selectedSlot = null;
         templateDirty = false;
         side = 'front';
+        showAllSides = false;
         legacyAllowBlankBacks = false;
         lockCardSize.checked = true;
         sizeAspectRatio = defaults.cards.width / defaults.cards.height;
