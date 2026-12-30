@@ -207,15 +207,19 @@
     .preview { display: grid; flex: 1; min-width: 0; justify-content: center; gap: 8px; }
     .preview.overview { grid-template-columns: repeat(var(--columns, 1), var(--tile-width, 190px)); justify-content: start; }
     .preview.editor { flex: 0 1 auto; grid-template-columns: max-content; }
-    .preview.editor.split-horizontal, .preview.editor.split-vertical { grid-template-columns: repeat(var(--split-page-count), max-content); }
+    .preview.editor.split-horizontal, .preview.editor.split-vertical, .preview.editor.box-pair { grid-template-columns: repeat(var(--split-page-count), max-content); }
     #preview [data-role="cut-outline"], #preview [data-role="fold-lines"],
     #preview [data-role="cut-outline-underlay"], #preview [data-role="fold-lines-underlay"] { vector-effect: non-scaling-stroke; }
     #preview [data-role="cut-outline"] { stroke-width: calc(1.25px / var(--preview-zoom, 1)); }
     #preview [data-role="fold-lines"] { stroke-width: calc(1px / var(--preview-zoom, 1)); stroke-dasharray: calc(5px / var(--preview-zoom, 1)) calc(3px / var(--preview-zoom, 1)); }
     #preview [data-role="cut-outline-underlay"] { stroke-width: calc(3px / var(--preview-zoom, 1)); }
     #preview [data-role="fold-lines-underlay"] { stroke-width: calc(2.75px / var(--preview-zoom, 1)); stroke-dasharray: calc(5px / var(--preview-zoom, 1)) calc(3px / var(--preview-zoom, 1)); }
+    #preview [data-box-handles] { touch-action: none; }
+    #preview circle[data-box-handle] { r: calc(1.6px / var(--preview-zoom, 1)); }
     .editor-sheet { text-align: center; }
     .editor-sheet.active .page { outline: 2px solid #56c5f6; }
+    .box-sheet-select { margin-top: 3px; padding: 3px 8px; }
+    .box-sheet-select[aria-pressed="true"] { border-color: #56c5f6; }
     .dimension-bar { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; width: fit-content; max-width: 100%; margin: 4px auto; padding: 5px 10px; border: 1px solid #4b6884; border-radius: 7px; background: #1d3046; }
     .dimension-summary { color: #edf5ff; white-space: nowrap; font-size: 12px; }
     .mothergroup-heading { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -334,7 +338,7 @@
               <div class="brand-heading">
                 <h1>Card Print Studio</h1>
                 <!-- Increment the version whenever this file changes. First number: 0 or greater; second and third: 1-10. -->
-                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.6</span></span>
+                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.7</span></span>
                 <span id="update-status" class="update-status" role="status" aria-live="polite">
                   <span id="update-symbol" aria-hidden="true"></span><span id="update-description" class="sr-only"></span>
                 </span>
@@ -540,7 +544,7 @@
             <label>Lid height (mm) <input id="box-lid-height" type="number" min="0.5" step="0.5" value="30"></label>
             <label>Base width (mm) <input id="box-base-width" type="number" min="0.5" step="0.5" value="99"></label>
             <label>Base length (mm) <input id="box-base-length" type="number" min="0.5" step="0.5" value="99"></label>
-            <label>Base height (mm) <input id="box-base-height" type="number" min="0.5" step="0.5" value="27"></label>
+            <label>Base height (mm) <input id="box-base-height" type="number" min="0.5" step="0.5" value="29"></label>
             <label>Wrap width (mm) <input id="box-wrap" type="number" min="0" step="0.5" value="10"></label>
             <label><input id="box-guides" type="checkbox" checked> Show cut and fold lines</label>
             <label class="upload">Choose centre image <input id="box-centre" type="file" accept="image/*"></label>
@@ -631,11 +635,11 @@
         <details>
         <summary><h3>How do I make a box?</h3></summary>
         <ul>
-          <li>Select New components, choose a paper size, then choose Box. Enter the outside dimensions of the lid and base separately, and adjust the wrap width for each part.</li>
+          <li>Select New components, choose a paper size, then choose Box. The base starts 1 mm smaller than the lid in each dimension and follows lid changes, keeping any difference you set manually. Adjust the wrap width for each part separately. You can change these values after adding images.</li>
           <li>Choose the paper size and whether to put both parts together when possible. Larger parts are split across sheets with a 7 mm overlap for joining; the printable margin is separate.</li>
-          <li>Each box layout, or each piece when split, is centered on its sheet.</li>
+          <li>Each box layout, or each piece when split, is centered on its sheet. When the lid and base occupy one sheet each, both are shown together; select a sheet to edit it.</li>
           <li>Select Lid or Base, upload its centre image and optionally choose one image for all sides or separate images for each side.</li>
-          <li>Drag the centre image or its handles to move or resize it. It appears above the side images. Use Show cut and fold lines to include or hide guides.</li>
+          <li>Drag the centre image or its handles to move or resize it, including beyond the box outline. Only the area inside the outline is printed. It appears above the side images. Use Show cut and fold lines to include or hide guides.</li>
           <li>Save the project to keep the box editable. Print at 100% scale with no margins, or download the pages as JPG or PNG.</li>
         </ul>
         </details>
@@ -854,11 +858,11 @@
         'This box needs more than 400 pages for one part. Choose larger paper or smaller dimensions.': 'Αυτό το κουτί χρειάζεται περισσότερες από 400 σελίδες για ένα μέρος. Επίλεξε μεγαλύτερο χαρτί ή μικρότερες διαστάσεις.',
         'Recommended paper: A2. Large parts will be split across sheets.': 'Προτεινόμενο χαρτί: A2. Τα μεγάλα μέρη θα χωριστούν σε φύλλα.',
         'How do I make a box?': 'Πώς φτιάχνω ένα κουτί;',
-        'Each box layout, or each piece when split, is centered on its sheet.': 'Κάθε διάταξη κουτιού ή κομμάτι της όταν χωρίζεται κεντράρεται στο φύλλο.',
-        'Select New components, choose a paper size, then choose Box. Enter the outside dimensions of the lid and base separately, and adjust the wrap width for each part.': 'Επίλεξε Νέα components, μέγεθος χαρτιού και έπειτα Κουτί. Συμπλήρωσε ξεχωριστά τις εξωτερικές διαστάσεις για καπάκι και βάση και ρύθμισε το περιθώριο γυρίσματος για κάθε μέρος.',
+        'Each box layout, or each piece when split, is centered on its sheet. When the lid and base occupy one sheet each, both are shown together; select a sheet to edit it.': 'Κάθε διάταξη κουτιού ή κομμάτι της όταν χωρίζεται κεντράρεται στο φύλλο. Όταν το καπάκι και η βάση καταλαμβάνουν από ένα φύλλο, εμφανίζονται μαζί· επίλεξε ένα φύλλο για επεξεργασία.',
+        'Select New components, choose a paper size, then choose Box. The base starts 1 mm smaller than the lid in each dimension and follows lid changes, keeping any difference you set manually. Adjust the wrap width for each part separately. You can change these values after adding images.': 'Επίλεξε Νέα components, μέγεθος χαρτιού και έπειτα Κουτί. Η βάση αρχικά είναι 1 χιλιοστό μικρότερη από το καπάκι σε κάθε διάσταση και ακολουθεί τις αλλαγές του, διατηρώντας όποια διαφορά ορίσεις χειροκίνητα. Ρύθμισε ξεχωριστά το περιθώριο γυρίσματος κάθε μέρους. Μπορείς να αλλάξεις αυτές τις τιμές και μετά την προσθήκη εικόνων.',
         'Choose the paper size and whether to put both parts together when possible. Larger parts are split across sheets with a 7 mm overlap for joining; the printable margin is separate.': 'Επίλεξε μέγεθος χαρτιού και αν τα δύο μέρη θα μπαίνουν μαζί όταν χωρούν. Τα μεγαλύτερα μέρη χωρίζονται σε φύλλα με επικάλυψη 7 mm για την ένωση· το περιθώριο εκτύπωσης είναι ξεχωριστό.',
         'Select Lid or Base, upload its centre image and optionally choose one image for all sides or separate images for each side.': 'Επίλεξε Καπάκι ή Βάση, ανέβασε την κεντρική εικόνα και, προαιρετικά, μία εικόνα για όλες τις πλευρές ή ξεχωριστές εικόνες για κάθε πλευρά.',
-        'Drag the centre image or its handles to move or resize it. It appears above the side images. Use Show cut and fold lines to include or hide guides.': 'Σύρε την κεντρική εικόνα ή τις λαβές της για μετακίνηση ή αλλαγή μεγέθους. Εμφανίζεται πάνω από τις πλαϊνές εικόνες. Χρησιμοποίησε την επιλογή γραμμών κοπής και διπλώματος για εμφάνιση ή απόκρυψή τους.',
+        'Drag the centre image or its handles to move or resize it, including beyond the box outline. Only the area inside the outline is printed. It appears above the side images. Use Show cut and fold lines to include or hide guides.': 'Σύρε την κεντρική εικόνα ή τις λαβές της για μετακίνηση ή αλλαγή μεγέθους, ακόμη και πέρα από το περίγραμμα του κουτιού. Εκτυπώνεται μόνο η περιοχή μέσα στο περίγραμμα. Εμφανίζεται πάνω από τις πλαϊνές εικόνες. Χρησιμοποίησε την επιλογή γραμμών κοπής και διπλώματος για εμφάνιση ή απόκρυψή τους.',
         'Save the project to keep the box editable. Print at 100% scale with no margins, or download the pages as JPG or PNG.': 'Αποθήκευσε το έργο για να μπορείς να επεξεργαστείς ξανά το κουτί. Εκτύπωσε σε κλίμακα 100% χωρίς περιθώρια ή κατέβασε τις σελίδες ως JPG ή PNG.',
         'Lid': 'Καπάκι',
         'Base': 'Βάση',
@@ -1247,6 +1251,7 @@
         'Unable to open project: {error}': 'Δεν ήταν δυνατό το άνοιγμα του έργου: {error}',
         'Enter a group name.': 'Εισήγαγε όνομα ομάδας.',
         'Enter positive dimensions in millimetres.': 'Εισήγαγε θετικές διαστάσεις σε χιλιοστά.',
+        'The base must remain at least 0.5 mm in each dimension. Adjust the base or choose a larger lid dimension.': 'Η βάση πρέπει να παραμένει τουλάχιστον 0,5 χιλιοστά σε κάθε διάσταση. Ρύθμισε τη βάση ή επίλεξε μεγαλύτερη διάσταση για το καπάκι.',
         'These card dimensions do not fit within the {margin} mm margins in either orientation.': 'Οι διαστάσεις της κάρτας δεν χωρούν μέσα στα περιθώρια των {margin} mm σε κανέναν προσανατολισμό.',
         'These card dimensions do not fit within the {margin} mm margins in the selected orientation.': 'Οι διαστάσεις της κάρτας δεν χωρούν μέσα στα περιθώρια των {margin} mm στον επιλεγμένο προσανατολισμό.',
         'This size would create more than 1000 cards per page. Increase the card dimensions.': 'Αυτό το μέγεθος θα δημιουργούσε περισσότερες από 1000 κάρτες ανά σελίδα. Αύξησε τις διαστάσεις.',
@@ -1337,11 +1342,11 @@
         'This box needs more than 400 pages for one part. Choose larger paper or smaller dimensions.': 'Dieses Schachtelteil benötigt mehr als 400 Seiten. Wähle größeres Papier oder kleinere Maße.',
         'Recommended paper: A2. Large parts will be split across sheets.': 'Empfohlenes Papier: A2. Große Teile werden auf mehrere Bögen verteilt.',
         'How do I make a box?': 'Wie erstelle ich eine Schachtel?',
-        'Each box layout, or each piece when split, is centered on its sheet.': 'Jede Schachtelvorlage oder jedes geteilte Stück wird auf dem jeweiligen Bogen zentriert.',
-        'Select New components, choose a paper size, then choose Box. Enter the outside dimensions of the lid and base separately, and adjust the wrap width for each part.': 'Wähle Neue Komponenten, ein Papierformat und dann Schachtel. Gib die Außenmaße von Deckel und Unterteil getrennt ein und passe die Umschlagbreite für jedes Teil an.',
+        'Each box layout, or each piece when split, is centered on its sheet. When the lid and base occupy one sheet each, both are shown together; select a sheet to edit it.': 'Jede Schachtelvorlage oder jedes geteilte Stück wird auf dem jeweiligen Bogen zentriert. Wenn Deckel und Unterteil je einen Bogen belegen, werden beide zusammen angezeigt; wähle einen Bogen zum Bearbeiten aus.',
+        'Select New components, choose a paper size, then choose Box. The base starts 1 mm smaller than the lid in each dimension and follows lid changes, keeping any difference you set manually. Adjust the wrap width for each part separately. You can change these values after adding images.': 'Wähle Neue Komponenten, ein Papierformat und dann Schachtel. Das Unterteil ist zunächst in jeder Abmessung 1 mm kleiner als der Deckel und folgt dessen Änderungen; manuell eingestellte Unterschiede bleiben erhalten. Passe die Umschlagbreite für jedes Teil getrennt an. Diese Werte kannst du auch nach dem Hinzufügen von Bildern ändern.',
         'Choose the paper size and whether to put both parts together when possible. Larger parts are split across sheets with a 7 mm overlap for joining; the printable margin is separate.': 'Wähle das Papierformat und ob beide Teile möglichst zusammen gedruckt werden. Größere Teile werden mit 7 mm Überlappung auf mehrere Bögen verteilt; der Druckrand ist davon unabhängig.',
         'Select Lid or Base, upload its centre image and optionally choose one image for all sides or separate images for each side.': 'Wähle Deckel oder Unterteil, lade das Bild für die Mitte hoch und wähle optional ein Bild für alle Seiten oder einzelne Bilder für jede Seite.',
-        'Drag the centre image or its handles to move or resize it. It appears above the side images. Use Show cut and fold lines to include or hide guides.': 'Ziehe das mittlere Bild oder seine Griffe, um es zu verschieben oder zu skalieren. Es liegt über den Seitenbildern. Schnitt- und Falzlinien lassen sich ein- oder ausblenden.',
+        'Drag the centre image or its handles to move or resize it, including beyond the box outline. Only the area inside the outline is printed. It appears above the side images. Use Show cut and fold lines to include or hide guides.': 'Ziehe das mittlere Bild oder seine Griffe, um es auch über den Schachtelrand hinaus zu verschieben oder zu skalieren. Nur der Bereich innerhalb des Umrisses wird gedruckt. Es liegt über den Seitenbildern. Schnitt- und Falzlinien lassen sich ein- oder ausblenden.',
         'Save the project to keep the box editable. Print at 100% scale with no margins, or download the pages as JPG or PNG.': 'Speichere das Projekt, damit die Schachtel bearbeitbar bleibt. Drucke mit 100 % Skalierung ohne Ränder oder lade die Seiten als JPG oder PNG herunter.',
         'Lid': "Deckel",
         'Base': "Unterteil",
@@ -1730,6 +1735,7 @@
         'Unable to open project: {error}': "Projekt konnte nicht ge\u00f6ffnet werden: {error}",
         'Enter a group name.': "Gib einen Gruppennamen ein.",
         'Enter positive dimensions in millimetres.': "Gib positive Ma\u00dfe in Millimetern ein.",
+        'The base must remain at least 0.5 mm in each dimension. Adjust the base or choose a larger lid dimension.': 'Das Unterteil muss in jeder Abmessung mindestens 0,5 mm groß bleiben. Passe das Unterteil an oder wähle ein größeres Deckelmaß.',
         'These card dimensions do not fit within the {margin} mm margins in either orientation.': "Diese Kartenma\u00dfe passen in keiner Ausrichtung innerhalb der {margin} mm breiten R\u00e4nder.",
         'These card dimensions do not fit within the {margin} mm margins in the selected orientation.': "Diese Kartenma\u00dfe passen in der gew\u00e4hlten Ausrichtung nicht innerhalb der {margin} mm breiten R\u00e4nder.",
         'This size would create more than 1000 cards per page. Increase the card dimensions.': "Diese Gr\u00f6\u00dfe w\u00fcrde mehr als 1000 Karten pro Seite erzeugen. Vergr\u00f6\u00dfere die Kartenma\u00dfe.",
@@ -1975,7 +1981,7 @@
           });
           return {
             lid: part(100, 100, 30),
-            base: part(99, 99, 27),
+            base: part(99, 99, 29),
             guides: true,
             combine: true,
             selectedPart: 'lid'
@@ -2799,6 +2805,16 @@
         return pages;
       }
 
+      function boxPagePair(pageIndex) {
+        const group = sheets[pageIndex]?.boxGroup;
+        if (!group) return [];
+        const indices = sheets.flatMap((sheet, index) => sheet.boxGroup === group ? [index] : []);
+        if (indices.length !== 2 || indices[1] !== indices[0] + 1) return [];
+        const parts = indices.map(index => sheets[index].boxPlacements);
+        return parts.every(placements => placements.length === 1)
+          && new Set(parts.map(placements => placements[0].part)).size === 2 ? indices : [];
+      }
+
       function updateBoxPaperRecommendation(model) {
         const nets = boxNets(model);
         const recommendation = recommendBoxPaper(nets);
@@ -3340,7 +3356,8 @@
         } else {
           const paper = paperSizes[sheets[activePage].paperSize];
           const count = preview.querySelectorAll('.editor-sheet').length || 1;
-          const heightScale = count === 1 ? window.innerHeight * .7 / (paper.height * 96 / 25.4) : 1;
+          const heightScale = count === 1 || preview.classList.contains('box-pair')
+            ? window.innerHeight * .7 / (paper.height * 96 / 25.4) : 1;
           scale = Math.min(1, heightScale, Math.max(1, width - (count - 1) * 8) / (count * paper.width * 96 / 25.4));
         }
         preview.style.setProperty('--columns', columns);
@@ -3817,24 +3834,19 @@
       function constrainedBoxDrag(rect, handle, dx, dy, net) {
         const moved = boxInteractions.drag(rect, handle, dx, dy);
         if (handle === 'move') {
-          moved.x = Math.min(net.width - moved.width, Math.max(0, moved.x));
-          moved.y = Math.min(net.height - moved.height, Math.max(0, moved.y));
-        } else {
-          const right = Math.min(net.width, moved.x + moved.width);
-          const bottom = Math.min(net.height, moved.y + moved.height);
-          moved.x = Math.max(0, moved.x);
-          moved.y = Math.max(0, moved.y);
-          moved.width = right - moved.x;
-          moved.height = bottom - moved.y;
+          moved.x = Math.min(net.width - 0.5, Math.max(0.5 - moved.width, moved.x));
+          moved.y = Math.min(net.height - 0.5, Math.max(0.5 - moved.height, moved.y));
         }
         return moved;
       }
 
-      function addBoxHandles(parent, group, partName, net) {
+      function addBoxHandles(parent, image, group, partName, net, bounds) {
         const centre = group.box[partName].centre;
         if (!centre) return;
         const frame = { x: centre.x, y: centre.y, width: centre.width, height: centre.height };
         const overlay = svgElement('g', { 'data-box-handles': partName });
+        const centreImage = image.querySelector('[data-role="centre-artwork"] image');
+        const centreClip = image.querySelector('clipPath[id$="-centre"] rect');
         const hit = svgElement('rect', {
           x: frame.x, y: frame.y, width: frame.width, height: frame.height,
           fill: 'transparent', stroke: '#008bc5', 'stroke-width': 0.6,
@@ -3843,21 +3855,45 @@
         });
         hit.style.cursor = 'move';
         overlay.appendChild(hit);
-        const positions = {
-          nw: [frame.x, frame.y], n: [frame.x + frame.width / 2, frame.y],
-          ne: [frame.x + frame.width, frame.y], e: [frame.x + frame.width, frame.y + frame.height / 2],
-          se: [frame.x + frame.width, frame.y + frame.height], s: [frame.x + frame.width / 2, frame.y + frame.height],
-          sw: [frame.x, frame.y + frame.height], w: [frame.x, frame.y + frame.height / 2]
-        };
-        for (const [name, [x, y]] of Object.entries(positions)) {
+        const handles = new Map();
+        for (const name of ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']) {
           const handle = svgElement('circle', {
-            cx: x, cy: y, r: 2, fill: '#fff', stroke: '#008bc5', 'stroke-width': 0.7,
+            r: 2, fill: '#fff', stroke: '#008bc5', 'stroke-width': 0.7,
             'data-box-handle': name, tabindex: 0,
             'aria-label': t('Resize box image: {direction}', { direction: name })
           });
           handle.style.cursor = `${name}-resize`;
           overlay.appendChild(handle);
+          handles.set(name, handle);
         }
+        const setRect = (element, rect) => {
+          for (const key of ['x', 'y', 'width', 'height']) element.setAttribute(key, rect[key]);
+        };
+        const update = () => {
+          setRect(hit, centre);
+          setRect(centreClip, centre);
+          setRect(centreImage, {
+            x: centre.x - centre.width * centre.crop.x / centre.crop.width,
+            y: centre.y - centre.height * centre.crop.y / centre.crop.height,
+            width: centre.width / centre.crop.width,
+            height: centre.height / centre.crop.height
+          });
+          const left = Math.max(bounds.left, Math.min(bounds.right, centre.x));
+          const right = Math.max(bounds.left, Math.min(bounds.right, centre.x + centre.width));
+          const top = Math.max(bounds.top, Math.min(bounds.bottom, centre.y));
+          const bottom = Math.max(bounds.top, Math.min(bounds.bottom, centre.y + centre.height));
+          const positions = {
+            nw: [left, top], n: [(left + right) / 2, top],
+            ne: [right, top], e: [right, (top + bottom) / 2],
+            se: [right, bottom], s: [(left + right) / 2, bottom],
+            sw: [left, bottom], w: [left, (top + bottom) / 2]
+          };
+          for (const [name, [x, y]] of Object.entries(positions)) {
+            handles.get(name).setAttribute('cx', x);
+            handles.get(name).setAttribute('cy', y);
+          }
+        };
+        update();
         overlay.addEventListener('pointerdown', event => {
           const handle = event.target.getAttribute('data-box-handle');
           if (!handle || event.button !== 0 || loading || templateDirty) return;
@@ -3868,20 +3904,25 @@
           const inverse = matrix.inverse();
           const start = new DOMPoint(event.clientX, event.clientY).matrixTransform(inverse);
           const initial = { x: centre.x, y: centre.y, width: centre.width, height: centre.height };
+          overlay.setPointerCapture(event.pointerId);
           const onMove = move => {
-            const point = new DOMPoint(move.clientX, move.clientY).matrixTransform(inverse);
+            if (move.pointerId !== event.pointerId) return;
+            const currentMatrix = overlay.getScreenCTM();
+            if (!currentMatrix) return;
+            const point = new DOMPoint(move.clientX, move.clientY).matrixTransform(currentMatrix.inverse());
             Object.assign(centre, constrainedBoxDrag(initial, handle, point.x - start.x, point.y - start.y, net));
-            render(true);
+            update();
           };
-          const onEnd = () => {
+          const onEnd = end => {
+            if (end.pointerId !== event.pointerId) return;
             window.removeEventListener('pointermove', onMove);
             window.removeEventListener('pointerup', onEnd);
             window.removeEventListener('pointercancel', onEnd);
             render();
           };
           window.addEventListener('pointermove', onMove);
-          window.addEventListener('pointerup', onEnd, { once: true });
-          window.addEventListener('pointercancel', onEnd, { once: true });
+          window.addEventListener('pointerup', onEnd);
+          window.addEventListener('pointercancel', onEnd);
         });
         overlay.addEventListener('keydown', event => {
           const handle = event.target.getAttribute('data-box-handle');
@@ -3906,6 +3947,7 @@
           viewBox: `0 0 ${paper.width} ${paper.height}`
         });
         root.appendChild(svgElement('rect', { x: 0, y: 0, width: paper.width, height: paper.height, fill: '#fff' }));
+        const handleLayers = [];
         for (const placement of sheet.boxPlacements) {
           const net = nets[placement.part];
           const tile = placement.tile;
@@ -3919,11 +3961,24 @@
           image.setAttribute('height', net.height);
           oriented.appendChild(image);
           if (editable && side === 'front' && group.box.selectedPart === placement.part) {
-            addBoxHandles(oriented, group, placement.part, net);
+            const x = placement.x - tile.x;
+            const y = placement.y - tile.y;
+            const layer = svgElement('g', {
+              transform: `translate(${x} ${y})${placement.rotated ? ` translate(${net.height} 0) rotate(90)` : ''}`
+            });
+            const margin = 10;
+            const bounds = placement.rotated
+              ? { left: margin - y, right: paper.height - margin - y,
+                  top: net.height - (paper.width - margin - x), bottom: net.height - (margin - x) }
+              : { left: margin - x, right: paper.width - margin - x,
+                  top: margin - y, bottom: paper.height - margin - y };
+            addBoxHandles(layer, image, group, placement.part, net, bounds);
+            handleLayers.push(layer);
           }
           viewport.appendChild(oriented);
           root.appendChild(viewport);
         }
+        root.append(...handleLayers);
         return root;
       }
 
@@ -4224,6 +4279,8 @@
         if (!count) showAllSides = false;
         const showAll = showAllSides && activePage === null && !backPrintPreview;
         const incompleteDraft = setupStage === 3 && draftSetupStep < 2;
+        const boxPair = activeBox && side === 'front' ? boxPagePair(activePage) : [];
+        const pairOnly = boxPair.length === 2 && sheets.length === 2;
         const rebuildPrintPages = !printInProgress && previewOnly !== true;
         cropValue.textContent = `${cropSteps[side] / 2} mm`;
         cropValue.title = cropValue.textContent;
@@ -4241,7 +4298,7 @@
         objectDimensions.hidden = incompleteDraft || activeBox;
         jpgPages.options[1].disabled = activePage === null;
         if (activePage === null && jpgPages.value === 'current') jpgPages.value = 'all';
-        previousArrow.hidden = nextArrow.hidden = activePage === null || incompleteDraft;
+        previousArrow.hidden = nextArrow.hidden = activePage === null || incompleteDraft || pairOnly;
 
         if (rebuildPrintPages) {
           sheets.forEach((sheet, pageIndex) => {
@@ -4264,7 +4321,12 @@
           preview.classList.add(`split-${activeTile.axis}`);
           preview.style.setProperty('--split-page-count', splitPages.length);
         }
-        const order = activePage === null ? [...layouts.values()].flat() : splitPages.length > 1 ? splitPages : [activePage];
+        if (boxPair.length === 2) {
+          preview.classList.add('box-pair');
+          preview.style.setProperty('--split-page-count', boxPair.length);
+        }
+        const order = activePage === null ? [...layouts.values()].flat()
+          : splitPages.length > 1 ? splitPages : boxPair.length === 2 ? boxPair : [activePage];
         const displayedLayouts = new Set();
         order.forEach(pageIndex => {
           const sheet = sheets[pageIndex];
@@ -4296,12 +4358,24 @@
             if (incompleteDraft && draftSetupStep === 0) return;
             const blankTemplate = incompleteDraft || (setupStage === 3 && templateDirty && templateKind.value !== sheet.template.kind);
             const page = blankTemplate ? createBlankPage(sheet.paperSize) : createPage(pageIndex, true, side, previewSheet);
-            if (splitPages.length > 1) {
+            if (splitPages.length > 1 || boxPair.length === 2) {
               const wrapper = document.createElement('div');
-              const caption = document.createElement('div');
+              const caption = document.createElement(boxPair.length === 2 ? 'button' : 'div');
               wrapper.className = `editor-sheet${pageIndex === activePage ? ' active' : ''}`;
-              caption.className = 'sheet-caption';
-              caption.textContent = t(pageIndex === activePage ? 'Page {page} (current)' : 'Page {page}', { page: pageIndex + 1 });
+              if (boxPair.length === 2) {
+                caption.type = 'button';
+                caption.className = 'box-sheet-select';
+                caption.textContent = `${t(sheet.boxPlacements[0].part === 'lid' ? 'Lid' : 'Base')} · ${t('Page {page}', { page: pageIndex + 1 })}`;
+                caption.setAttribute('aria-pressed', String(pageIndex === activePage));
+                caption.disabled = loading || templateDirty || printInProgress;
+                caption.addEventListener('click', () => { if (pageIndex !== activePage) activatePage(pageIndex); });
+                page.addEventListener('click', () => {
+                  if (pageIndex !== activePage && !loading && !templateDirty && !printInProgress) activatePage(pageIndex);
+                });
+              } else {
+                caption.className = 'sheet-caption';
+                caption.textContent = t(pageIndex === activePage ? 'Page {page} (current)' : 'Page {page}', { page: pageIndex + 1 });
+              }
               wrapper.append(page, caption);
               preview.appendChild(wrapper);
             } else {
@@ -4468,11 +4542,14 @@
         const setupInProgress = !!workGroup && setupStage > 0 && setupStage < 4;
         for (const control of [backButton, pageTitle, previousButton, nextButton, printPageFrontButton,
           printPageBackButton, removeButton]) control.hidden = incompleteDraft;
+        if (pairOnly) previousButton.hidden = nextButton.hidden = true;
         removeButton.hidden = incompleteDraft || activeBox;
         printPageBackButton.hidden = incompleteDraft || activeBox;
         backButton.disabled = loading || templateDirty || setupInProgress;
-        previousButton.disabled = previousArrow.disabled = loading || templateDirty || setupInProgress || activePage === null || activePage === 0;
-        nextButton.disabled = nextArrow.disabled = loading || templateDirty || setupInProgress || activePage === null || activePage === sheets.length - 1;
+        const firstVisiblePage = boxPair.length === 2 ? boxPair[0] : activePage;
+        const lastVisiblePage = boxPair.length === 2 ? boxPair[1] : activePage;
+        previousButton.disabled = previousArrow.disabled = loading || templateDirty || setupInProgress || activePage === null || firstVisiblePage === 0;
+        nextButton.disabled = nextArrow.disabled = loading || templateDirty || setupInProgress || activePage === null || lastVisiblePage === sheets.length - 1;
         replaceInput.disabled = loading || templateDirty || selectedSlot === null;
         removeButton.disabled = loading || templateDirty || selectedSlot === null || !(side === 'back' ? (selectedCard ? backImage(selectedCard) : selectedBack) : selectedCard);
         useSharedButton.disabled = loading || templateDirty || !selectedCard || selectedCard.back === undefined;
@@ -4586,6 +4663,12 @@
               next[part][dimension] = field.valueAsNumber;
             }
           }
+          for (const dimension of ['width', 'height', 'depth']) {
+            next.base[dimension] += next.lid[dimension] - model.lid[dimension];
+            if (next.base[dimension] < 0.5) {
+              throw localizedError('The base must remain at least 0.5 mm in each dimension. Adjust the base or choose a larger lid dimension.');
+            }
+          }
           if (!boxWrap.checkValidity()) throw localizedError('Enter positive dimensions in millimetres.');
           next[model.selectedPart].wrap = boxWrap.valueAsNumber;
           const oldNets = boxNets(model);
@@ -4598,12 +4681,10 @@
             const face = nextNets[part].face;
             const sx = face.width / oldFace.width;
             const sy = face.height / oldFace.height;
-            const width = Math.min(nextNets[part].width, centre.width * sx);
-            const height = Math.min(nextNets[part].height, centre.height * sy);
             next[part].centre = {
-              ...centre, width, height,
-              x: Math.max(0, Math.min(nextNets[part].width - width, face.x + (centre.x - oldFace.x) * sx)),
-              y: Math.max(0, Math.min(nextNets[part].height - height, face.y + (centre.y - oldFace.y) * sy))
+              ...centre, width: centre.width * sx, height: centre.height * sy,
+              x: face.x + (centre.x - oldFace.x) * sx,
+              y: face.y + (centre.y - oldFace.y) * sy
             };
           }
           workGroup.box = next;
@@ -6870,7 +6951,9 @@
       });
       for (const [button, direction] of [[previousButton, -1], [previousArrow, -1], [nextButton, 1], [nextArrow, 1]]) {
         button.addEventListener('click', () => {
-          activatePage(activePage + direction);
+          const pair = boxPagePair(activePage);
+          const current = pair.length === 2 ? pair[direction < 0 ? 0 : 1] : activePage;
+          activatePage(current + direction);
         });
       }
       removeButton.addEventListener('click', () => {
