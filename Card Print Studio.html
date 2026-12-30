@@ -328,7 +328,7 @@
               <div class="brand-heading">
                 <h1>Card Print Studio</h1>
                 <!-- Increment the version whenever this file changes. First number: 0 or greater; second and third: 1-10. -->
-                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.4</span></span>
+                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.5</span></span>
                 <span id="update-status" class="update-status" role="status" aria-live="polite">
                   <span id="update-symbol" aria-hidden="true"></span><span id="update-description" class="sr-only"></span>
                 </span>
@@ -627,6 +627,7 @@
         <ul>
           <li>Select New components, choose a paper size, then choose Box. Enter the outside dimensions of the lid and base separately, and adjust the wrap width for each part.</li>
           <li>Choose the paper size and whether to put both parts together when possible. Larger parts are split across sheets with a 7 mm overlap for joining; the printable margin is separate.</li>
+          <li>Each box layout, or each piece when split, is centered on its sheet.</li>
           <li>Select Lid or Base, upload its centre image and optionally choose one image for all sides or separate images for each side.</li>
           <li>Drag the centre image or its handles to move or resize it. It appears above the side images. Use Show cut and fold lines to include or hide guides.</li>
           <li>Save the project to keep the box editable. Print at 100% scale with no margins, or download the pages as JPG or PNG.</li>
@@ -847,6 +848,7 @@
         'This box needs more than 400 pages for one part. Choose larger paper or smaller dimensions.': 'Αυτό το κουτί χρειάζεται περισσότερες από 400 σελίδες για ένα μέρος. Επίλεξε μεγαλύτερο χαρτί ή μικρότερες διαστάσεις.',
         'Recommended paper: A2. Large parts will be split across sheets.': 'Προτεινόμενο χαρτί: A2. Τα μεγάλα μέρη θα χωριστούν σε φύλλα.',
         'How do I make a box?': 'Πώς φτιάχνω ένα κουτί;',
+        'Each box layout, or each piece when split, is centered on its sheet.': 'Κάθε διάταξη κουτιού ή κομμάτι της όταν χωρίζεται κεντράρεται στο φύλλο.',
         'Select New components, choose a paper size, then choose Box. Enter the outside dimensions of the lid and base separately, and adjust the wrap width for each part.': 'Επίλεξε Νέα components, μέγεθος χαρτιού και έπειτα Κουτί. Συμπλήρωσε ξεχωριστά τις εξωτερικές διαστάσεις για καπάκι και βάση και ρύθμισε το περιθώριο γυρίσματος για κάθε μέρος.',
         'Choose the paper size and whether to put both parts together when possible. Larger parts are split across sheets with a 7 mm overlap for joining; the printable margin is separate.': 'Επίλεξε μέγεθος χαρτιού και αν τα δύο μέρη θα μπαίνουν μαζί όταν χωρούν. Τα μεγαλύτερα μέρη χωρίζονται σε φύλλα με επικάλυψη 7 mm για την ένωση· το περιθώριο εκτύπωσης είναι ξεχωριστό.',
         'Select Lid or Base, upload its centre image and optionally choose one image for all sides or separate images for each side.': 'Επίλεξε Καπάκι ή Βάση, ανέβασε την κεντρική εικόνα και, προαιρετικά, μία εικόνα για όλες τις πλευρές ή ξεχωριστές εικόνες για κάθε πλευρά.',
@@ -1329,6 +1331,7 @@
         'This box needs more than 400 pages for one part. Choose larger paper or smaller dimensions.': 'Dieses Schachtelteil benötigt mehr als 400 Seiten. Wähle größeres Papier oder kleinere Maße.',
         'Recommended paper: A2. Large parts will be split across sheets.': 'Empfohlenes Papier: A2. Große Teile werden auf mehrere Bögen verteilt.',
         'How do I make a box?': 'Wie erstelle ich eine Schachtel?',
+        'Each box layout, or each piece when split, is centered on its sheet.': 'Jede Schachtelvorlage oder jedes geteilte Stück wird auf dem jeweiligen Bogen zentriert.',
         'Select New components, choose a paper size, then choose Box. Enter the outside dimensions of the lid and base separately, and adjust the wrap width for each part.': 'Wähle Neue Komponenten, ein Papierformat und dann Schachtel. Gib die Außenmaße von Deckel und Unterteil getrennt ein und passe die Umschlagbreite für jedes Teil an.',
         'Choose the paper size and whether to put both parts together when possible. Larger parts are split across sheets with a 7 mm overlap for joining; the printable margin is separate.': 'Wähle das Papierformat und ob beide Teile möglichst zusammen gedruckt werden. Größere Teile werden mit 7 mm Überlappung auf mehrere Bögen verteilt; der Druckrand ist davon unabhängig.',
         'Select Lid or Base, upload its centre image and optionally choose one image for all sides or separate images for each side.': 'Wähle Deckel oder Unterteil, lade das Bild für die Mitte hoch und wähle optional ein Bild für alle Seiten oder einzelne Bilder für jede Seite.',
@@ -2530,8 +2533,12 @@
         if (!paper) throw new RangeError('Unknown paper size.');
         const pair = combine ? boxPairPlacement(nets, paperSize) : null;
         if (pair) {
+          const right = Math.max(...pair.map(entry => entry.x + entry.width));
+          const bottom = Math.max(...pair.map(entry => entry.y + entry.height));
+          const offsetX = (paper.width - marginMm - right) / 2;
+          const offsetY = (paper.height - marginMm - bottom) / 2;
           return [pair.map(entry => ({
-            part: entry.part, rotated: entry.rotated, x: entry.x, y: entry.y,
+            part: entry.part, rotated: entry.rotated, x: entry.x + offsetX, y: entry.y + offsetY,
             tile: { x: 0, y: 0, width: entry.width, height: entry.height }
           }))];
         }
@@ -2548,7 +2555,10 @@
           }
           const plan = boxGeometry.planTiles(best.width, best.height, paper.width, paper.height, marginMm, 7);
           for (const tile of plan.tiles) {
-            pages.push([{ part, rotated: best.rotated, x: marginMm, y: marginMm, tile }]);
+            pages.push([{
+              part, rotated: best.rotated,
+              x: (paper.width - tile.width) / 2, y: (paper.height - tile.height) / 2, tile
+            }]);
           }
         }
         return pages;
