@@ -300,7 +300,7 @@
             <div class="brand-heading">
               <h1>Card Print Studio</h1>
               <!-- Increment the version whenever this file changes. -->
-              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.4.3</span></span>
+              <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.4.7</span></span>
               <span id="update-status" class="app-version" role="status" aria-live="polite"></span>
             </div>
             <small>Cards, tokens and boards</small>
@@ -2174,17 +2174,13 @@
             let githubVersion = pendingGithubVersion;
             if (!githubVersion || compareAppVersions(server.version, githubVersion) >= 0
                 || Date.now() - githubVersionCheckedAt >= 300000) {
-              const githubResponse = await fetch('https://api.github.com/repos/geodarkness/card-print-studio/contents/Card%20Print%20Studio.html', {
+              const githubUrl = new URL('https://raw.githubusercontent.com/geodarkness/card-print-studio/main/Card%20Print%20Studio.html');
+              githubUrl.searchParams.set('_cps_update_check', String(Date.now()));
+              const githubResponse = await fetch(githubUrl, {
                 cache: 'no-store', redirect: 'error', signal: controller.signal
               });
               if (!githubResponse.ok) throw new Error(`GitHub HTTP ${githubResponse.status}`);
-              const file = await githubResponse.json();
-              if (file.encoding !== 'base64' || typeof file.content !== 'string' || !file.content.trim()) {
-                throw localizedError('GitHub did not return a valid app version.');
-              }
-              const bytes = Uint8Array.from(atob(file.content.replace(/\s/g, '')), character => character.charCodeAt(0));
-              githubVersion = versionFromSource(new TextDecoder('utf-8', { fatal: true }).decode(bytes),
-                'GitHub did not return a valid app version.').version;
+              githubVersion = versionFromSource(await githubResponse.text(), 'GitHub did not return a valid app version.').version;
               githubVersionCheckedAt = Date.now();
             }
             if (navigator.serviceWorker?.controller) {
