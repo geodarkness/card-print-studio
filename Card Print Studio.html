@@ -196,6 +196,9 @@
     .template-controls .size-lock { flex-direction: row; align-items: center; }
     .template-controls .size-lock input { width: auto; }
     .template-controls label.upload { display: inline-flex; color: #082538; }
+    #box-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; width: 100%; }
+    #box-controls label:has(input[type="checkbox"]) { flex-direction: row; align-items: center; }
+    #box-controls input[type="checkbox"] { width: auto; }
     #shape-name { overflow-wrap: anywhere; }
     #page-title { padding: 0 4px; white-space: nowrap; }
     #selection { color: #edf5ff; font-size: 12px; overflow-wrap: anywhere; }
@@ -325,7 +328,7 @@
               <div class="brand-heading">
                 <h1>Card Print Studio</h1>
                 <!-- Increment the version whenever this file changes. First number: 0 or greater; second and third: 1-10. -->
-                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.3</span></span>
+                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.4</span></span>
                 <span id="update-status" class="update-status" role="status" aria-live="polite">
                   <span id="update-symbol" aria-hidden="true"></span><span id="update-description" class="sr-only"></span>
                 </span>
@@ -467,6 +470,7 @@
               <option value="tokens">Circular tokens</option>
               <option value="boards">Boards</option>
               <option value="shapes">Custom shape</option>
+              <option value="boxes">Box</option>
             </select>
           </label>
           <label id="card-size-field">Card size
@@ -511,6 +515,41 @@
           <span id="template-error" class="error" role="alert"></span>
           <span id="card-layout-summary"></span>
           <span id="template-notice" class="template-notice" hidden>This layout is near the paper edge; your printer may clip it.</span>
+          <div id="box-controls" hidden>
+            <label>Box sheet layout
+              <select id="box-arrangement">
+                <option value="combined">Together when possible</option>
+                <option value="separate">Separate sheets</option>
+              </select>
+            </label>
+            <p id="box-paper-recommendation" role="status"></p>
+            <label>Box part
+              <select id="box-part">
+                <option value="lid">Lid</option>
+                <option value="base">Base</option>
+              </select>
+            </label>
+            <label>Lid width (mm) <input id="box-lid-width" type="number" min="0.5" step="0.5" value="100"></label>
+            <label>Lid length (mm) <input id="box-lid-length" type="number" min="0.5" step="0.5" value="100"></label>
+            <label>Lid height (mm) <input id="box-lid-height" type="number" min="0.5" step="0.5" value="30"></label>
+            <label>Base width (mm) <input id="box-base-width" type="number" min="0.5" step="0.5" value="99"></label>
+            <label>Base length (mm) <input id="box-base-length" type="number" min="0.5" step="0.5" value="99"></label>
+            <label>Base height (mm) <input id="box-base-height" type="number" min="0.5" step="0.5" value="27"></label>
+            <label>Wrap width (mm) <input id="box-wrap" type="number" min="0" step="0.5" value="10"></label>
+            <label><input id="box-guides" type="checkbox" checked> Show cut and fold lines</label>
+            <label class="upload">Choose centre image <input id="box-centre" type="file" accept="image/*"></label>
+            <button id="box-remove-centre" type="button" hidden>Remove centre image</button>
+            <label class="upload">Choose image for all sides <input id="box-all-sides" type="file" accept="image/*"></label>
+            <button id="box-remove-all-sides" type="button" hidden>Remove all side images</button>
+            <label class="upload">Choose top side image <input id="box-side-top" type="file" accept="image/*"></label>
+            <button id="box-remove-top" type="button" hidden>Remove top side image</button>
+            <label class="upload">Choose right side image <input id="box-side-right" type="file" accept="image/*"></label>
+            <button id="box-remove-right" type="button" hidden>Remove right side image</button>
+            <label class="upload">Choose bottom side image <input id="box-side-bottom" type="file" accept="image/*"></label>
+            <button id="box-remove-bottom" type="button" hidden>Remove bottom side image</button>
+            <label class="upload">Choose left side image <input id="box-side-left" type="file" accept="image/*"></label>
+            <button id="box-remove-left" type="button" hidden>Remove left side image</button>
+          </div>
         </div>
       </div>
       <div id="dimension-bar" class="dimension-bar" hidden>
@@ -581,6 +620,16 @@
           <li data-topics="resize">If asked, enter how wide and tall you want the board image to be when printed.</li>
           <li data-topics="resize">If the image is larger than the paper, choose Fit on one page or Split across pages. To split it, position the image and select Apply split.</li>
           <li>Both sheets are shown when editing a split board. Use Position split board to adjust it later. Trim the margins before joining the printed sheets.</li>
+        </ul>
+        </details>
+        <details>
+        <summary><h3>How do I make a box?</h3></summary>
+        <ul>
+          <li>Select New components, choose a paper size, then choose Box. Enter the outside dimensions of the lid and base separately, and adjust the wrap width for each part.</li>
+          <li>Choose the paper size and whether to put both parts together when possible. Larger parts are split across sheets with a 7 mm overlap for joining; the printable margin is separate.</li>
+          <li>Select Lid or Base, upload its centre image and optionally choose one image for all sides or separate images for each side.</li>
+          <li>Drag the centre image or its handles to move or resize it. It appears above the side images. Use Show cut and fold lines to include or hide guides.</li>
+          <li>Save the project to keep the box editable. Print at 100% scale with no margins, or download the pages as JPG or PNG.</li>
         </ul>
         </details>
         <details>
@@ -736,6 +785,17 @@
         </div>
       </form>
     </dialog>
+    <dialog id="box-paper-dialog" class="group-dialog" aria-labelledby="box-paper-title">
+      <form method="dialog">
+        <strong id="box-paper-title">Choose box paper layout</strong>
+        <p>The lid and base fit on separate A4 sheets or together on one A3 sheet. Which do you prefer?</p>
+        <div class="dialog-buttons">
+          <button type="submit" value="keep">Keep selected paper</button>
+          <button type="submit" value="a4">Separate A4 sheets</button>
+          <button type="submit" value="a3">One A3 sheet</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="object-dialog" class="group-dialog" aria-labelledby="object-dialog-title" aria-describedby="object-card-name">
       <div id="object-dialog-handle" class="object-dialog-handle" tabindex="0" aria-label="Move dialog: drag or use arrow keys">
         <strong id="object-dialog-title">Object options</strong>
@@ -766,6 +826,54 @@
   <script>
     (() => {
       const greek = {
+        'Box': 'Κουτί',
+        'Box part': 'Μέρος κουτιού',
+        'Move box image': 'Μετακίνηση εικόνας κουτιού',
+        'Resize box image: {direction}': 'Αλλαγή μεγέθους εικόνας κουτιού: {direction}',
+        'Remove this box? All its pages and images will also be removed.': 'Αφαίρεση αυτού του κουτιού; Θα αφαιρεθούν επίσης όλες οι σελίδες και οι εικόνες του.',
+        'Remove box': 'Αφαίρεση κουτιού',
+        'Remove box?': 'Αφαίρεση κουτιού;',
+        'Box sheet layout': 'Διάταξη φύλλων κουτιού',
+        'Together when possible': 'Μαζί όταν χωρούν',
+        'Separate sheets': 'Ξεχωριστά φύλλα',
+        'Choose box paper layout': 'Επιλογή διάταξης χαρτιού',
+        'The lid and base fit on separate A4 sheets or together on one A3 sheet. Which do you prefer?': 'Το καπάκι και η βάση χωρούν σε ξεχωριστά φύλλα A4 ή μαζί σε ένα A3. Τι προτιμάς;',
+        'Keep selected paper': 'Διατήρηση επιλεγμένου χαρτιού',
+        'Separate A4 sheets': 'Ξεχωριστά φύλλα A4',
+        'One A3 sheet': 'Ένα φύλλο A3',
+        'Recommended paper: {size}. The parts fit on one sheet.': 'Προτεινόμενο χαρτί: {size}. Τα μέρη χωρούν σε ένα φύλλο.',
+        'Recommended paper: {size}. The parts fit on separate sheets.': 'Προτεινόμενο χαρτί: {size}. Τα μέρη χωρούν σε ξεχωριστά φύλλα.',
+        'Recommended: separate A4 sheets or one A3 sheet.': 'Προτείνεται: ξεχωριστά φύλλα A4 ή ένα φύλλο A3.',
+        'This box needs more than 400 pages for one part. Choose larger paper or smaller dimensions.': 'Αυτό το κουτί χρειάζεται περισσότερες από 400 σελίδες για ένα μέρος. Επίλεξε μεγαλύτερο χαρτί ή μικρότερες διαστάσεις.',
+        'Recommended paper: A2. Large parts will be split across sheets.': 'Προτεινόμενο χαρτί: A2. Τα μεγάλα μέρη θα χωριστούν σε φύλλα.',
+        'How do I make a box?': 'Πώς φτιάχνω ένα κουτί;',
+        'Select New components, choose a paper size, then choose Box. Enter the outside dimensions of the lid and base separately, and adjust the wrap width for each part.': 'Επίλεξε Νέα components, μέγεθος χαρτιού και έπειτα Κουτί. Συμπλήρωσε ξεχωριστά τις εξωτερικές διαστάσεις για καπάκι και βάση και ρύθμισε το περιθώριο γυρίσματος για κάθε μέρος.',
+        'Choose the paper size and whether to put both parts together when possible. Larger parts are split across sheets with a 7 mm overlap for joining; the printable margin is separate.': 'Επίλεξε μέγεθος χαρτιού και αν τα δύο μέρη θα μπαίνουν μαζί όταν χωρούν. Τα μεγαλύτερα μέρη χωρίζονται σε φύλλα με επικάλυψη 7 mm για την ένωση· το περιθώριο εκτύπωσης είναι ξεχωριστό.',
+        'Select Lid or Base, upload its centre image and optionally choose one image for all sides or separate images for each side.': 'Επίλεξε Καπάκι ή Βάση, ανέβασε την κεντρική εικόνα και, προαιρετικά, μία εικόνα για όλες τις πλευρές ή ξεχωριστές εικόνες για κάθε πλευρά.',
+        'Drag the centre image or its handles to move or resize it. It appears above the side images. Use Show cut and fold lines to include or hide guides.': 'Σύρε την κεντρική εικόνα ή τις λαβές της για μετακίνηση ή αλλαγή μεγέθους. Εμφανίζεται πάνω από τις πλαϊνές εικόνες. Χρησιμοποίησε την επιλογή γραμμών κοπής και διπλώματος για εμφάνιση ή απόκρυψή τους.',
+        'Save the project to keep the box editable. Print at 100% scale with no margins, or download the pages as JPG or PNG.': 'Αποθήκευσε το έργο για να μπορείς να επεξεργαστείς ξανά το κουτί. Εκτύπωσε σε κλίμακα 100% χωρίς περιθώρια ή κατέβασε τις σελίδες ως JPG ή PNG.',
+        'Lid': 'Καπάκι',
+        'Base': 'Βάση',
+        'Lid width (mm)': 'Πλάτος καπακιού (mm)',
+        'Lid length (mm)': 'Μήκος καπακιού (mm)',
+        'Lid height (mm)': 'Ύψος καπακιού (mm)',
+        'Base width (mm)': 'Πλάτος βάσης (mm)',
+        'Base length (mm)': 'Μήκος βάσης (mm)',
+        'Base height (mm)': 'Ύψος βάσης (mm)',
+        'Wrap width (mm)': 'Περιθώριο γυρίσματος (mm)',
+        'Show cut and fold lines': 'Εμφάνιση γραμμών κοπής και διπλώματος',
+        'Choose centre image': 'Επιλογή κεντρικής εικόνας',
+        'Choose image for all sides': 'Επιλογή εικόνας για όλες τις πλευρές',
+        'Choose top side image': 'Επιλογή εικόνας πάνω πλευράς',
+        'Choose right side image': 'Επιλογή εικόνας δεξιάς πλευράς',
+        'Choose bottom side image': 'Επιλογή εικόνας κάτω πλευράς',
+        'Choose left side image': 'Επιλογή εικόνας αριστερής πλευράς',
+        'Remove centre image': 'Αφαίρεση κεντρικής εικόνας',
+        'Remove all side images': 'Αφαίρεση όλων των πλαϊνών εικόνων',
+        'Remove top side image': 'Αφαίρεση εικόνας πάνω πλευράς',
+        'Remove right side image': 'Αφαίρεση εικόνας δεξιάς πλευράς',
+        'Remove bottom side image': 'Αφαίρεση εικόνας κάτω πλευράς',
+        'Remove left side image': 'Αφαίρεση εικόνας αριστερής πλευράς',
         'Cards, tokens and boards': 'Κάρτες, μάρκες και ταμπλό',
         'Paper size': 'Μέγεθος χαρτιού',
         'Missing back images': 'Λείπουν πίσω εικόνες',
@@ -1200,6 +1308,54 @@
         'If the print dialog did not open, your browser or Wix may have blocked it. Open this tool as a standalone page to print.': 'Αν το παράθυρο εκτύπωσης δεν άνοιξε, ίσως το απέκλεισε το πρόγραμμα περιήγησης ή το Wix. Άνοιξε το εργαλείο ως αυτόνομη σελίδα για εκτύπωση.'
       };
       const german = {
+        'Box': "Schachtel",
+        'Box part': "Schachtelteil",
+        'Move box image': 'Schachtelbild verschieben',
+        'Resize box image: {direction}': 'Schachtelbild skalieren: {direction}',
+        'Remove this box? All its pages and images will also be removed.': 'Diese Schachtel entfernen? Alle zugehörigen Seiten und Bilder werden ebenfalls entfernt.',
+        'Remove box': 'Schachtel entfernen',
+        'Remove box?': 'Schachtel entfernen?',
+        'Box sheet layout': 'Schachtel-Bogenaufteilung',
+        'Together when possible': 'Wenn möglich zusammen',
+        'Separate sheets': 'Getrennte Bögen',
+        'Choose box paper layout': 'Papieraufteilung wählen',
+        'The lid and base fit on separate A4 sheets or together on one A3 sheet. Which do you prefer?': 'Deckel und Unterteil passen auf getrennte A4-Bögen oder zusammen auf einen A3-Bogen. Was bevorzugst du?',
+        'Keep selected paper': 'Gewähltes Papier beibehalten',
+        'Separate A4 sheets': 'Getrennte A4-Bögen',
+        'One A3 sheet': 'Ein A3-Bogen',
+        'Recommended paper: {size}. The parts fit on one sheet.': 'Empfohlenes Papier: {size}. Die Teile passen auf einen Bogen.',
+        'Recommended paper: {size}. The parts fit on separate sheets.': 'Empfohlenes Papier: {size}. Die Teile passen auf getrennte Bögen.',
+        'Recommended: separate A4 sheets or one A3 sheet.': 'Empfohlen: getrennte A4-Bögen oder ein A3-Bogen.',
+        'This box needs more than 400 pages for one part. Choose larger paper or smaller dimensions.': 'Dieses Schachtelteil benötigt mehr als 400 Seiten. Wähle größeres Papier oder kleinere Maße.',
+        'Recommended paper: A2. Large parts will be split across sheets.': 'Empfohlenes Papier: A2. Große Teile werden auf mehrere Bögen verteilt.',
+        'How do I make a box?': 'Wie erstelle ich eine Schachtel?',
+        'Select New components, choose a paper size, then choose Box. Enter the outside dimensions of the lid and base separately, and adjust the wrap width for each part.': 'Wähle Neue Komponenten, ein Papierformat und dann Schachtel. Gib die Außenmaße von Deckel und Unterteil getrennt ein und passe die Umschlagbreite für jedes Teil an.',
+        'Choose the paper size and whether to put both parts together when possible. Larger parts are split across sheets with a 7 mm overlap for joining; the printable margin is separate.': 'Wähle das Papierformat und ob beide Teile möglichst zusammen gedruckt werden. Größere Teile werden mit 7 mm Überlappung auf mehrere Bögen verteilt; der Druckrand ist davon unabhängig.',
+        'Select Lid or Base, upload its centre image and optionally choose one image for all sides or separate images for each side.': 'Wähle Deckel oder Unterteil, lade das Bild für die Mitte hoch und wähle optional ein Bild für alle Seiten oder einzelne Bilder für jede Seite.',
+        'Drag the centre image or its handles to move or resize it. It appears above the side images. Use Show cut and fold lines to include or hide guides.': 'Ziehe das mittlere Bild oder seine Griffe, um es zu verschieben oder zu skalieren. Es liegt über den Seitenbildern. Schnitt- und Falzlinien lassen sich ein- oder ausblenden.',
+        'Save the project to keep the box editable. Print at 100% scale with no margins, or download the pages as JPG or PNG.': 'Speichere das Projekt, damit die Schachtel bearbeitbar bleibt. Drucke mit 100 % Skalierung ohne Ränder oder lade die Seiten als JPG oder PNG herunter.',
+        'Lid': "Deckel",
+        'Base': "Unterteil",
+        'Lid width (mm)': "Deckelbreite (mm)",
+        'Lid length (mm)': "Deckell\u00e4nge (mm)",
+        'Lid height (mm)': "Deckelh\u00f6he (mm)",
+        'Base width (mm)': "Unterteilbreite (mm)",
+        'Base length (mm)': "Unterteill\u00e4nge (mm)",
+        'Base height (mm)': "Unterteilh\u00f6he (mm)",
+        'Wrap width (mm)': "Umschlagbreite (mm)",
+        'Show cut and fold lines': "Schnitt- und Falzlinien anzeigen",
+        'Choose centre image': "Bild f\u00fcr die Mitte ausw\u00e4hlen",
+        'Choose image for all sides': "Bild f\u00fcr alle Seiten ausw\u00e4hlen",
+        'Choose top side image': "Bild f\u00fcr die obere Seite ausw\u00e4hlen",
+        'Choose right side image': "Bild f\u00fcr die rechte Seite ausw\u00e4hlen",
+        'Choose bottom side image': "Bild f\u00fcr die untere Seite ausw\u00e4hlen",
+        'Choose left side image': "Bild f\u00fcr die linke Seite ausw\u00e4hlen",
+        'Remove centre image': 'Mittleres Bild entfernen',
+        'Remove all side images': 'Alle Seitenbilder entfernen',
+        'Remove top side image': 'Bild der oberen Seite entfernen',
+        'Remove right side image': 'Bild der rechten Seite entfernen',
+        'Remove bottom side image': 'Bild der unteren Seite entfernen',
+        'Remove left side image': 'Bild der linken Seite entfernen',
         'Cards, tokens and boards': "Karten, Marker und Spielpl\u00e4ne",
         'Paper size': "Papierformat",
         'Missing back images': "Fehlende R\u00fcckseitenbilder",
@@ -1633,6 +1789,431 @@
         'Unable to open the print dialog: {error}': "Der Druckdialog konnte nicht ge\u00f6ffnet werden: {error}",
         'If the print dialog did not open, your browser or Wix may have blocked it. Open this tool as a standalone page to print.': "Falls sich der Druckdialog nicht ge\u00f6ffnet hat, wurde er m\u00f6glicherweise von deinem Browser oder Wix blockiert. \u00d6ffne dieses Werkzeug zum Drucken als eigenst\u00e4ndige Seite."
       };
+      const boxGeometry = (() => {
+        const MAX_TILES = 400;
+
+        function number(value, name, allowZero = false) {
+          if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || (!allowZero && value === 0)) {
+            throw new RangeError(`${name} must be a ${allowZero ? 'nonnegative' : 'positive'} finite number`);
+          }
+          return value;
+        }
+
+        const rect = (x, y, width, height) => ({ x, y, width, height });
+        const line = (x1, y1, x2, y2) => ({ x1, y1, x2, y2 });
+
+        function net({ width, height, depth, wrap } = {}) {
+          number(width, 'width');
+          number(height, 'height');
+          number(depth, 'depth');
+          number(wrap, 'wrap', true);
+
+          const inset = depth + wrap;
+          const totalWidth = width + 2 * inset;
+          const totalHeight = height + 2 * inset;
+          if (!Number.isFinite(totalWidth) || !Number.isFinite(totalHeight)) {
+            throw new RangeError('net size is too large');
+          }
+
+          const left = inset;
+          const top = inset;
+          const right = left + width;
+          const bottom = top + height;
+
+          // Tabs hang off the ends of the top/bottom sides and glue inside the left/right sides.
+          const tab = Math.min(depth * 0.75, height / 2);
+          const taper = Math.min(tab * 0.35, depth * 0.2);
+          // Chamfered wrap ends keep neighbouring turn-ins from piling up at the corners.
+          const chamferX = Math.min(wrap, width / 4);
+          const chamferY = Math.min(wrap, height / 4);
+
+          const points = [
+            [left, wrap], [left + chamferX, 0], [right - chamferX, 0], [right, wrap],
+            [right + tab, wrap + taper], [right + tab, top - taper], [right, top],
+            [right + depth, top], [totalWidth, top + chamferY], [totalWidth, bottom - chamferY], [right + depth, bottom],
+            [right, bottom], [right + tab, bottom + taper], [right + tab, totalHeight - wrap - taper], [right, totalHeight - wrap],
+            [right - chamferX, totalHeight], [left + chamferX, totalHeight], [left, totalHeight - wrap],
+            [left - tab, totalHeight - wrap - taper], [left - tab, bottom + taper], [left, bottom],
+            [wrap, bottom], [0, bottom - chamferY], [0, top + chamferY], [wrap, top],
+            [left, top], [left - tab, top - taper], [left - tab, wrap + taper]
+          ].filter((p, i, all) => {
+            const previous = all[(i + all.length - 1) % all.length];
+            return p[0] !== previous[0] || p[1] !== previous[1];
+          });
+          const outline = points.map(([x, y], i) => `${i ? 'L' : 'M'} ${x} ${y}`).join(' ') + ' Z';
+
+          const folds = [
+            line(left, top, right, top),
+            line(right, top, right, bottom),
+            line(left, bottom, right, bottom),
+            line(left, top, left, bottom)
+          ];
+          if (wrap > 0) {
+            folds.push(
+              line(left, wrap, right, wrap),
+              line(totalWidth - wrap, top, totalWidth - wrap, bottom),
+              line(left, totalHeight - wrap, right, totalHeight - wrap),
+              line(wrap, top, wrap, bottom)
+            );
+          }
+          // Side/tab creases.
+          folds.push(
+            line(left, wrap, left, top),
+            line(right, wrap, right, top),
+            line(right, bottom, right, totalHeight - wrap),
+            line(left, bottom, left, totalHeight - wrap)
+          );
+
+          return {
+            width: totalWidth,
+            height: totalHeight,
+            face: rect(left, top, width, height),
+            sides: {
+              top: rect(left, wrap, width, depth),
+              right: rect(right, top, depth, height),
+              bottom: rect(left, bottom, width, depth),
+              left: rect(wrap, top, depth, height)
+            },
+            outline,
+            folds
+          };
+        }
+
+        function tileCount(length, printable, overlap) {
+          if (length <= printable) return 1;
+          // The tolerance stops floating-point noise from adding a redundant tile.
+          return Math.max(1, Math.ceil((length - overlap) / (printable - overlap) - 1e-9));
+        }
+
+        function planTiles(netWidth, netHeight, paperWidth, paperHeight, margin = 7, overlap = 7) {
+          number(netWidth, 'netWidth');
+          number(netHeight, 'netHeight');
+          number(paperWidth, 'paperWidth');
+          number(paperHeight, 'paperHeight');
+          number(margin, 'margin', true);
+          number(overlap, 'overlap', true);
+
+          const printable = rect(margin, margin, paperWidth - 2 * margin, paperHeight - 2 * margin);
+          if (!(printable.width > 0 && printable.height > 0)) {
+            throw new RangeError('margin leaves no printable area');
+          }
+          if (overlap >= printable.width || overlap >= printable.height) {
+            throw new RangeError('overlap must be smaller than the printable dimensions');
+          }
+
+          const columns = tileCount(netWidth, printable.width, overlap);
+          const rows = tileCount(netHeight, printable.height, overlap);
+          if (!(columns * rows <= MAX_TILES)) {
+            throw new RangeError(`printing would need more than ${MAX_TILES} tiles`);
+          }
+
+          const tiles = [];
+          for (let row = 0; row < rows; row++) {
+            const y = row * (printable.height - overlap);
+            for (let column = 0; column < columns; column++) {
+              const x = column * (printable.width - overlap);
+              tiles.push(rect(x, y, Math.min(printable.width, netWidth - x), Math.min(printable.height, netHeight - y)));
+            }
+          }
+          return { rows, columns, tiles, printable };
+        }
+
+        return { net, planTiles, tileCount, maxTiles: MAX_TILES };
+      })();
+      const boxInteractions = (() => {
+        const handles = new Set(['move', 'n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw']);
+
+        function coverCrop(imageWidth, imageHeight, width, height) {
+          if (![imageWidth, imageHeight, width, height].every(value => Number.isFinite(value) && value > 0)) {
+            throw new RangeError('Image and box dimensions must be positive.');
+          }
+          const imageRatio = imageWidth / imageHeight;
+          const targetRatio = width / height;
+          const cropWidth = imageRatio > targetRatio ? targetRatio / imageRatio : 1;
+          const cropHeight = imageRatio < targetRatio ? imageRatio / targetRatio : 1;
+          return {
+            x: (1 - cropWidth) / 2,
+            y: (1 - cropHeight) / 2,
+            width: cropWidth,
+            height: cropHeight
+          };
+        }
+
+        function drag(rect, handle, dx, dy, minimum = 0.5) {
+          if (!rect || ![rect.x, rect.y, rect.width, rect.height, dx, dy, minimum].every(Number.isFinite)
+              || rect.width <= 0 || rect.height <= 0 || minimum <= 0 || !handles.has(handle)) {
+            throw new RangeError('Invalid image drag.');
+          }
+          if (handle === 'move') return { ...rect, x: rect.x + dx, y: rect.y + dy };
+          const right = rect.x + rect.width;
+          const bottom = rect.y + rect.height;
+          const x = handle.includes('w') ? Math.min(rect.x + dx, right - minimum) : rect.x;
+          const y = handle.includes('n') ? Math.min(rect.y + dy, bottom - minimum) : rect.y;
+          const nextRight = handle.includes('e') ? Math.max(right + dx, x + minimum) : right;
+          const nextBottom = handle.includes('s') ? Math.max(bottom + dy, y + minimum) : bottom;
+          return { x, y, width: nextRight - x, height: nextBottom - y };
+        }
+
+        return { coverCrop, drag };
+      })();
+      const boxProject = (() => {
+        const names = ['top', 'right', 'bottom', 'left'];
+
+        function create() {
+          const part = (width, height, depth) => ({
+            width, height, depth, wrap: 10, centre: null,
+            sides: { top: null, right: null, bottom: null, left: null }
+          });
+          return {
+            lid: part(100, 100, 30),
+            base: part(99, 99, 27),
+            guides: true,
+            combine: true,
+            selectedPart: 'lid'
+          };
+        }
+
+        function save(model, assetId) {
+          const part = value => ({
+            width: value.width, height: value.height, depth: value.depth, wrap: value.wrap,
+            centre: value.centre ? {
+              image: assetId(value.centre.image),
+              x: value.centre.x, y: value.centre.y,
+              width: value.centre.width, height: value.centre.height,
+              crop: { ...value.centre.crop }
+            } : null,
+            sides: Object.fromEntries(names.map(name => [name, assetId(value.sides[name])]))
+          });
+          return { lid: part(model.lid), base: part(model.base), guides: model.guides, combine: model.combine, selectedPart: model.selectedPart };
+        }
+
+        async function restore(saved, imageAt) {
+          const invalid = () => { throw new Error('Invalid box project data.'); };
+          const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+          const isDimension = (value, allowZero = false) => Number.isFinite(value)
+            && (allowZero ? value >= 0 : value > 0) && Number.isSafeInteger(value * 2);
+          if (!object(saved) || typeof saved.guides !== 'boolean' || typeof saved.combine !== 'boolean'
+              || !['lid', 'base'].includes(saved.selectedPart)) invalid();
+          const cache = new Map();
+          const image = async id => {
+            if (id === null) return null;
+            if (!Number.isSafeInteger(id) || id < 0) invalid();
+            if (!cache.has(id)) cache.set(id, imageAt(id));
+            const result = await cache.get(id);
+            if (!result) invalid();
+            return result;
+          };
+          async function part(value) {
+            if (!object(value) || !object(value.sides)
+                || !isDimension(value.width) || !isDimension(value.height)
+                || !isDimension(value.depth) || !isDimension(value.wrap, true)) invalid();
+            let centre = null;
+            if (value.centre !== null) {
+              const c = value.centre;
+              if (!object(c) || !object(c.crop)
+                  || ![c.x, c.y, c.width, c.height, c.crop.x, c.crop.y, c.crop.width, c.crop.height].every(Number.isFinite)
+                  || c.width <= 0 || c.height <= 0 || c.crop.x < 0 || c.crop.y < 0
+                  || c.crop.width <= 0 || c.crop.height <= 0
+                  || c.crop.x + c.crop.width > 1 + 1e-9 || c.crop.y + c.crop.height > 1 + 1e-9
+                  || c.image === null) invalid();
+              centre = {
+                image: await image(c.image), x: c.x, y: c.y,
+                width: c.width, height: c.height, crop: { ...c.crop }
+              };
+            }
+            const sides = {};
+            for (const name of names) sides[name] = await image(value.sides[name]);
+            return { width: value.width, height: value.height, depth: value.depth, wrap: value.wrap, centre, sides };
+          }
+          return { lid: await part(saved.lid), base: await part(saved.base), guides: saved.guides, combine: saved.combine, selectedPart: saved.selectedPart };
+        }
+
+        return { create, save, restore };
+      })();
+      const boxRenderer = (() => {
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        const SIDES = ['top', 'right', 'bottom', 'left'];
+        let nextId = 0;
+        const idPrefix = `box-renderer-${Math.random().toString(36).slice(2)}`;
+
+        function positiveFinite(value, name) {
+          if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+            throw new RangeError(`${name} must be a positive finite number`);
+          }
+        }
+
+        function finite(value, name) {
+          if (typeof value !== 'number' || !Number.isFinite(value)) {
+            throw new RangeError(`${name} must be a finite number`);
+          }
+        }
+
+        function validateRect(rect, name) {
+          if (!rect || typeof rect !== 'object') throw new TypeError(`${name} must be a rectangle`);
+          finite(rect.x, `${name}.x`);
+          finite(rect.y, `${name}.y`);
+          positiveFinite(rect.width, `${name}.width`);
+          positiveFinite(rect.height, `${name}.height`);
+        }
+
+        function validateHref(href, name) {
+          if (typeof href !== 'string' || !/^data:[^,]*,/i.test(href)) {
+            throw new TypeError(`${name} must be an embedded data URL`);
+          }
+        }
+
+        function makeElement(name, attrs = {}) {
+          const node = document.createElementNS(SVG_NS, name);
+          for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+          return node;
+        }
+
+        function addClip(defs, id, child) {
+          const clip = makeElement('clipPath', { id, clipPathUnits: 'userSpaceOnUse' });
+          clip.appendChild(child);
+          defs.appendChild(clip);
+          return `url(#${id})`;
+        }
+
+        function create(geometry, artwork, options = {}) {
+          if (!geometry || typeof geometry !== 'object') throw new TypeError('geometry is required');
+          positiveFinite(geometry.width, 'geometry.width');
+          positiveFinite(geometry.height, 'geometry.height');
+          if (typeof geometry.outline !== 'string' || !geometry.outline.trim()) {
+            throw new TypeError('geometry.outline must be a non-empty SVG path');
+          }
+          artwork = artwork || {};
+          if (typeof artwork !== 'object') throw new TypeError('artwork must be an object');
+          options = options || {};
+
+          const svg = makeElement('svg', {
+            xmlns: SVG_NS,
+            width: `${geometry.width}mm`,
+            height: `${geometry.height}mm`,
+            viewBox: `0 0 ${geometry.width} ${geometry.height}`
+          });
+          const defs = makeElement('defs');
+          svg.appendChild(defs);
+
+          const outlineClip = addClip(
+            defs,
+            `${idPrefix}-${++nextId}-outline`,
+            makeElement('path', { d: geometry.outline })
+          );
+          svg.appendChild(makeElement('path', {
+            d: geometry.outline,
+            fill: '#fff',
+            'data-role': 'net-background'
+          }));
+
+          const imagery = makeElement('g', { 'clip-path': outlineClip, 'data-role': 'artwork' });
+          svg.appendChild(imagery);
+
+          for (const side of SIDES) {
+            const href = artwork.sides && artwork.sides[side];
+            if (href == null) continue;
+            validateHref(href, `artwork.sides.${side}`);
+            const panel = geometry.sides && geometry.sides[side];
+            validateRect(panel, `geometry.sides.${side}`);
+
+            const panelClip = addClip(
+              defs,
+              `${idPrefix}-${++nextId}-${side}`,
+              makeElement('rect', { x: panel.x, y: panel.y, width: panel.width, height: panel.height })
+            );
+            const centerX = panel.x + panel.width / 2;
+            const centerY = panel.y + panel.height / 2;
+            const rotation = { top: 180, right: -90, bottom: 0, left: 90 }[side];
+            const rotated = side === 'left' || side === 'right';
+            const imageWidth = rotated ? panel.height : panel.width;
+            const imageHeight = rotated ? panel.width : panel.height;
+            const image = makeElement('image', {
+              href,
+              x: centerX - imageWidth / 2,
+              y: centerY - imageHeight / 2,
+              width: imageWidth,
+              height: imageHeight,
+              preserveAspectRatio: 'xMidYMid slice',
+              transform: `rotate(${rotation} ${centerX} ${centerY})`
+            });
+            const clippedPanel = makeElement('g', {
+              'clip-path': panelClip,
+              'data-role': `side-${side}`
+            });
+            clippedPanel.appendChild(image);
+            imagery.appendChild(clippedPanel);
+          }
+
+          const centre = artwork.centre;
+          if (centre != null) {
+            validateHref(centre.href, 'artwork.centre.href');
+            validateRect(centre, 'artwork.centre');
+            const crop = centre.crop;
+            if (!crop || typeof crop !== 'object') throw new TypeError('artwork.centre.crop must be a rectangle');
+            finite(crop.x, 'artwork.centre.crop.x');
+            finite(crop.y, 'artwork.centre.crop.y');
+            positiveFinite(crop.width, 'artwork.centre.crop.width');
+            positiveFinite(crop.height, 'artwork.centre.crop.height');
+            if (crop.x < 0 || crop.y < 0 || crop.width > 1 || crop.height > 1 ||
+                crop.x + crop.width > 1 || crop.y + crop.height > 1) {
+              throw new RangeError('artwork.centre.crop must stay within the normalized source image');
+            }
+
+            const centreClip = addClip(
+              defs,
+              `${idPrefix}-${++nextId}-centre`,
+              makeElement('rect', {
+                x: centre.x,
+                y: centre.y,
+                width: centre.width,
+                height: centre.height
+              })
+            );
+            const image = makeElement('image', {
+              href: centre.href,
+              x: centre.x - centre.width * crop.x / crop.width,
+              y: centre.y - centre.height * crop.y / crop.height,
+              width: centre.width / crop.width,
+              height: centre.height / crop.height,
+              preserveAspectRatio: 'none'
+            });
+            const clippedCentre = makeElement('g', {
+              'clip-path': centreClip,
+              'data-role': 'centre-artwork'
+            });
+            clippedCentre.appendChild(image);
+            imagery.appendChild(clippedCentre);
+          }
+
+          if (options.guides === true) {
+            svg.appendChild(makeElement('path', {
+              d: geometry.outline,
+              fill: 'none',
+              stroke: '#000',
+              'stroke-width': 0.3,
+              'data-role': 'cut-outline'
+            }));
+            const folds = Array.isArray(geometry.folds) ? geometry.folds : [];
+            const foldPath = folds.map((fold, index) => {
+              if (!fold || typeof fold !== 'object') throw new TypeError(`geometry.folds[${index}] must be a line`);
+              for (const key of ['x1', 'y1', 'x2', 'y2']) finite(fold[key], `geometry.folds[${index}].${key}`);
+              return `M ${fold.x1} ${fold.y1} L ${fold.x2} ${fold.y2}`;
+            }).join(' ');
+            svg.appendChild(makeElement('path', {
+              d: foldPath,
+              fill: 'none',
+              stroke: '#000',
+              'stroke-width': 0.2,
+              'stroke-dasharray': '2 1',
+              'data-role': 'fold-lines'
+            }));
+          }
+
+          return svg;
+        }
+
+        return { create };
+      })();
       let language = 'en';
       function t(message, values = {}) {
         const dictionary = language === 'el' ? greek : language === 'de' ? german : null;
@@ -1673,10 +2254,12 @@
       }
 
       function confirmRemovePage(pageIndex) {
-        removePageDescription.textContent = t(
-          'Remove page {page}? Its images will also be removed.',
-          { page: pageIndex + 1 }
-        );
+        const isBox = !!sheets[pageIndex]?.boxGroup;
+        document.getElementById('remove-page-title').textContent = t(isBox ? 'Remove box?' : 'Remove page?');
+        removePageDialog.querySelector('button[value="confirm"]').textContent = t(isBox ? 'Remove box' : 'Remove page');
+        removePageDescription.textContent = isBox
+          ? t('Remove this box? All its pages and images will also be removed.')
+          : t('Remove page {page}? Its images will also be removed.', { page: pageIndex + 1 });
         removePageDialog.returnValue = '';
         return new Promise(resolve => {
           const onClose = () => resolve(removePageDialog.returnValue === 'confirm');
@@ -1693,18 +2276,30 @@
 
       function removePageAt(pageIndex) {
         if (!Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= sheets.length) return;
-        const [removed] = sheets.splice(pageIndex, 1);
-        for (const card of removed.slots) {
-          if (!card) continue;
-          URL.revokeObjectURL(card.url);
-          if (card.back) URL.revokeObjectURL(card.back.url);
+        const boxGroup = sheets[pageIndex].boxGroup;
+        const removedSheets = boxGroup ? sheets.filter(sheet => sheet.boxGroup === boxGroup) : [sheets[pageIndex]];
+        for (const sheet of removedSheets) sheets.splice(sheets.indexOf(sheet), 1);
+        if (boxGroup) {
+          releaseBoxImages(boxGroup.box);
+          groups.splice(groups.indexOf(boxGroup), 1);
+          if (workGroup === boxGroup) {
+            workGroup = null;
+            setupStage = 0;
+          }
         }
-        for (const back of removed.emptyBacks) if (back?.back) URL.revokeObjectURL(back.back.url);
-        for (const sheet of sheets) {
-          for (const card of sheet.slots) {
-            if (!card?.returnPath) continue;
-            card.returnPath = card.returnPath.filter(entry => entry.sheet !== removed);
-            if (!card.returnPath.length) delete card.returnPath;
+        for (const removed of removedSheets) {
+          for (const card of removed.slots) {
+            if (!card) continue;
+            URL.revokeObjectURL(card.url);
+            if (card.back) URL.revokeObjectURL(card.back.url);
+          }
+          for (const back of removed.emptyBacks) if (back?.back) URL.revokeObjectURL(back.back.url);
+          for (const sheet of sheets) {
+            for (const card of sheet.slots) {
+              if (!card?.returnPath) continue;
+              card.returnPath = card.returnPath.filter(entry => entry.sheet !== removed);
+              if (!card.returnPath.length) delete card.returnPath;
+            }
           }
         }
         removeUnusedGroups();
@@ -1838,11 +2433,39 @@
       const templateError = document.getElementById('template-error');
       const cardLayoutSummary = document.getElementById('card-layout-summary');
       const templateNotice = document.getElementById('template-notice');
+      const boxControls = document.getElementById('box-controls');
+      const boxArrangement = document.getElementById('box-arrangement');
+      const boxPaperRecommendation = document.getElementById('box-paper-recommendation');
+      const boxPaperDialog = document.getElementById('box-paper-dialog');
+      const boxPart = document.getElementById('box-part');
+      const boxGuides = document.getElementById('box-guides');
+      const boxWrap = document.getElementById('box-wrap');
+      const boxDimensions = {
+        lid: {
+          width: document.getElementById('box-lid-width'),
+          height: document.getElementById('box-lid-length'),
+          depth: document.getElementById('box-lid-height')
+        },
+        base: {
+          width: document.getElementById('box-base-width'),
+          height: document.getElementById('box-base-length'),
+          depth: document.getElementById('box-base-height')
+        }
+      };
+      const boxCentreInput = document.getElementById('box-centre');
+      const boxAllSidesInput = document.getElementById('box-all-sides');
+      const boxSideInputs = Object.fromEntries(['top', 'right', 'bottom', 'left'].map(name =>
+        [name, document.getElementById(`box-side-${name}`)]));
+      const boxRemoveCentre = document.getElementById('box-remove-centre');
+      const boxRemoveAllSides = document.getElementById('box-remove-all-sides');
+      const boxRemoveSides = Object.fromEntries(['top', 'right', 'bottom', 'left'].map(name =>
+        [name, document.getElementById(`box-remove-${name}`)]));
       const defaults = {
         cards: { kind: 'cards', width: 65, height: 90, count: 9 },
         tokens: { kind: 'tokens', width: 25, height: 25, count: 24 },
         boards: { kind: 'boards', width: 100, height: 150, count: 1 },
-        shapes: { kind: 'shapes', width: 50, height: 50, count: 6, mask: null }
+        shapes: { kind: 'shapes', width: 50, height: 50, count: 6, mask: null },
+        boxes: { kind: 'boxes', width: 100, height: 100, count: 1 }
       };
       const paperSizes = {
         A5: { width: 148, height: 210 },
@@ -1856,9 +2479,81 @@
         mini: { width: 44.45, height: 63.5 },
         tarot: { width: 69.85, height: 120.65 }
       };
-      const names = { cards: 'Cards', tokens: 'Tokens', boards: 'Boards', shapes: 'Custom shape' };
+      const names = { cards: 'Cards', tokens: 'Tokens', boards: 'Boards', shapes: 'Custom shape', boxes: 'Box' };
       const gapMm = 25.4 / 96;
       const marginMm = 7;
+      function boxOrientations(net) {
+        return [
+          { width: net.width, height: net.height, rotated: false },
+          { width: net.height, height: net.width, rotated: true }
+        ];
+      }
+
+      function boxPairPlacement(nets, paperSize) {
+        const paper = paperSizes[paperSize];
+        const width = paper.width - 2 * marginMm;
+        const height = paper.height - 2 * marginMm;
+        for (const lid of boxOrientations(nets.lid)) {
+          for (const base of boxOrientations(nets.base)) {
+            if (lid.width + base.width + marginMm <= width && Math.max(lid.height, base.height) <= height) {
+              return [
+                { part: 'lid', ...lid, x: marginMm, y: marginMm },
+                { part: 'base', ...base, x: marginMm + lid.width + marginMm, y: marginMm }
+              ];
+            }
+            if (Math.max(lid.width, base.width) <= width && lid.height + base.height + marginMm <= height) {
+              return [
+                { part: 'lid', ...lid, x: marginMm, y: marginMm },
+                { part: 'base', ...base, x: marginMm, y: marginMm + lid.height + marginMm }
+              ];
+            }
+          }
+        }
+        return null;
+      }
+
+      function boxFits(net, paperSize) {
+        const paper = paperSizes[paperSize];
+        return boxOrientations(net).some(orientation =>
+          orientation.width <= paper.width - 2 * marginMm && orientation.height <= paper.height - 2 * marginMm);
+      }
+
+      function recommendBoxPaper(nets) {
+        const candidates = ['A4', 'A3', 'A2'];
+        const separate = candidates.find(size => boxFits(nets.lid, size) && boxFits(nets.base, size)) || 'A2';
+        const together = candidates.find(size => boxPairPlacement(nets, size)) || null;
+        return { separate, together };
+      }
+
+      function planBoxSheets(nets, paperSize, combine = true) {
+        const paper = paperSizes[paperSize];
+        if (!paper) throw new RangeError('Unknown paper size.');
+        const pair = combine ? boxPairPlacement(nets, paperSize) : null;
+        if (pair) {
+          return [pair.map(entry => ({
+            part: entry.part, rotated: entry.rotated, x: entry.x, y: entry.y,
+            tile: { x: 0, y: 0, width: entry.width, height: entry.height }
+          }))];
+        }
+        const pages = [];
+        for (const part of ['lid', 'base']) {
+          const candidates = boxOrientations(nets[part]).map(orientation => ({
+            ...orientation,
+            count: boxGeometry.tileCount(orientation.width, paper.width - 2 * marginMm, 7)
+              * boxGeometry.tileCount(orientation.height, paper.height - 2 * marginMm, 7)
+          }));
+          const best = candidates.reduce((left, right) => left.count <= right.count ? left : right);
+          if (best.count > boxGeometry.maxTiles) {
+            throw localizedError('This box needs more than 400 pages for one part. Choose larger paper or smaller dimensions.');
+          }
+          const plan = boxGeometry.planTiles(best.width, best.height, paper.width, paper.height, marginMm, 7);
+          for (const tile of plan.tiles) {
+            pages.push([{ part, rotated: best.rotated, x: marginMm, y: marginMm, tile }]);
+          }
+        }
+        return pages;
+      }
+
       const roundDimension = value => Math.max(0.5, Math.round(value * 2) / 2);
       const formatDimension = value => Number.isInteger(value * 2) ? value.toFixed(1) : String(value);
       const makeSheet = (template, paperSize = 'A4', source = null) => {
@@ -1918,6 +2613,7 @@
       function releaseCurrentProject() {
         for (const group of groups) {
           if (group.back) URL.revokeObjectURL(group.back.url);
+          if (group.box) releaseBoxImages(group.box);
         }
         for (const sheet of sheets) {
           for (const card of sheet.slots) {
@@ -1926,6 +2622,24 @@
             if (card.back) URL.revokeObjectURL(card.back.url);
           }
           for (const back of sheet.emptyBacks) if (back?.back) URL.revokeObjectURL(back.back.url);
+        }
+      }
+
+      function releaseBoxImages(model) {
+        const urls = new Set(['lid', 'base'].flatMap(name => {
+          const part = model[name];
+          return [part.centre?.image, ...Object.values(part.sides)].filter(Boolean).map(image => image.url);
+        }));
+        for (const url of urls) if (url.startsWith('blob:')) URL.revokeObjectURL(url);
+      }
+
+      function releaseUnusedBoxImages(previous) {
+        const used = new Set(groups.filter(group => group.box).flatMap(group => ['lid', 'base'].flatMap(name => {
+          const part = group.box[name];
+          return [part.centre?.image, ...Object.values(part.sides)].filter(Boolean).map(image => image.url);
+        })));
+        for (const image of previous) {
+          if (image?.url.startsWith('blob:') && !used.has(image.url)) URL.revokeObjectURL(image.url);
         }
       }
 
@@ -1956,10 +2670,11 @@
         const template = sheet.template;
         return JSON.stringify([sheet.paperSize, template.kind, template.width, template.height,
           template.count, template.mask?.url || null, sheet.layoutTurns,
-          layout.rotationTurns, layout.columns, layout.rows]);
+          layout.rotationTurns, layout.columns, layout.rows, template.boxId ?? null]);
       }
 
       function layoutLabel(sheet) {
+        if (sheet.boxGroup) return `${sheet.paperSize} · ${sheet.boxGroup.name}`;
         return t('{paper} · {kind} · {width} × {height} mm · {count} per page', {
           paper: sheet.paperSize, kind: t(names[sheet.template.kind]),
           width: sheet.template.width, height: sheet.template.height, count: sheet.template.count
@@ -1994,7 +2709,7 @@
         if (!group.setup) {
           draftSetupStep = 0;
           const current = activePage === null ? sheets[sheets.length - 1] : sheets[activePage];
-          if (!current || current.slots.some(Boolean) || current.emptyBacks.some(Boolean)) {
+          if (!current || current.boxGroup || current.slots.some(Boolean) || current.emptyBacks.some(Boolean)) {
             setupDraftSheet = makeSheet(defaults.cards);
             sheets.push(setupDraftSheet);
             activePage = sheets.length - 1;
@@ -2026,6 +2741,88 @@
         }
         loadTemplateEditor();
         render();
+      }
+
+      function boxNets(model) {
+        return { lid: boxGeometry.net(model.lid), base: boxGeometry.net(model.base) };
+      }
+
+      function boxTemplate(paperSize, groupId) {
+        const paper = paperSizes[paperSize];
+        if (!paper) throw new RangeError('Unknown paper size.');
+        return {
+          kind: 'boxes', width: paper.width - 2 * marginMm,
+          height: paper.height - 2 * marginMm, count: 1, boxId: groupId
+        };
+      }
+
+      function rebuildBoxPages(group, paperSize, draft = null) {
+        const nets = boxNets(group.box);
+        const plan = planBoxSheets(nets, paperSize, group.box.combine);
+        const oldIndices = sheets.map((sheet, index) => sheet.boxGroup === group || sheet === draft ? index : -1)
+          .filter(index => index !== -1);
+        const index = oldIndices.length ? oldIndices[0] : sheets.length;
+        const template = boxTemplate(paperSize, group.id);
+        const pages = plan.map((placements, boxPageIndex) => {
+          const sheet = makeSheet(template, paperSize);
+          sheet.boxGroup = group;
+          sheet.boxPlacements = placements;
+          sheet.boxPageIndex = boxPageIndex;
+          return sheet;
+        });
+        for (const oldIndex of oldIndices.reverse()) sheets.splice(oldIndex, 1);
+        sheets.splice(index, 0, ...pages);
+        group.setup = sheetSetup(pages[0]);
+        const selected = pages.findIndex(page =>
+          page.boxPlacements.some(placement => placement.part === group.box.selectedPart));
+        activePage = index + Math.max(0, selected);
+        selectedSlot = null;
+        return pages;
+      }
+
+      function updateBoxPaperRecommendation(model) {
+        const nets = boxNets(model);
+        const recommendation = recommendBoxPaper(nets);
+        if (!boxFits(nets.lid, 'A2') || !boxFits(nets.base, 'A2')) {
+          boxPaperRecommendation.textContent = t('Recommended paper: A2. Large parts will be split across sheets.');
+        } else if (recommendation.separate === 'A4' && recommendation.together === 'A3') {
+          boxPaperRecommendation.textContent = t('Recommended: separate A4 sheets or one A3 sheet.');
+        } else if (model.combine && recommendation.together === recommendation.separate) {
+          boxPaperRecommendation.textContent = t('Recommended paper: {size}. The parts fit on one sheet.', { size: recommendation.together });
+        } else {
+          boxPaperRecommendation.textContent = t('Recommended paper: {size}. The parts fit on separate sheets.', { size: recommendation.separate });
+        }
+      }
+
+      function maybeAskBoxPaper(group) {
+        const recommendation = recommendBoxPaper(boxNets(group.box));
+        if (group.paperChoiceAsked || recommendation.separate !== 'A4' || recommendation.together !== 'A3') return;
+        group.paperChoiceAsked = true;
+        boxPaperDialog.boxGroup = group;
+        boxPaperDialog.returnValue = '';
+        boxPaperDialog.showModal();
+      }
+
+      function createBoxGroup() {
+        if (setupStage !== 3 || !setupDraftSheet) throw new Error('Box setup requires a new component.');
+        const model = boxProject.create();
+        planBoxSheets(boxNets(model), paperSizeInput.value, model.combine);
+        let number = 1;
+        while (groups.some(group => group.name.toLowerCase() === `${t('Box')} ${number}`.toLowerCase())) number++;
+        const group = getGroup(`${t('Box')} ${number}`);
+        group.box = model;
+        const draft = setupDraftSheet;
+        rebuildBoxPages(group, paperSizeInput.value, draft);
+        workGroup = group;
+        setupDraftSheet = null;
+        draftSetupStep = 2;
+        setupStage = 4;
+        side = 'front';
+        showAllSides = false;
+        templateDirty = false;
+        loadTemplateEditor();
+        render();
+        maybeAskBoxPaper(group);
       }
 
       function chooseGroupName(setup) {
@@ -2097,6 +2894,11 @@
 
       function activatePage(index) {
         activePage = index;
+        if (sheets[index].boxGroup) {
+          side = 'front';
+          const parts = new Set(sheets[index].boxPlacements.map(placement => placement.part));
+          if (parts.size === 1) sheets[index].boxGroup.box.selectedPart = parts.values().next().value;
+        }
         const key = layoutKey(sheets[index]);
         workGroup = groups.find(group => group.setup && layoutKey(group.setup) === key) || null;
         setupStage = workGroup ? 4 : 0;
@@ -2440,10 +3242,11 @@
         const kind = templateKind.value;
         cardSizeField.hidden = kind !== 'cards';
         diameterField.hidden = kind !== 'tokens';
-        widthField.hidden = heightField.hidden = !kind || kind === 'tokens';
+        widthField.hidden = heightField.hidden = !kind || kind === 'tokens' || kind === 'boxes';
         sizeLockField.hidden = kind !== 'cards' && kind !== 'shapes';
-        countField.hidden = !kind || kind === 'cards';
+        countField.hidden = !kind || kind === 'cards' || kind === 'boxes';
         shapeField.hidden = shapeName.hidden = kind !== 'shapes';
+        boxControls.hidden = kind !== 'boxes';
         shapeName.textContent = shapeMask ? t('Shape: {name}', { name: shapeMask.name }) : t('Use a PNG with a transparent background; opaque areas reveal the images.');
       }
 
@@ -2474,6 +3277,19 @@
         moveOverflowButton.hidden = true;
         clearError(templateError);
         showTemplateFields();
+        if (template.kind === 'boxes') {
+          const model = sheets[activePage].boxGroup.box;
+          boxArrangement.value = model.combine ? 'combined' : 'separate';
+          updateBoxPaperRecommendation(model);
+          boxPart.value = model.selectedPart;
+          boxGuides.checked = model.guides;
+          boxWrap.value = String(model[model.selectedPart].wrap);
+          for (const part of ['lid', 'base']) {
+            for (const dimension of ['width', 'height', 'depth']) {
+              boxDimensions[part][dimension].value = String(model[part][dimension]);
+            }
+          }
+        }
       }
 
       function setTemplateDirty() {
@@ -2962,7 +3778,152 @@
         return page;
       }
 
+      function boxArtwork(part) {
+        return {
+          centre: part.centre ? {
+            href: part.centre.image.dataUrl, x: part.centre.x, y: part.centre.y,
+            width: part.centre.width, height: part.centre.height, crop: part.centre.crop
+          } : null,
+          sides: Object.fromEntries(['top', 'right', 'bottom', 'left'].map(name =>
+            [name, part.sides[name]?.dataUrl || null]))
+        };
+      }
+
+      function svgElement(name, attrs = {}) {
+        const element = document.createElementNS(svgNamespace, name);
+        for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, String(value));
+        return element;
+      }
+
+      function constrainedBoxDrag(rect, handle, dx, dy, net) {
+        const moved = boxInteractions.drag(rect, handle, dx, dy);
+        if (handle === 'move') {
+          moved.x = Math.min(net.width - moved.width, Math.max(0, moved.x));
+          moved.y = Math.min(net.height - moved.height, Math.max(0, moved.y));
+        } else {
+          const right = Math.min(net.width, moved.x + moved.width);
+          const bottom = Math.min(net.height, moved.y + moved.height);
+          moved.x = Math.max(0, moved.x);
+          moved.y = Math.max(0, moved.y);
+          moved.width = right - moved.x;
+          moved.height = bottom - moved.y;
+        }
+        return moved;
+      }
+
+      function addBoxHandles(parent, group, partName, net) {
+        const centre = group.box[partName].centre;
+        if (!centre) return;
+        const frame = { x: centre.x, y: centre.y, width: centre.width, height: centre.height };
+        const overlay = svgElement('g', { 'data-box-handles': partName });
+        const hit = svgElement('rect', {
+          x: frame.x, y: frame.y, width: frame.width, height: frame.height,
+          fill: 'transparent', stroke: '#008bc5', 'stroke-width': 0.6,
+          'stroke-dasharray': '2 1', 'data-box-handle': 'move', tabindex: 0,
+          'aria-label': t('Move box image')
+        });
+        hit.style.cursor = 'move';
+        overlay.appendChild(hit);
+        const positions = {
+          nw: [frame.x, frame.y], n: [frame.x + frame.width / 2, frame.y],
+          ne: [frame.x + frame.width, frame.y], e: [frame.x + frame.width, frame.y + frame.height / 2],
+          se: [frame.x + frame.width, frame.y + frame.height], s: [frame.x + frame.width / 2, frame.y + frame.height],
+          sw: [frame.x, frame.y + frame.height], w: [frame.x, frame.y + frame.height / 2]
+        };
+        for (const [name, [x, y]] of Object.entries(positions)) {
+          const handle = svgElement('circle', {
+            cx: x, cy: y, r: 2, fill: '#fff', stroke: '#008bc5', 'stroke-width': 0.7,
+            'data-box-handle': name, tabindex: 0,
+            'aria-label': t('Resize box image: {direction}', { direction: name })
+          });
+          handle.style.cursor = `${name}-resize`;
+          overlay.appendChild(handle);
+        }
+        overlay.addEventListener('pointerdown', event => {
+          const handle = event.target.getAttribute('data-box-handle');
+          if (!handle || event.button !== 0 || loading || templateDirty) return;
+          const matrix = overlay.getScreenCTM();
+          if (!matrix) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const inverse = matrix.inverse();
+          const start = new DOMPoint(event.clientX, event.clientY).matrixTransform(inverse);
+          const initial = { x: centre.x, y: centre.y, width: centre.width, height: centre.height };
+          const onMove = move => {
+            const point = new DOMPoint(move.clientX, move.clientY).matrixTransform(inverse);
+            Object.assign(centre, constrainedBoxDrag(initial, handle, point.x - start.x, point.y - start.y, net));
+            render(true);
+          };
+          const onEnd = () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onEnd);
+            window.removeEventListener('pointercancel', onEnd);
+            render();
+          };
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onEnd, { once: true });
+          window.addEventListener('pointercancel', onEnd, { once: true });
+        });
+        overlay.addEventListener('keydown', event => {
+          const handle = event.target.getAttribute('data-box-handle');
+          const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+          if (!handle || !directions[event.key] || loading || templateDirty) return;
+          event.preventDefault();
+          const [dx, dy] = directions[event.key];
+          const distance = event.shiftKey ? 5 : 0.5;
+          Object.assign(centre, constrainedBoxDrag(frame, handle, dx * distance, dy * distance, net));
+          render();
+          preview.querySelector(`[data-box-handles="${partName}"] [data-box-handle="${handle}"]`)?.focus();
+        });
+        parent.appendChild(overlay);
+      }
+
+      function createBoxPaper(sheet, editable = false) {
+        const paper = paperSizes[sheet.paperSize];
+        const group = sheet.boxGroup;
+        const nets = boxNets(group.box);
+        const root = svgElement('svg', {
+          xmlns: svgNamespace, width: `${paper.width}mm`, height: `${paper.height}mm`,
+          viewBox: `0 0 ${paper.width} ${paper.height}`
+        });
+        root.appendChild(svgElement('rect', { x: 0, y: 0, width: paper.width, height: paper.height, fill: '#fff' }));
+        for (const placement of sheet.boxPlacements) {
+          const net = nets[placement.part];
+          const tile = placement.tile;
+          const viewport = svgElement('svg', {
+            x: placement.x, y: placement.y, width: tile.width, height: tile.height,
+            viewBox: `${tile.x} ${tile.y} ${tile.width} ${tile.height}`, overflow: 'hidden'
+          });
+          const oriented = svgElement('g', placement.rotated ? { transform: `translate(${net.height} 0) rotate(90)` } : {});
+          const image = boxRenderer.create(net, boxArtwork(group.box[placement.part]), { guides: group.box.guides });
+          image.setAttribute('width', net.width);
+          image.setAttribute('height', net.height);
+          oriented.appendChild(image);
+          if (editable && side === 'front' && group.box.selectedPart === placement.part) {
+            addBoxHandles(oriented, group, placement.part, net);
+          }
+          viewport.appendChild(oriented);
+          root.appendChild(viewport);
+        }
+        return root;
+      }
+
       function createPage(pageIndex, editable, pageSide = 'front', sheet = sheets[pageIndex]) {
+        if (sheet.boxGroup && pageSide === 'back') return createBlankPage(sheet.paperSize);
+        if (sheet.boxGroup && pageSide === 'front') {
+          const page = document.createElement('div');
+          const paper = paperSizes[sheet.paperSize];
+          page.className = 'page';
+          if (editable) page.dataset.pageIndex = String(pageIndex);
+          page.style.setProperty('--paper-width', `${paper.width}mm`);
+          page.style.setProperty('--paper-height', `${paper.height}mm`);
+          const svg = createBoxPaper(sheet, editable);
+          svg.style.display = 'block';
+          svg.style.width = '100%';
+          svg.style.height = '100%';
+          page.appendChild(svg);
+          return page;
+        }
         const template = sheet.template;
         const layout = getSheetLayout(sheet);
         const page = document.createElement('div');
@@ -3089,7 +4050,8 @@
         printButton.disabled = blocked || incompleteDraft || !sheets.length || !printReady.front;
         printBackButton.disabled = blocked || incompleteDraft || !hasBacks || !printReady.back;
         printPageFrontButton.disabled = blocked || incompleteDraft || activePage === null || !printReady.front;
-        printPageBackButton.disabled = blocked || incompleteDraft || !hasBacks || activePage === null || !printReady.back;
+        printPageBackButton.disabled = blocked || incompleteDraft || !hasBacks || activePage === null
+          || !!sheets[activePage]?.boxGroup || !printReady.back;
         downloadJpgButton.disabled = blocked || incompleteDraft || !sheets.length;
         saveProjectButton.disabled = openProjectInput.disabled = blocked;
         jpgPages.disabled = jpgSides.disabled = imageFormat.disabled = loading || templateDirty || printInProgress;
@@ -3104,6 +4066,7 @@
           [newGroupButton, newGroupButton],
           [paperSizeInput.parentElement, paperSizeInput], [templateKind.parentElement, templateKind],
           [shapeInput.parentElement, shapeInput],
+          [boxCentreInput.parentElement, boxCentreInput],
           [importControl, input], [frontViewButton, frontViewButton], [backViewButton, backViewButton],
           [groupSelectControl, groupSelect], [groupBackControl, groupBackInput],
           [printButton, printButton], [printBackButton, printBackButton],
@@ -3137,6 +4100,11 @@
           suggest(applyTemplateButton, applyTemplateButton);
           suggest(cancelTemplateButton, cancelTemplateButton);
           suggest(moveOverflowButton, moveOverflowButton);
+          return;
+        }
+        if (activePage !== null && sheets[activePage]?.boxGroup) {
+          if (!sheets[activePage].boxGroup.box[boxPart.value].centre) suggest(boxCentreInput.parentElement, boxCentreInput);
+          suggest(printPageFrontButton, printPageFrontButton);
           return;
         }
         const cards = sheets.flatMap(sheet => [...sheet.slots, ...sheet.emptyBacks].filter(Boolean));
@@ -3190,7 +4158,18 @@
 
       function preparePrintImages(printSide, container, revision) {
         const images = Array.from(container.querySelectorAll('img'));
-        Promise.all(images.map(image => image.decode())).then(() => {
+        const boxImages = printSide === 'front'
+          ? groups.filter(group => group.box).flatMap(group => ['lid', 'base'].flatMap(name => {
+            const part = group.box[name];
+            return [part.centre?.image, ...Object.values(part.sides)].filter(Boolean);
+          })) : [];
+        const boxSources = [...new Set(boxImages.map(image => image.dataUrl))];
+        const decodedBoxes = boxSources.map(source => {
+          const image = new Image();
+          image.src = source;
+          return image.decode();
+        });
+        Promise.all([...images.map(image => image.decode()), ...decodedBoxes]).then(() => {
           if (revision !== printRevision) return;
           printReady[printSide] = true;
           refreshPrintButtons();
@@ -3202,6 +4181,23 @@
 
       function render(previewOnly = false) {
         const count = sheets.reduce((total, sheet) => total + sheet.slots.filter(Boolean).length, 0);
+        const boxCount = groups.filter(group => group.box).reduce((total, group) =>
+          total + new Set(['lid', 'base'].flatMap(name => {
+            const part = group.box[name];
+            return [part.centre?.image, ...Object.values(part.sides)].filter(Boolean);
+          })).size, 0);
+        const activeBox = activePage !== null && !!sheets[activePage]?.boxGroup;
+        if (activeBox) {
+          const model = sheets[activePage].boxGroup.box;
+          const part = model[model.selectedPart];
+          updateBoxPaperRecommendation(model);
+          boxRemoveCentre.hidden = !part.centre;
+          boxRemoveAllSides.hidden = !Object.values(part.sides).some(Boolean);
+          for (const [name, button] of Object.entries(boxRemoveSides)) button.hidden = !part.sides[name];
+          for (const control of boxControls.querySelectorAll('input, select, button')) {
+            control.disabled = loading || printInProgress;
+          }
+        }
         if (!count && side === 'back' && !backPrintPreview) {
           side = 'front';
           selectedSlot = null;
@@ -3223,7 +4219,7 @@
         preview.parentElement.hidden = incompleteDraft && draftSetupStep === 0;
         editorControls.hidden = activePage === null;
         dimensionBar.hidden = activePage === null || (incompleteDraft && draftSetupStep === 0);
-        objectDimensions.hidden = incompleteDraft;
+        objectDimensions.hidden = incompleteDraft || activeBox;
         jpgPages.options[1].disabled = activePage === null;
         if (activePage === null && jpgPages.value === 'current') jpgPages.value = 'all';
         previousArrow.hidden = nextArrow.hidden = activePage === null || incompleteDraft;
@@ -3261,7 +4257,7 @@
             const label = document.createElement('strong');
             label.textContent = layoutLabel(sheet);
             heading.appendChild(label);
-            if (groups.some(group => group.setup && layoutKey(group.setup) === key)) {
+            if (!sheet.boxGroup && groups.some(group => group.setup && layoutKey(group.setup) === key)) {
               const add = document.createElement('button');
               add.type = 'button';
               add.textContent = t('Add more to this layout');
@@ -3340,10 +4336,11 @@
             if (!showAll || pageSide === 'front') {
               const removePageButton = document.createElement('button');
               removePageButton.type = 'button';
-              removePageButton.textContent = t('Remove page');
+              removePageButton.textContent = t(sheet.boxGroup ? 'Remove box' : 'Remove page');
               removePageButton.disabled = loading || templateDirty || printInProgress;
-              removePageButton.setAttribute('aria-label', t('Remove page {page}', { page: pageIndex + 1 }));
-              removePageButton.title = t('Remove page {page}', { page: pageIndex + 1 });
+              const removeLabel = sheet.boxGroup ? t('Remove box') : t('Remove page {page}', { page: pageIndex + 1 });
+              removePageButton.setAttribute('aria-label', removeLabel);
+              removePageButton.title = removeLabel;
               removePageButton.addEventListener('click', async () => {
                 if (loading || templateDirty || printInProgress) return;
                 if (await confirmRemovePage(pageIndex)) removePageAt(pageIndex);
@@ -3358,7 +4355,7 @@
         });
 
         const backOnlyCount = sheets.reduce((total, sheet) => total + sheet.emptyBacks.filter(Boolean).length, 0);
-        cropControls.hidden = showAll || incompleteDraft || (!sheets.length && !groups.some(group => group.setup));
+        cropControls.hidden = activeBox || showAll || incompleteDraft || (!sheets.length && !groups.some(group => group.setup));
         const currentSetup = workGroup && (setupStage === 3 && activePage !== null ? sheets[activePage] : workGroup.setup);
         newGroupButton.disabled = loading || templateDirty;
         groupWorkflowStatus.textContent = !workGroup ? t(sheets.length ? 'Create components or open a page.' : 'Create components.')
@@ -3367,8 +4364,9 @@
             : templateKind.value ? 'Set the layout below, then add images.' : 'Choose a template.')
           : setupStage === 3 ? t('Set the layout below, then add images.') : '';
         const pageCount = sheets.length - (incompleteDraft && draftSetupStep === 0 ? 1 : 0);
-        status.textContent = loading ? t(loadingMessage) : count
-          ? t('{count} {images} on {pages} {pageWord}.', { count, images: t(count === 1 ? 'image' : 'images'), pages: pageCount, pageWord: t(pageCount === 1 ? 'page' : 'pages') })
+        const imageCount = count + boxCount;
+        status.textContent = loading ? t(loadingMessage) : imageCount
+          ? t('{count} {images} on {pages} {pageWord}.', { count: imageCount, images: t(imageCount === 1 ? 'image' : 'images'), pages: pageCount, pageWord: t(pageCount === 1 ? 'page' : 'pages') })
           : backOnlyCount ? t('No front images selected.')
           : t('No images selected.');
         if (activePage !== null) {
@@ -3386,7 +4384,7 @@
           boardSplitButton.hidden = side !== 'front' || sheets[activePage].template.kind !== 'boards'
             || sheets[activePage].slots.length !== 1 || !sheets[activePage].slots[0];
           boardSplitButton.disabled = loading || templateDirty || printInProgress || !canSplitBoard(sheets[activePage]);
-          fillTemplateButton.hidden = incompleteDraft;
+          fillTemplateButton.hidden = incompleteDraft || activeBox;
           const templateFull = !incompleteDraft && !templateDirty
             && sheets[activePage].slots.length >= maxTemplateCapacity(sheets[activePage].template, sheets[activePage].paperSize);
           fillTemplateButton.disabled = loading || printInProgress || hasImages || setupStage !== 3 || templateFull;
@@ -3397,19 +4395,19 @@
             : '';
           const rotatedLimits = gridLimits(layout.height, layout.width, layout.paperWidth, layout.paperHeight);
           const rotationFits = rotatedLimits.columns > 0 && rotatedLimits.rows > 0;
-          rotateTemplate.hidden = incompleteDraft || templateKind.value === 'tokens';
+          rotateTemplate.hidden = incompleteDraft || activeBox || templateKind.value === 'tokens';
           rotateTemplate.disabled = loading || templateDirty || printInProgress || hasImages || !rotationFits || setupStage !== 3;
           rotateTemplate.title = hasImages ? t('Rotate template is available only when the page has no images.') : '';
           templateRotationStatus.textContent = !rotateTemplate.hidden && !templateDirty && !hasImages && !rotationFits
             ? t('Rotation unavailable: a rotated slot would not fit within the margins.') : '';
-          selection.textContent = !incompleteDraft && selectedSlot === null ? t('Select an image or empty slot.') : '';
+          selection.textContent = !incompleteDraft && !activeBox && selectedSlot === null ? t('Select an image or empty slot.') : '';
         }
         frontViewButton.setAttribute('aria-pressed', String(!showAll && side === 'front'));
         backViewButton.setAttribute('aria-pressed', String(!showAll && side === 'back'));
         allViewButton.setAttribute('aria-pressed', String(showAll));
         allViewControl.hidden = activePage !== null;
         const groupReady = !!workGroup && (setupStage === 4 || (setupStage === 3 && !incompleteDraft));
-        const showBackLayout = groupReady && (side === 'back' || activePage === null);
+        const showBackLayout = groupReady && !activeBox && (side === 'back' || activePage === null);
         for (const control of [backGroupControls, groupSelectControl, groupBackControl, clearGroupBackButton]) {
           control.hidden = !showBackLayout;
         }
@@ -3436,14 +4434,14 @@
         objectReplace.textContent = t(selectedSlot !== null && !selectedImage ? 'Add image' : 'Replace image');
         removeButton.textContent = t(side === 'back' ? 'Remove selected back image' : 'Remove selected front image');
         importLabel.textContent = t('Add front images');
-        importControl.hidden = side !== 'front' || !groupReady || activePage === null;
+        importControl.hidden = activeBox || side !== 'front' || !groupReady || activePage === null;
         input.setAttribute('aria-label', t(activePage === null ? 'Add front images to the last page' : 'Add front images to this page'));
         input.disabled = loading || templateDirty || side === 'back' || !groupReady;
-        addPageButton.disabled = loading || templateDirty || setupStage !== 4;
+        addPageButton.disabled = loading || templateDirty || setupStage !== 4 || !!workGroup?.box;
         refreshPrintButtons();
         clearButton.disabled = loading || templateDirty || (!sheets.length && !groups.length && !workGroup);
         frontViewButton.disabled = loading || templateDirty || !sheets.length || (incompleteDraft && draftSetupStep === 0);
-        backViewButton.disabled = loading || templateDirty || incompleteDraft || count === 0;
+        backViewButton.disabled = loading || templateDirty || incompleteDraft || activeBox || count === 0;
         allViewButton.disabled = loading || templateDirty || count === 0;
         groupSelect.disabled = loading || templateDirty || !componentGroups.length;
         groupBackInput.disabled = loading || templateDirty || !workGroup || !selectedGroup;
@@ -3451,6 +4449,8 @@
         const setupInProgress = !!workGroup && setupStage > 0 && setupStage < 4;
         for (const control of [backButton, pageTitle, previousButton, nextButton, printPageFrontButton,
           printPageBackButton, removeButton]) control.hidden = incompleteDraft;
+        removeButton.hidden = incompleteDraft || activeBox;
+        printPageBackButton.hidden = incompleteDraft || activeBox;
         backButton.disabled = loading || templateDirty || setupInProgress;
         previousButton.disabled = previousArrow.disabled = loading || templateDirty || setupInProgress || activePage === null || activePage === 0;
         nextButton.disabled = nextArrow.disabled = loading || templateDirty || setupInProgress || activePage === null || activePage === sheets.length - 1;
@@ -3462,6 +4462,7 @@
         for (const field of [paperSizeInput, templateKind, cardSizePreset, diameter, boardWidth, boardHeight, templateCount, lockCardSize, shapeInput]) {
           field.disabled = loading || hasBoardTile || !workGroup || setupStage !== 3;
         }
+        if (activeBox) paperSizeInput.disabled = loading || printInProgress;
         if (incompleteDraft && draftSetupStep === 0) templateKind.disabled = true;
         applyTemplateButton.hidden = setupStage === 3 || !templateDirty || (activePage !== null
           && (templateKind.value === 'cards' || templateKind.value === 'shapes')
@@ -3498,6 +4499,171 @@
           reader.onabort = () => reject(localizedError('Reading "{name}" was cancelled.', { name: file.name }));
           reader.readAsDataURL(file);
         });
+      }
+
+      boxPart.addEventListener('change', () => {
+        if (!workGroup?.box) return;
+        workGroup.box.selectedPart = boxPart.value;
+        const index = sheets.findIndex(sheet => sheet.boxGroup === workGroup
+          && sheet.boxPlacements.some(placement => placement.part === boxPart.value));
+        if (index !== -1) activePage = index;
+        loadTemplateEditor();
+        render();
+      });
+
+      boxArrangement.addEventListener('change', () => {
+        if (!workGroup?.box) return;
+        const previous = workGroup.box.combine;
+        workGroup.box.combine = boxArrangement.value === 'combined';
+        try {
+          rebuildBoxPages(workGroup, workGroup.setup.paperSize);
+          clearError(templateError);
+          loadTemplateEditor();
+          render();
+        } catch (reason) {
+          workGroup.box.combine = previous;
+          boxArrangement.value = previous ? 'combined' : 'separate';
+          showError(templateError, reason);
+        }
+      });
+
+      boxPaperDialog.addEventListener('close', () => {
+        const group = boxPaperDialog.boxGroup;
+        const choice = boxPaperDialog.returnValue;
+        if (!group || !groups.includes(group) || !['a4', 'a3'].includes(choice)) return;
+        const previous = group.box.combine;
+        group.box.combine = choice === 'a3';
+        try {
+          rebuildBoxPages(group, choice === 'a3' ? 'A3' : 'A4');
+          workGroup = group;
+          clearError(templateError);
+          loadTemplateEditor();
+          render();
+        } catch (reason) {
+          group.box.combine = previous;
+          showError(templateError, reason);
+        }
+      });
+
+      boxGuides.addEventListener('change', () => {
+        if (!workGroup?.box) return;
+        workGroup.box.guides = boxGuides.checked;
+        render();
+      });
+
+      function updateBoxDimensions() {
+        if (!workGroup?.box) return;
+        const model = workGroup.box;
+        try {
+          const next = {
+            ...model,
+            lid: { ...model.lid },
+            base: { ...model.base }
+          };
+          for (const part of ['lid', 'base']) {
+            for (const dimension of ['width', 'height', 'depth']) {
+              const field = boxDimensions[part][dimension];
+              if (!field.checkValidity()) throw localizedError('Enter positive dimensions in millimetres.');
+              next[part][dimension] = field.valueAsNumber;
+            }
+          }
+          if (!boxWrap.checkValidity()) throw localizedError('Enter positive dimensions in millimetres.');
+          next[model.selectedPart].wrap = boxWrap.valueAsNumber;
+          const oldNets = boxNets(model);
+          const nextNets = boxNets(next);
+          planBoxSheets(nextNets, workGroup.setup.paperSize, next.combine);
+          for (const part of ['lid', 'base']) {
+            const centre = model[part].centre;
+            if (!centre) continue;
+            const oldFace = oldNets[part].face;
+            const face = nextNets[part].face;
+            const sx = face.width / oldFace.width;
+            const sy = face.height / oldFace.height;
+            const width = Math.min(nextNets[part].width, centre.width * sx);
+            const height = Math.min(nextNets[part].height, centre.height * sy);
+            next[part].centre = {
+              ...centre, width, height,
+              x: Math.max(0, Math.min(nextNets[part].width - width, face.x + (centre.x - oldFace.x) * sx)),
+              y: Math.max(0, Math.min(nextNets[part].height - height, face.y + (centre.y - oldFace.y) * sy))
+            };
+          }
+          workGroup.box = next;
+          rebuildBoxPages(workGroup, workGroup.setup.paperSize);
+          clearError(templateError);
+          loadTemplateEditor();
+          render();
+          maybeAskBoxPaper(workGroup);
+        } catch (reason) {
+          loadTemplateEditor();
+          showError(templateError, reason);
+        }
+      }
+
+      for (const part of ['lid', 'base']) {
+        for (const field of Object.values(boxDimensions[part])) field.addEventListener('change', updateBoxDimensions);
+      }
+      boxWrap.addEventListener('change', updateBoxDimensions);
+
+      async function uploadBoxImage(input, target) {
+        const file = input.files[0];
+        const group = workGroup;
+        const partName = group?.box?.selectedPart;
+        if (!file || !partName) return;
+        loadingMessage = 'Loading images…';
+        loading = true;
+        clearError(templateError);
+        render();
+        try {
+          const dataUrl = await readAsDataURL(file);
+          const decoded = new Image();
+          decoded.src = dataUrl;
+          await decoded.decode();
+          if (!groups.includes(group)) return;
+          const image = { name: file.name, url: dataUrl, dataUrl, file };
+          const part = group.box[partName];
+          const previous = target === 'centre' ? [part.centre?.image] : target === 'all'
+            ? Object.values(part.sides) : [part.sides[target]];
+          if (target === 'centre') {
+            const face = boxGeometry.net(part).face;
+            part.centre = {
+              image, x: face.x, y: face.y, width: face.width, height: face.height,
+              crop: boxInteractions.coverCrop(decoded.naturalWidth, decoded.naturalHeight, face.width, face.height)
+            };
+          } else if (target === 'all') {
+            for (const name of ['top', 'right', 'bottom', 'left']) part.sides[name] = image;
+          } else {
+            part.sides[target] = image;
+          }
+          releaseUnusedBoxImages(previous);
+        } catch (reason) {
+          showError(templateError, reason);
+        } finally {
+          input.value = '';
+          loading = false;
+          render();
+        }
+      }
+
+      boxCentreInput.addEventListener('change', () => uploadBoxImage(boxCentreInput, 'centre'));
+      boxAllSidesInput.addEventListener('change', () => uploadBoxImage(boxAllSidesInput, 'all'));
+      for (const [name, input] of Object.entries(boxSideInputs)) {
+        input.addEventListener('change', () => uploadBoxImage(input, name));
+      }
+      function removeBoxImage(target) {
+        if (!workGroup?.box || loading || printInProgress) return;
+        const part = workGroup.box[workGroup.box.selectedPart];
+        const previous = target === 'centre' ? [part.centre?.image] : target === 'all'
+          ? Object.values(part.sides) : [part.sides[target]];
+        if (target === 'centre') part.centre = null;
+        else if (target === 'all') for (const name of Object.keys(part.sides)) part.sides[name] = null;
+        else part.sides[target] = null;
+        releaseUnusedBoxImages(previous);
+        render();
+      }
+      boxRemoveCentre.addEventListener('click', () => removeBoxImage('centre'));
+      boxRemoveAllSides.addEventListener('click', () => removeBoxImage('all'));
+      for (const [name, button] of Object.entries(boxRemoveSides)) {
+        button.addEventListener('click', () => removeBoxImage(name));
       }
 
       async function loadShape(file) {
@@ -3869,72 +5035,85 @@
           }
           return images.get(url);
         };
-        const mask = template.kind === 'shapes' ? await getImage(template.mask.url) : null;
-        for (let position = 0; position < sheet.slots.length; position++) {
-          const card = pageSide === 'back' ? backSlot(sheet, position) : sheet.slots[position];
-          const imageData = pageSide === 'back' ? backImage(card) : card;
-          if (!imageData) continue;
-          const image = await getImage(imageData.url);
-          const { column, row } = slotPosition(layout, position, pageSide);
-          context.save();
-          context.translate(layout.left + column * (layout.width + gapMm), layout.top + row * (layout.height + gapMm));
-          clipSlot(context, layout.width, layout.height, template.kind);
-          if (pageSide === 'front' && card.boardTile) {
-            const tile = card.boardTile;
-            context.drawImage(image,
-              tile.x - (tile.axis === 'horizontal' ? tile.index * layout.width : 0),
-              tile.y - (tile.axis === 'vertical' ? tile.index * layout.height : 0),
-              tile.width, tile.height);
-          } else if (template.kind === 'shapes') {
-            const width = layout.rotated ? layout.height : layout.width;
-            const height = layout.rotated ? layout.width : layout.height;
-            const shapeCanvas = document.createElement('canvas');
-            shapeCanvas.width = Math.ceil(width * dpi / 25.4);
-            shapeCanvas.height = Math.ceil(height * dpi / 25.4);
-            const shape = shapeCanvas.getContext('2d');
-            if (!shape) throw localizedError('Your browser could not create the shape canvas.');
-            shape.scale(shapeCanvas.width / width, shapeCanvas.height / height);
-            const flip = shapeFlip(pageSide);
-            const flipX = flip === 'scaleX(-1)';
-            shape.save();
-            shape.translate(flipX ? width : 0, 0);
-            shape.scale(flipX ? -1 : 1, 1);
-            shape.translate(width / 2, height / 2);
-            const angle = contentRotation(sheet, card, pageSide);
-            const sideways = Math.abs(angle / 90) % 2 === 1;
-            const imageWidth = sideways ? height : width;
-            const imageHeight = sideways ? width : height;
-            shape.rotate(angle * Math.PI / 180);
-            drawCover(shape, image, -imageWidth / 2, -imageHeight / 2, imageWidth, imageHeight);
-            shape.restore();
-            shape.globalCompositeOperation = 'destination-in';
-            shape.drawImage(mask, 0, 0, width, height);
-            context.translate(layout.width / 2, layout.height / 2);
-            context.rotate(imageRotation(layout, pageSide) * Math.PI / 180);
-            context.scale(flipX ? -1 : 1, 1);
-            context.drawImage(shapeCanvas, -width / 2, -height / 2, width, height);
-          } else {
-            const crop = template.kind === 'cards' ? imageCropSteps(card, pageSide) / 2 : 0;
-            const angle = imageRotation(layout, pageSide) + contentRotation(sheet, card, pageSide);
-            const sideways = Math.abs(angle / 90) % 2 === 1;
-            const width = sideways ? layout.height : layout.width;
-            const height = sideways ? layout.width : layout.height;
-            context.translate(layout.width / 2, layout.height / 2);
-            context.rotate(angle * Math.PI / 180);
-            const draw = pageSide === 'front' && card.boardFit === 'contain' ? drawContain : drawCover;
-            draw(context, image, -width / 2 - crop, -height / 2 - crop, width + 2 * crop, height + 2 * crop);
+        if (sheet.boxGroup && pageSide === 'front') {
+          const markup = new XMLSerializer().serializeToString(createBoxPaper(sheet));
+          const url = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }));
+          try {
+            const image = new Image();
+            image.src = url;
+            await image.decode();
+            context.drawImage(image, 0, 0, layout.paperWidth, layout.paperHeight);
+          } finally {
+            URL.revokeObjectURL(url);
           }
-          context.restore();
-        }
-        const guides = document.createElementNS(svgNamespace, 'svg');
-        addGuides(guides, layout, sheet, pageSide);
-        context.strokeStyle = '#777';
-        context.lineWidth = .12;
-        for (const guide of guides.children) {
-          context.beginPath();
-          context.moveTo(Number(guide.getAttribute('x1')), Number(guide.getAttribute('y1')));
-          context.lineTo(Number(guide.getAttribute('x2')), Number(guide.getAttribute('y2')));
-          context.stroke();
+        } else {
+          const mask = template.kind === 'shapes' ? await getImage(template.mask.url) : null;
+          for (let position = 0; position < sheet.slots.length; position++) {
+            const card = pageSide === 'back' ? backSlot(sheet, position) : sheet.slots[position];
+            const imageData = pageSide === 'back' ? backImage(card) : card;
+            if (!imageData) continue;
+            const image = await getImage(imageData.url);
+            const { column, row } = slotPosition(layout, position, pageSide);
+            context.save();
+            context.translate(layout.left + column * (layout.width + gapMm), layout.top + row * (layout.height + gapMm));
+            clipSlot(context, layout.width, layout.height, template.kind);
+            if (pageSide === 'front' && card.boardTile) {
+              const tile = card.boardTile;
+              context.drawImage(image,
+                tile.x - (tile.axis === 'horizontal' ? tile.index * layout.width : 0),
+                tile.y - (tile.axis === 'vertical' ? tile.index * layout.height : 0),
+                tile.width, tile.height);
+            } else if (template.kind === 'shapes') {
+              const width = layout.rotated ? layout.height : layout.width;
+              const height = layout.rotated ? layout.width : layout.height;
+              const shapeCanvas = document.createElement('canvas');
+              shapeCanvas.width = Math.ceil(width * dpi / 25.4);
+              shapeCanvas.height = Math.ceil(height * dpi / 25.4);
+              const shape = shapeCanvas.getContext('2d');
+              if (!shape) throw localizedError('Your browser could not create the shape canvas.');
+              shape.scale(shapeCanvas.width / width, shapeCanvas.height / height);
+              const flip = shapeFlip(pageSide);
+              const flipX = flip === 'scaleX(-1)';
+              shape.save();
+              shape.translate(flipX ? width : 0, 0);
+              shape.scale(flipX ? -1 : 1, 1);
+              shape.translate(width / 2, height / 2);
+              const angle = contentRotation(sheet, card, pageSide);
+              const sideways = Math.abs(angle / 90) % 2 === 1;
+              const imageWidth = sideways ? height : width;
+              const imageHeight = sideways ? width : height;
+              shape.rotate(angle * Math.PI / 180);
+              drawCover(shape, image, -imageWidth / 2, -imageHeight / 2, imageWidth, imageHeight);
+              shape.restore();
+              shape.globalCompositeOperation = 'destination-in';
+              shape.drawImage(mask, 0, 0, width, height);
+              context.translate(layout.width / 2, layout.height / 2);
+              context.rotate(imageRotation(layout, pageSide) * Math.PI / 180);
+              context.scale(flipX ? -1 : 1, 1);
+              context.drawImage(shapeCanvas, -width / 2, -height / 2, width, height);
+            } else {
+              const crop = template.kind === 'cards' ? imageCropSteps(card, pageSide) / 2 : 0;
+              const angle = imageRotation(layout, pageSide) + contentRotation(sheet, card, pageSide);
+              const sideways = Math.abs(angle / 90) % 2 === 1;
+              const width = sideways ? layout.height : layout.width;
+              const height = sideways ? layout.width : layout.height;
+              context.translate(layout.width / 2, layout.height / 2);
+              context.rotate(angle * Math.PI / 180);
+              const draw = pageSide === 'front' && card.boardFit === 'contain' ? drawContain : drawCover;
+              draw(context, image, -width / 2 - crop, -height / 2 - crop, width + 2 * crop, height + 2 * crop);
+            }
+            context.restore();
+          }
+          const guides = document.createElementNS(svgNamespace, 'svg');
+          addGuides(guides, layout, sheet, pageSide);
+          context.strokeStyle = '#777';
+          context.lineWidth = .12;
+          for (const guide of guides.children) {
+            context.beginPath();
+            context.moveTo(Number(guide.getAttribute('x1')), Number(guide.getAttribute('y1')));
+            context.lineTo(Number(guide.getAttribute('x2')), Number(guide.getAttribute('y2')));
+            context.stroke();
+          }
         }
         const blob = await new Promise((resolve, reject) => {
           canvas.toBlob(result => result ? resolve(result) : reject(localizedError(format === 'png' ? 'PNG encoding failed.' : 'JPG encoding failed.')),
@@ -4047,7 +5226,7 @@
           const displayed = pageSide === 'back' ? backSlot(sheet, position) : card;
           return displayed?.group?.name;
         }).filter(Boolean))];
-        const groupName = groupsOnPage.length ? groupsOnPage.join('-') : 'Ungrouped';
+        const groupName = sheet.boxGroup?.name || (groupsOnPage.length ? groupsOnPage.join('-') : 'Ungrouped');
         const safeGroupName = groupName
           .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-')
           .replace(/\s+/g, ' ')
@@ -4081,6 +5260,7 @@
         });
         const savedGroups = groups.map(group => ({
           id: group.id, name: group.name, back: assetId(group.back),
+          ...(group.box ? { box: boxProject.save(group.box, assetId) } : {}),
           setup: group.setup ? {
             paperSize: group.setup.paperSize, layoutTurns: group.setup.layoutTurns,
             template: savedTemplate(group.setup.template)
@@ -4088,6 +5268,7 @@
         }));
         const savedSheets = sheets.map(sheet => ({
           paperSize: sheet.paperSize,
+          ...(sheet.boxGroup ? { boxGroup: sheet.boxGroup.id, boxPageIndex: sheet.boxPageIndex } : {}),
           frontTurns: sheet.frontTurns,
           backTurns: sheet.backTurns,
           layoutTurns: sheet.layoutTurns,
@@ -4131,7 +5312,7 @@
           jpgPages: jpgPages.value, jpgSides: jpgSides.value, imageFormat: imageFormat.value
         };
         return {
-          format: 'card-print-studio-project', version: 9,
+          format: 'card-print-studio-project', version: groups.some(group => group.box) ? 10 : 9,
           assets: await Promise.all(assets), groups: savedGroups,
           sheets: savedSheets, projectBack: null, settings
         };
@@ -4147,7 +5328,7 @@
         }
         const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
         const indexIn = (index, length) => Number.isSafeInteger(index) && index >= 0 && index < length;
-        if (!object(project) || project.format !== 'card-print-studio-project' || ![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(project.version)
+        if (!object(project) || project.format !== 'card-print-studio-project' || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(project.version)
           || !Array.isArray(project.assets) || !Array.isArray(project.groups)
           || !Array.isArray(project.sheets) || !object(project.settings)) invalid();
         const files = project.assets.map(asset => {
@@ -4184,6 +5365,15 @@
             || groupNames.has(group.name.toLowerCase())) invalid();
           if (project.version >= 8 && !(group.setup === null || object(group.setup))) invalid();
           const restored = { id: group.id, name: group.name, back: await imageAt(group.back), setup: null };
+          if (Object.prototype.hasOwnProperty.call(group, 'box')) {
+            if (project.version < 10 || group.box === null || group.back !== null) invalid();
+            restored.box = await boxProject.restore(group.box, async id => {
+              const image = await imageAt(id);
+              image.dataUrl = project.assets[id].data;
+              return image;
+            });
+            restored.paperChoiceAsked = true;
+          }
           restoredGroups.push(restored);
           groupById.set(restored.id, restored);
           groupNames.add(restored.name.toLowerCase());
@@ -4191,6 +5381,7 @@
         const shapes = new Map();
         const restoredSheets = [];
         const legacyPageBacks = [];
+        const boxPages = new Map();
         for (const savedSheet of project.sheets) {
           if (!object(savedSheet) || !object(savedSheet.template) || !Array.isArray(savedSheet.slots)
             || typeof savedSheet.resizeOverflow !== 'boolean') invalid();
@@ -4210,6 +5401,27 @@
             kind: savedTemplate.kind, width: savedTemplate.width,
             height: savedTemplate.height, count: savedTemplate.count
           };
+          let boxGroup = null;
+          let boxPlacements = null;
+          if (template.kind === 'boxes') {
+            boxGroup = groupById.get(savedSheet.boxGroup);
+            if (project.version < 10 || !boxGroup?.box || savedSheet.slots.some(Boolean)
+                || savedSheet.emptyBacks.some(Boolean) || savedSheet.resizeOverflow
+                || frontTurns || backTurns || layoutTurns || savedSheet.pageBack !== null) invalid();
+            const expected = boxTemplate(paperSize, boxGroup.id);
+            if (template.count !== 1 || template.width !== expected.width || template.height !== expected.height) invalid();
+            template.boxId = boxGroup.id;
+            let record = boxPages.get(boxGroup.id);
+            if (!record) {
+              record = { paperSize, plan: planBoxSheets(boxNets(boxGroup.box), paperSize, boxGroup.box.combine), seen: new Set() };
+              boxPages.set(boxGroup.id, record);
+            }
+            if (record.paperSize !== paperSize || !indexIn(savedSheet.boxPageIndex, record.plan.length)
+                || record.seen.has(savedSheet.boxPageIndex)) invalid();
+            record.seen.add(savedSheet.boxPageIndex);
+            boxPlacements = record.plan[savedSheet.boxPageIndex];
+          } else if (Object.prototype.hasOwnProperty.call(savedSheet, 'boxGroup')
+              || Object.prototype.hasOwnProperty.call(savedSheet, 'boxPageIndex')) invalid();
           if (Object.prototype.hasOwnProperty.call(savedTemplate, 'fixedCount')) {
             if (project.version < 7 || template.kind !== 'cards' || savedTemplate.fixedCount !== true) invalid();
             template.fixedCount = true;
@@ -4231,7 +5443,8 @@
           restoredSheets.push({
             template, paperSize, frontTurns, backTurns, layoutTurns, slots: Array(template.count).fill(null),
             emptyBacks: Array(template.count).fill(null),
-            resizeOverflow: savedSheet.resizeOverflow
+            resizeOverflow: savedSheet.resizeOverflow,
+            ...(boxGroup ? { boxGroup, boxPlacements, boxPageIndex: savedSheet.boxPageIndex } : {})
           });
           legacyPageBacks.push(await imageAt(savedSheet.pageBack));
         }
@@ -4321,6 +5534,15 @@
           if (!Object.prototype.hasOwnProperty.call(defaults, saved.kind)
             || !Number.isSafeInteger(saved.count) || saved.count < 1 || saved.count > 1000) invalid();
           const template = { kind: saved.kind, width: saved.width, height: saved.height, count: saved.count };
+          if (saved.kind === 'boxes') {
+            const record = boxPages.get(group.id);
+            const expected = boxTemplate(savedSetup.paperSize, group.id);
+            if (project.version < 10 || !group.box || !record || record.paperSize !== savedSetup.paperSize
+                || savedSetup.layoutTurns !== 0 || template.width !== expected.width
+                || template.height !== expected.height || template.count !== 1
+                || record.seen.size !== record.plan.length) invalid();
+            template.boxId = group.id;
+          } else if (group.box) invalid();
           if (saved.fixedCount !== undefined) {
             if (saved.kind !== 'cards' || saved.fixedCount !== true) invalid();
             template.fixedCount = true;
@@ -4339,6 +5561,7 @@
           if (!layoutFits(layout) || (template.kind === 'cards' && layout.count !== template.count)) invalid();
           group.setup = setup;
         }
+        for (const group of restoredGroups) if (group.box && !group.setup) invalid();
         const settings = project.settings;
         if (!(settings.activePage === null || indexIn(settings.activePage, restoredSheets.length))
           || !(settings.selectedSlot === null || (settings.activePage !== null
@@ -4536,6 +5759,18 @@
       });
 
       paperSizeInput.addEventListener('change', () => {
+        if (workGroup?.box && activePage !== null && sheets[activePage].boxGroup === workGroup) {
+          try {
+            rebuildBoxPages(workGroup, paperSizeInput.value);
+            clearError(templateError);
+            loadTemplateEditor();
+            render();
+          } catch (reason) {
+            paperSizeInput.value = workGroup.setup.paperSize;
+            showError(templateError, reason);
+          }
+          return;
+        }
         if (setupStage === 3 && draftSetupStep < 2) {
           Object.assign(sheets[activePage], makeSheet(defaults.cards, paperSizeInput.value));
           draftSetupStep = 1;
@@ -4547,6 +5782,16 @@
         applyTemplate(false, true);
       });
       templateKind.addEventListener('change', () => {
+        if (templateKind.value === 'boxes') {
+          try {
+            createBoxGroup();
+          } catch (reason) {
+            loadTemplateEditor();
+            showError(templateError, reason);
+            render();
+          }
+          return;
+        }
         boardsAutoFit = false;
         pendingBoardRatio = null;
         const current = sheets[activePage].template;
@@ -4864,7 +6109,7 @@
         }
       });
       addPageButton.addEventListener('click', () => {
-        if (!workGroup?.setup) return;
+        if (!workGroup?.setup || workGroup.box) return;
         sheets.push(sheetForSetup(workGroup.setup));
         activePage = sheets.length - 1;
         side = 'front';
