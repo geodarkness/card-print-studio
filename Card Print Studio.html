@@ -338,7 +338,7 @@
               <div class="brand-heading">
                 <h1>Card Print Studio</h1>
                 <!-- Increment the version whenever this file changes. First number: 0 or greater; second and third: 1-10. -->
-                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.8</span></span>
+                <span id="app-version" class="app-version"><span>Version</span> <span id="app-version-number">0.5.9</span></span>
                 <span id="update-status" class="update-status" role="status" aria-live="polite">
                   <span id="update-symbol" aria-hidden="true"></span><span id="update-description" class="sr-only"></span>
                 </span>
@@ -854,7 +854,7 @@
         'Separate A4 sheets': 'Ξεχωριστά φύλλα A4',
         'One A3 sheet': 'Ένα φύλλο A3',
         'Recommended paper: {size}. The parts fit on one sheet.': 'Προτεινόμενο χαρτί: {size}. Τα μέρη χωρούν σε ένα φύλλο.',
-        'Recommended paper: {size}. The parts fit on separate sheets.': 'Προτεινόμενο χαρτί: {size}. Τα μέρη χωρούν σε ξεχωριστά φύλλα.',
+        'Recommended paper: {size}.': 'Προτεινόμενο χαρτί: {size}.',
         'Recommended: separate A4 sheets or one A3 sheet.': 'Προτείνεται: ξεχωριστά φύλλα A4 ή ένα φύλλο A3.',
         'This box needs more than 400 pages for one part. Choose larger paper or smaller dimensions.': 'Αυτό το κουτί χρειάζεται περισσότερες από 400 σελίδες για ένα μέρος. Επίλεξε μεγαλύτερο χαρτί ή μικρότερες διαστάσεις.',
         'Recommended paper: A2. Large parts will be split across sheets.': 'Προτεινόμενο χαρτί: A2. Τα μεγάλα μέρη θα χωριστούν σε φύλλα.',
@@ -1339,7 +1339,7 @@
         'Separate A4 sheets': 'Getrennte A4-Bögen',
         'One A3 sheet': 'Ein A3-Bogen',
         'Recommended paper: {size}. The parts fit on one sheet.': 'Empfohlenes Papier: {size}. Die Teile passen auf einen Bogen.',
-        'Recommended paper: {size}. The parts fit on separate sheets.': 'Empfohlenes Papier: {size}. Die Teile passen auf getrennte Bögen.',
+        'Recommended paper: {size}.': 'Empfohlenes Papier: {size}.',
         'Recommended: separate A4 sheets or one A3 sheet.': 'Empfohlen: getrennte A4-Bögen oder ein A3-Bogen.',
         'This box needs more than 400 pages for one part. Choose larger paper or smaller dimensions.': 'Dieses Schachtelteil benötigt mehr als 400 Seiten. Wähle größeres Papier oder kleinere Maße.',
         'Recommended paper: A2. Large parts will be split across sheets.': 'Empfohlenes Papier: A2. Große Teile werden auf mehrere Bögen verteilt.',
@@ -2827,7 +2827,7 @@
         } else if (model.combine && recommendation.together === recommendation.separate) {
           boxPaperRecommendation.textContent = t('Recommended paper: {size}. The parts fit on one sheet.', { size: recommendation.together });
         } else {
-          boxPaperRecommendation.textContent = t('Recommended paper: {size}. The parts fit on separate sheets.', { size: recommendation.separate });
+          boxPaperRecommendation.textContent = t('Recommended paper: {size}.', { size: recommendation.separate });
         }
       }
 
